@@ -70,7 +70,8 @@ h1 em{font-style:normal;color:var(--mint)}
 
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
 @media (max-width:1020px){.grid{grid-template-columns:1fr}}
-.resort{display:flex;flex-direction:column;gap:18px}
+.resort{display:flex;flex-direction:column;gap:18px;min-width:0}
+.resort>*{min-width:0}
 .hero{padding:18px;min-height:300px;display:flex;flex-direction:column;justify-content:space-between}
 .hero .bgart{position:absolute;inset:0;width:100%;height:100%;z-index:0;shape-rendering:crispEdges}
 .hero>*:not(.bgart){position:relative;z-index:1}
@@ -156,11 +157,14 @@ svg.chart{width:100%;height:230px;display:block;overflow:visible}
 .rec{display:inline-block;width:9px;height:9px;background:#ff3344;margin-right:6px;animation:blink 1s steps(1) infinite;vertical-align:middle}
 @keyframes blink{50%{opacity:0}}
 .cctv .err{position:absolute;inset:0;display:none;place-items:center;color:#9aa;font-family:var(--pix);font-size:14px;background:repeating-radial-gradient(#111 0 1px,#1a1a1a 1px 2px)}
-.camtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.camtabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;scrollbar-width:thin;padding:0 2px 6px;scroll-snap-type:x proximity}
+.camtabs button{flex:none;scroll-snap-align:start}
 .camtabs button{all:unset;cursor:pointer;font-family:var(--pix);font-size:10.5px;padding:5px 8px;border-radius:8px;background:#fff;border:2px solid var(--ink)}
 .camtabs button.on{background:var(--mint);box-shadow:2px 2px 0 var(--ink)}
 .camfoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;flex-wrap:wrap;font-family:var(--pix);font-size:11px}
 .camfoot a{color:var(--ink)}
+[hidden]{display:none!important}
+.camtabs button.live::before{content:'● ';color:#ff3344}
 .snowfx{display:flex;align-items:center;gap:8px}
 .snowfx input{accent-color:var(--pink);width:110px}
 .interact-hint{position:absolute;right:10px;bottom:30px;font-family:var(--pix);font-size:10px;color:#fff;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:6px;pointer-events:none}
@@ -231,8 +235,8 @@ footer a{color:var(--violet)}
     <span id="snapnote"></span>
     <b>Measured snow depth:</b> Ylläs — <a href="https://en.ilmatieteenlaitos.fi/open-data" target="_blank" rel="noopener">Finnish Meteorological Institute</a> station Kolari Kattilamaa (≈25 km SW, nearest FMI snow gauge); Nendaz — <a href="https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/measured-values/" target="_blank" rel="noopener">SLF</a> IMIS station NEN3 Combatzeline (2,203 m, on the Nendaz ski area).<br>
     <b>Forecast, snowfall &amp; history:</b> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (weather models + ERA5 reanalysis — modelled for the grid cell).
-    Ylläs cameras: <a href="https://www.digitraffic.fi/en/road-traffic/" target="_blank" rel="noopener">Fintraffic Digitraffic</a> road-weather cams (CC 4.0 BY).
-    Nendaz camera: <a href="https://nendaz.roundshot.com/" target="_blank" rel="noopener">Roundshot</a>.<br>
+    Ylläs cameras: <a href="https://www.digitraffic.fi/en/road-traffic/" target="_blank" rel="noopener">Fintraffic Digitraffic</a> road-weather cams (CC 4.0 BY) and <a href="https://www.youtube.com/@yllasskisouth/streams" target="_blank" rel="noopener">Ylläs Ski Resort</a> live streams &amp; slope cams.
+    Nendaz cameras: <a href="https://nendaz.roundshot.com/" target="_blank" rel="noopener">Roundshot</a>.<br>
     Snow overlay on the cameras is an effect driven by the live snowfall rate — the feeds themselves are real.
   </footer>
 </main>
@@ -260,13 +264,17 @@ const RESORTS = [
     accent:'#8a5cff', accent2:'#3ee6a8',
     trip:{start:'', end:'', label:''},
     station:{type:'fmi', fmisid:101913, label:'Kolari Kattilamaa', lat:67.38423, lon:24.01188, src:'Finnish Meteorological Institute', srcShort:'FMI', url:'https://en.ilmatieteenlaitos.fi/open-data'},
-    cams:{type:'img', list:[
-      {id:'C1454408', name:'YLLÄS FELL', label:'Ylläs landscape'},
-      {id:'C1454407', name:'SLOPE', label:'Scenic-road slope'},
-      {id:'C1450107', name:'ÄKÄSLOMPOLO', label:'Äkäslompolo landscape'},
-      {id:'C1454405', name:'AURORA CAM', label:'Northern-lights camera'},
-      {id:'C1450101', name:'RD 940 N', label:'Road 940 north'},
-    ], link:'https://www.skylinewebcams.com/webcam/finland/lapland/kolari/yllas-ski-resort.html'}
+    cams:{list:[
+      {kind:'dt', id:'C1450101', name:'VILLAGE ROAD', label:'Road 940 through Äkäslompolo (Fintraffic)'},
+      {kind:'yt', id:'5Oda5wfGpvw', name:'SUMMIT LIVE', label:'Ylläs summit — live video'},
+      {kind:'yt', id:'PeLTbbI2i6U', name:'GONDOLA LIVE', label:'Gondola base station — live video'},
+      {kind:'yt', id:'ptZhHJtTqRY', name:'CHAIRLIFT LIVE', label:'Chairlift — live video'},
+      {kind:'yt', id:'6xqwfg-NhHo', name:'SLEDGING LIVE', label:'Lastenmaa sledging hill — live video'},
+      {kind:'img', url:'https://louru.fi/kuvat/skiyllas/webcam/hiihtokeskus_north.jpg', name:'SLOPES N', label:'Ylläsjärvi slopes, north side (resort cam)'},
+      {kind:'img', url:'https://louru.fi/kuvat/skiyllas/webcam/rinnekamerasouth.jpg', name:'SLOPES S', label:'Ylläsjärvi slopes, south side (resort cam, 4K)'},
+      {kind:'dt', id:'C1454405', name:'AURORA CAM', label:'Ylläs scenic road, northern-lights camera'},
+      {kind:'dt', id:'C1454408', name:'YLLÄS FELL', label:'Ylläs fell from the scenic road'},
+    ], link:'https://www.youtube.com/@yllasskisouth/streams'}
   },
   {
     id:'nendaz', name:'Nendaz', flag:'🇨🇭', region:'4 Vallées · Valais, Switzerland',
@@ -275,9 +283,15 @@ const RESORTS = [
     accent:'#ff5fa2', accent2:'#29c4ff',
     trip:{start:'', end:'', label:''},
     station:{type:'slf', code:'NEN3', src:'SLF avalanche institute (IMIS)', srcShort:'SLF', url:'https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/measured-values/'},
-    cams:{type:'iframe', list:[
-      {url:'https://nendaz.roundshot.com/', name:'NENDAZ 360°', label:'Roundshot 360° panorama'},
-    ], link:'https://www.valais.ch/en/destinations/nendaz-region/nendaz/webcams'}
+    cams:{list:[
+      {kind:'rs', host:'nendaz', path:'plandufou', name:'PLAN DU FOU', label:'Plan du Fou, 2,430 m'},
+      {kind:'rs', host:'nendaz', path:'arriveetracouet', name:'TRACOUET', label:'Tracouet top station, 2,200 m'},
+      {kind:'rs', host:'nendaz', path:'siviez', name:'SIVIEZ', label:'Siviez base village, 1,730 m'},
+      {kind:'rs', host:'nendaz', path:'lacdetracouet', name:'LAC TRACOUET', label:'Lac de Tracouet slopes'},
+      {kind:'rs', host:'nendaz', path:'combatseline', name:'COMBATSELINE', label:'Combatseline, 2,200 m (next to the SLF snow station)'},
+      {kind:'rs', host:'nendaz', path:'greppon-blanc', name:'GREPPON BLANC', label:'Greppon Blanc chairlift'},
+      {kind:'rs', host:'nendaz', path:'prarion-balavaud', name:'PRARION', label:'Prarion–Balavaud lift'},
+    ], link:'https://nendaz.roundshot.com/'}
   }
 ];
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
@@ -507,7 +521,7 @@ function shell(r){
       <h3><span><span class="rec"></span>${SNAP?"Webcam stills":"Live cams"}</span><span style="text-transform:none;letter-spacing:0;font-family:ui-monospace,monospace;font-size:11px" data-f="camstatus"></span></h3>
       <div class="camtabs" data-f="camtabs"></div>
       <div class="cctv" data-f="cctv">
-        ${(SNAP||r.cams.type==='img')?'<img alt="Webcam view" data-f="camimg">':'<iframe data-f="camframe" loading="lazy" allowfullscreen referrerpolicy="no-referrer"></iframe><div class="interact-hint">drag to look around ↔</div>'}
+        <img alt="Webcam view" data-f="camimg">${SNAP?'':'<iframe data-f="camframe" hidden allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="interact-hint" data-f="camhint" hidden></div>'}
         <canvas data-f="camsnow"></canvas>
         <div class="scan"></div><div class="vignette"></div><div class="flicker"></div>
         <div class="osd tl"><span class="rec"></span>REC · <span data-f="camname"></span></div>
@@ -518,7 +532,7 @@ function shell(r){
       </div>
       <div class="camfoot">
         <label class="snowfx">❄ Snow FX <input type="range" min="0" max="100" data-f="fx"> <span data-f="fxlbl"></span></label>
-        <span><button class="btn" data-f="letitsnow" style="padding:6px 10px">🌨 Let it snow</button> <a href="${r.cams.link}" target="_blank" rel="noopener">More cams ↗</a></span>
+        <span>${SNAP?'':'<button class="btn" data-f="interact" hidden style="padding:6px 10px;background:var(--mint);color:var(--ink);text-shadow:none">↔ Look around 360°</button> '}<button class="btn" data-f="letitsnow" style="padding:6px 10px">🌨 Let it snow</button> <a href="${r.cams.link}" target="_blank" rel="noopener">More cams ↗</a></span>
       </div>
     </div>`;
   return el;
@@ -723,32 +737,49 @@ function renderChart(data, svg, tip, mode){
 const camLoops = {};
 function setupCam(data, el, f){
   const r = data.r, c = data.current;
-  const camList = SNAP ? (SNAP.cams[r.id]||[]) : r.cams.list, camType = SNAP ? 'img' : r.cams.type;
+  const camList = SNAP ? (SNAP.cams[r.id]||[]) : r.cams.list;
   const cur = el.dataset.cam ? +el.dataset.cam : 0;
-  f('camtabs').innerHTML = camList.map((cm,i)=>`<button data-i="${i}" class="${i===cur?'on':''}" title="${cm.label}">CAM ${pad(i+1)} · ${cm.name}</button>`).join('');
+  f('camtabs').innerHTML = camList.map((cm,i)=>`<button data-i="${i}" class="${i===cur?'on':''} ${cm.kind==='yt'?'live':''}" title="${cm.label}">CAM ${pad(i+1)} · ${cm.name}</button>`).join('');
+  const hhmm = t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:r.tz,hour:'2-digit',minute:'2-digit'});
   const show = (i)=>{
     el.dataset.cam=i; const cm=camList[i]; if(!cm) return;
     f('camtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
     f('camname').textContent = `CAM ${pad(i+1)} ${cm.name}`;
-    el.querySelector('.err').style.display='none';
+    const err=el.querySelector('.err'); err.style.display='none';
+    const img=f('camimg'); delete el.dataset.frame; img.onload=null;
+    img.onerror=()=>{err.style.display='grid';f('camstatus').textContent='feed offline';};
     if(SNAP){
-      const img=f('camimg'); img.classList.toggle('pano',!!cm.pano);
-      img.onerror=()=>{el.querySelector('.err').style.display='grid';f('camstatus').textContent='frame missing';};
+      img.classList.toggle('pano',!!cm.pano);
       el.dataset.frame=cm.time; img.src=cm.file;
-      f('camstatus').textContent=`still from ${new Date(cm.time).toLocaleTimeString('en-GB',{timeZone:r.tz,hour:'2-digit',minute:'2-digit'})} local${cm.pano?' · 360° auto-pan':''}`;
-    } else if(camType==='img'){
-      const img=f('camimg');
-      img.onerror=()=>{el.querySelector('.err').style.display='grid';f('camstatus').textContent='feed offline';};
-      img.onload=()=>{f('camstatus').textContent=`frame loaded ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} · refresh 5 min`;};
-      img.src=`https://weathercam.digitraffic.fi/${cm.id}.jpg?t=${Math.floor(Date.now()/300000)}`;
+      f('camstatus').textContent=`still from ${hhmm(cm.time)} local${cm.pano?' · 360° auto-pan':''}`;
+      return;
+    }
+    const fr=f('camframe'), hint=f('camhint'), ib=f('interact');
+    const useFrame=(url,hintTxt)=>{ img.hidden=true; fr.hidden=false; if(fr.src!==url) fr.src=url; hint.hidden=!hintTxt; hint.textContent=hintTxt||''; };
+    const useImg=(pano)=>{ fr.hidden=true; if(fr.getAttribute('src')) fr.removeAttribute('src'); hint.hidden=true; img.hidden=false; img.classList.toggle('pano',pano); };
+    ib.hidden = cm.kind!=='rs';
+    if(cm.kind==='yt'){
+      useFrame(`https://www.youtube-nocookie.com/embed/${cm.id}?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1`);
+      f('camstatus').textContent='● live video · resort stream';
+    } else if(cm.kind==='rs'){
+      useImg(true); f('camstatus').textContent='tuning in…';
+      fetch(`https://${cm.host}.roundshot.com/${cm.path}/structure.json`).then(x=>x.json()).then(d=>{
+        if(+el.dataset.cam!==i) return;
+        const im=d.images.reduce((a,b)=>b.datetime>a.datetime?b:a), t=new Date(im.datetime*1000).toISOString();
+        el.dataset.frame=t; img.src=im.structure.quarter.url_full;
+        f('camstatus').textContent=`360° frame ${hhmm(t)} local · new every 10 min`;
+      }).catch(()=>img.onerror());
+      ib.onclick=()=>{ useFrame(`https://${cm.host}.roundshot.com/${cm.path}/`,'drag to look around ↔'); ib.hidden=true; delete el.dataset.frame; f('camstatus').textContent='interactive 360° · Roundshot'; };
     } else {
-      const fr=f('camframe'); if(fr.src!==cm.url) fr.src=cm.url;
-      f('camstatus').textContent='live 360° · interactive';
+      useImg(false);
+      img.onload=()=>{f('camstatus').textContent=`frame loaded ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} · refresh 5 min`;};
+      const t=Math.floor(Date.now()/300000);
+      img.src = cm.kind==='dt' ? `https://weathercam.digitraffic.fi/${cm.id}.jpg?t=${t}` : `${cm.url}?t=${t}`;
     }
   };
   f('camtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>show(+b.dataset.i));
   show(cur);
-  if(!SNAP && camType==='img'){ clearInterval(camLoops[r.id+'refresh']); camLoops[r.id+'refresh']=setInterval(()=>show(+el.dataset.cam),300000); }
+  if(!SNAP){ clearInterval(camLoops[r.id+'refresh']); camLoops[r.id+'refresh']=setInterval(()=>{ if(f('camframe').hidden) show(+el.dataset.cam); },300000); }
 
   f('osdwx').textContent = `${r0(c.temperature_2m)}°C  WIND ${r0(c.wind_speed_10m)}KM/H  SNOW ${r1(c.snowfall)}CM`;
   // auto snow intensity from live snowfall (cm per 15 min); gentle ambient flurry if cold & cloudy
@@ -759,7 +790,7 @@ function setupCam(data, el, f){
   fx.oninput=()=>{fx.dataset.touched=1;lbl();};
   f('letitsnow').onclick=()=>{fx.dataset.touched=1;fx.value=100;lbl();};
   startSnow(r.id, f('camsnow'), ()=>+fx.value, c.wind_speed_10m);
-  clearInterval(camLoops[r.id+'clk']); camLoops[r.id+'clk']=setInterval(()=>{ f('clock').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:r.tz,hour:'2-digit',minute:'2-digit'}); f('osdtime').textContent = new Date(SNAP&&el.dataset.frame?el.dataset.frame:Date.now()).toLocaleString('en-GB',{timeZone:r.tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).replace(',',''); },1000);
+  clearInterval(camLoops[r.id+'clk']); camLoops[r.id+'clk']=setInterval(()=>{ f('clock').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:r.tz,hour:'2-digit',minute:'2-digit'}); f('osdtime').textContent = new Date(el.dataset.frame||Date.now()).toLocaleString('en-GB',{timeZone:r.tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).replace(',',''); },1000);
 }
 
 function startSnow(id, cv, getI, wind){
