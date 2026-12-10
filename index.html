@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snow Watch · Ylläs vs Nendaz</title>
+<meta name="claude:search" content="A playful pixel-art snow dashboard comparing two ski resorts, Ylläs in Finnish Lapland and Nendaz in Switzerland. Shows current weather, measured snow depth, season snowfall against last season, an 8-day forecast, a recap or countdown for your own trip dates and CCTV-style webcam stills. Retro game look with chunky outlined cards, pixel fonts and animated pixel scenery.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@500;700;800;900&family=Silkscreen&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+<style>
+:root{
+  --ink:#1b1340; --cream:#fff8e7; --cream2:#fff1cf; --text:#1b1340; --muted:#6b5f8f; --dim:#9a8fb8;
+  --pink:#ff5fa2; --yellow:#ffd23f; --mint:#3ee6a8; --cyan:#29c4ff; --violet:#8a5cff; --orange:#ff8a3d;
+  --up:#14a86a; --down:#e83f6f; --line:var(--ink); --radius:14px;
+  --pix:"Silkscreen","VT323",ui-monospace,monospace; --fat:"Bagel Fat One","Shrikhand",ui-rounded,system-ui,sans-serif; --body:"Nunito",ui-rounded,"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--text);font-family:var(--body);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;overflow-x:hidden;background:linear-gradient(180deg,#4fb4ff 0 14%,#6ec3ff 14% 30%,#8fd2ff 30% 48%,#b2e1ff 48% 66%,#d2eeff 66% 82%,#e8f7ff 82%);background-attachment:fixed}
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none;image-rendering:pixelated}
+.cloud{position:fixed;z-index:0;pointer-events:none;width:8px;height:8px;background:transparent;image-rendering:pixelated;animation:float 60s linear infinite}
+.cloud::before{content:"";position:absolute;width:8px;height:8px;background:#fff;box-shadow:
+ 8px 0 #fff,16px 0 #fff,24px 0 #fff,-8px 8px #fff,0 8px #fff,8px 8px #fff,16px 8px #fff,24px 8px #fff,32px 8px #fff,
+ -16px 16px #fff,-8px 16px #fff,0 16px #fff,8px 16px #fff,16px 16px #fff,24px 16px #fff,32px 16px #fff,40px 16px #fff,48px 16px #fff,
+ -16px 24px #e6f2ff,-8px 24px #e6f2ff,0 24px #e6f2ff,8px 24px #e6f2ff,16px 24px #e6f2ff,24px 24px #e6f2ff,32px 24px #e6f2ff,40px 24px #e6f2ff,48px 24px #e6f2ff;transform:scale(1.6)}
+.cloud.a{top:60px;left:-120px}.cloud.b{top:190px;left:-300px;animation-duration:85s;animation-delay:-30s;opacity:.85}.cloud.c{top:420px;left:-200px;animation-duration:110s;animation-delay:-70s;opacity:.7}
+@keyframes float{to{transform:translateX(calc(100vw + 400px))}}
+main{position:relative;z-index:1;max-width:1380px;margin:0 auto;padding:28px 22px 60px}
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+h1{font-family:var(--fat);font-weight:400;font-size:clamp(34px,5vw,62px);line-height:.95;margin:0;letter-spacing:.01em;color:var(--yellow);
+  text-shadow:3px 0 var(--ink),-3px 0 var(--ink),0 3px var(--ink),0 -3px var(--ink),3px 3px var(--ink),-3px 3px var(--ink),3px -3px var(--ink),-3px -3px var(--ink),7px 7px 0 var(--pink)}
+h1 span{color:#fff}
+h1 em{font-style:normal;color:var(--mint)}
+.sub{font-family:var(--pix);font-size:13px;margin-top:12px;display:inline-block;background:var(--cream);border:3px solid var(--ink);padding:6px 10px;border-radius:8px;box-shadow:4px 4px 0 var(--ink)}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--cream);border:3px solid var(--ink);border-radius:12px;padding:3px;box-shadow:4px 4px 0 var(--ink);gap:3px}
+.seg button{all:unset;cursor:pointer;padding:6px 12px;border-radius:8px;font-family:var(--pix);font-size:12px;color:var(--muted);transition:transform .1s}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--yellow);color:var(--ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.btn{all:unset;cursor:pointer;padding:8px 14px;border-radius:12px;background:var(--pink);color:#fff;border:3px solid var(--ink);font-family:var(--pix);font-size:12px;box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s;text-shadow:1px 1px 0 var(--ink)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.alt{background:var(--cyan)}.btn.y{background:var(--yellow);color:var(--ink);text-shadow:none}
+.card{background:var(--cream);border:3px solid var(--ink);border-radius:var(--radius);box-shadow:6px 6px 0 var(--ink);position:relative;overflow:hidden;transition:transform .15s}
+.card:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.card.pad{padding:18px}
+.card h3{margin:-18px -18px 14px;padding:9px 14px;font-family:var(--pix);font-size:13px;font-weight:400;color:#fff;background:var(--violet);border-bottom:3px solid var(--ink);display:flex;justify-content:space-between;align-items:center;gap:10px;text-shadow:1px 1px 0 var(--ink)}
+#r-nendaz .card h3{background:var(--pink)}
+#r-yllas .card h3{background:var(--violet)}
+.card h3 .seg{box-shadow:none;border-width:2px;padding:2px}
+.card h3 .seg button{padding:3px 8px;font-size:11px;text-shadow:none}
+
+#battle{margin-bottom:26px;padding:20px 24px;background:var(--cream2)}
+.battle-row{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
+.battle-side{display:flex;flex-direction:column;gap:4px}
+.battle-side.r{align-items:flex-end;text-align:right}
+.battle-side .n{font-family:var(--pix);font-size:14px}
+.battle-side .v{font-family:var(--fat);font-size:44px;line-height:1}
+#bL{color:var(--violet)}#bR{color:var(--pink)}
+.vs{width:64px;height:64px;display:grid;place-items:center;font-family:var(--fat);font-size:24px;background:var(--yellow);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transform:rotate(-8deg);border-radius:12px;animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(8deg) scale(1.08)}}
+.tug{height:26px;border:3px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden;display:flex;margin-top:16px;box-shadow:4px 4px 0 var(--ink)}
+.tug i{display:block;height:100%;transition:width 1.2s cubic-bezier(.2,1.4,.4,1);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 8px,transparent 8px 16px)}
+.tug .l{background-color:var(--violet);border-right:3px solid var(--ink)}
+.tug .r{background-color:var(--pink)}
+.verdict{margin-top:14px;font-size:15px;text-align:center;font-weight:700}
+.verdict b{font-family:var(--fat);font-weight:400;font-size:18px;color:var(--pink)}
+.battle-tabs{display:flex;justify-content:center;margin-bottom:16px}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+@media (max-width:1020px){.grid{grid-template-columns:1fr}}
+.resort{display:flex;flex-direction:column;gap:18px}
+.hero{padding:18px;min-height:300px;display:flex;flex-direction:column;justify-content:space-between}
+.hero .bgart{position:absolute;inset:0;width:100%;height:100%;z-index:0;shape-rendering:crispEdges}
+.hero>*:not(.bgart){position:relative;z-index:1}
+.hero .row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.place{font-family:var(--fat);font-weight:400;font-size:40px;margin:0;line-height:1;color:#fff;
+  text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),2px 2px var(--ink),-2px -2px var(--ink),2px -2px var(--ink),-2px 2px var(--ink),5px 5px 0 var(--ink)}
+.place small{display:inline-block;margin-top:8px;font-family:var(--pix);font-size:11px;color:var(--ink);text-shadow:none;background:var(--cream);border:2px solid var(--ink);border-radius:6px;padding:3px 7px}
+.clock{font-family:var(--pix);font-size:11px;text-align:right;background:var(--cream);border:3px solid var(--ink);border-radius:10px;padding:6px 10px;box-shadow:3px 3px 0 var(--ink)}
+.clock b{display:block;font-size:20px;font-weight:400}
+.bubble{background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:4px 4px 0 var(--ink);max-width:360px;position:relative}
+.bubble::after{content:"";position:absolute;left:30px;bottom:-12px;width:16px;height:16px;background:var(--cream);border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg)}
+.now{display:flex;align-items:center;gap:14px}
+.wx-icon{font-size:56px;line-height:1;animation:bob 2s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.temp{font-family:var(--fat);font-size:58px;line-height:1}
+.temp sup{font-size:24px;vertical-align:top}
+.cond{font-weight:800;font-size:14px;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.chip{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
+.chip:nth-child(5n+1){background:#e6fff4}.chip:nth-child(5n+2){background:#fff4cc}.chip:nth-child(5n+3){background:#ffe3ef}.chip:nth-child(5n+4){background:#e0f4ff}.chip:nth-child(5n+5){background:#efe6ff}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.stat{padding:14px 14px 14px}
+.stat:nth-child(1){background:#e0f4ff}.stat:nth-child(2){background:#fff4cc}.stat:nth-child(3){background:#ffe3ef}
+.stat .k{font-family:var(--pix);font-size:11px}
+.stat .v{font-family:var(--fat);font-size:40px;line-height:1;margin-top:6px}
+.stat .v small{font-family:var(--pix);font-size:13px;margin-left:3px}
+.delta{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:800;padding:3px 7px;border-radius:6px;border:2px solid var(--ink)}
+.delta.up{background:var(--mint)}
+.delta.down{background:#ff9bb8}
+.delta.flat{background:#fff}
+.stat .ly{font-size:11px;color:var(--muted);margin-top:6px;font-weight:700;padding-right:14px}
+.depthgauge{position:absolute;right:10px;top:12px;bottom:12px;width:12px;border:2px solid var(--ink);border-radius:4px;background:#fff;overflow:hidden}
+.depthgauge i{position:absolute;bottom:0;left:0;right:0;background:repeating-linear-gradient(0deg,#fff 0 4px,#bfe6ff 4px 8px);border-top:2px solid var(--ink);transition:height 1.4s cubic-bezier(.2,1.4,.4,1)}
+.depthgauge u{position:absolute;left:0;right:0;height:3px;background:var(--pink);text-decoration:none}
+
+.chart-wrap{position:relative;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px}
+svg.chart{width:100%;height:230px;display:block;overflow:visible}
+.legend{display:flex;gap:14px;font-family:var(--pix);font-size:11px;flex-wrap:wrap}
+.legend i{display:inline-block;width:16px;height:6px;border:2px solid var(--ink);vertical-align:middle;margin-right:6px}
+.tip{position:absolute;pointer-events:none;background:var(--yellow);border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);padding:8px 10px;font-size:12px;font-weight:700;line-height:1.5;opacity:0;transition:opacity .1s;white-space:nowrap;z-index:5}
+
+.fc{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.fcd{text-align:center;padding:8px 2px;border-radius:10px;background:#fff;border:2px solid var(--ink);transition:transform .1s}
+.fcd:hover{transform:translateY(-4px) rotate(-2deg);background:var(--yellow)}
+.fcd .d{font-family:var(--pix);font-size:10px}
+.fcd .i{font-size:22px;margin:4px 0}
+.fcd .t{font-size:12px;font-weight:800}
+.fcd .t span{color:var(--muted)}
+.fcd .bar{height:46px;display:flex;align-items:flex-end;justify-content:center;margin-top:4px}
+.fcd .bar i{width:12px;border:2px solid var(--ink);border-bottom:0;background:var(--cyan);min-height:3px}
+.fcd .sf{font-family:var(--pix);font-size:10px;margin-top:2px}
+
+.trip-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.trip-dates{font-family:var(--fat);font-size:24px}
+.trip-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.tg{background:#fff;border-radius:10px;padding:10px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.tg:nth-child(1){background:#e0f4ff}.tg:nth-child(2){background:#e6fff4}.tg:nth-child(3){background:#fff4cc}.tg:nth-child(4){background:#efe6ff}
+.tg .k{font-family:var(--pix);font-size:10px}
+.tg .v{font-family:var(--fat);font-size:22px;margin-top:4px}
+.tripbars{display:flex;gap:5px;align-items:flex-end;height:74px;margin-top:14px}
+.tripbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--pix);font-size:10px}
+.tripbars i{width:100%;max-width:26px;background:var(--violet);border:2px solid var(--ink);border-bottom:0;min-height:3px}
+#r-nendaz .tripbars i{background:var(--pink)}
+.tripnote{margin-top:12px;font-size:14px;font-weight:700;line-height:1.5;background:#fff;border:2px dashed var(--ink);border-radius:10px;padding:10px}
+.tripnote b{color:var(--pink)}
+.countdown{font-family:var(--fat);font-size:18px;background:var(--yellow);border:3px solid var(--ink);border-radius:10px;padding:2px 10px;box-shadow:3px 3px 0 var(--ink);transform:rotate(-2deg)}
+
+.cctv{background:#000;border-radius:10px;overflow:hidden;position:relative;aspect-ratio:16/9;border:3px solid var(--ink)}
+.cctv img,.cctv iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;filter:contrast(1.1) saturate(.85)}
+.cctv{container-type:size}
+.cctv img.pano{right:auto;width:auto;max-width:none;object-fit:fill;animation:pan 70s ease-in-out infinite alternate}
+.cctv:hover img.pano{animation-play-state:paused}
+@keyframes pan{from{transform:translateX(0)}to{transform:translateX(calc(-100% + 100cqw))}}
+@media (prefers-reduced-motion:reduce){.cctv img.pano{animation:none}}
+.cctv canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
+.cctv .scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.cctv .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6))}
+.cctv .flicker{position:absolute;inset:0;pointer-events:none;background:rgba(255,255,255,.03);animation:flick 5s steps(1) infinite}
+@keyframes flick{0%,96%{opacity:0}97%{opacity:1}98%{opacity:0}99%{opacity:.6}}
+.osd{position:absolute;pointer-events:none;font-family:var(--pix);font-size:11px;color:#eaffea;text-shadow:1px 1px 0 #000,0 0 6px rgba(80,255,140,.5)}
+.osd.tl{left:10px;top:8px}.osd.tr{right:10px;top:8px;text-align:right}.osd.bl{left:10px;bottom:8px}.osd.br{right:10px;bottom:8px;text-align:right}
+.rec{display:inline-block;width:9px;height:9px;background:#ff3344;margin-right:6px;animation:blink 1s steps(1) infinite;vertical-align:middle}
+@keyframes blink{50%{opacity:0}}
+.cctv .err{position:absolute;inset:0;display:none;place-items:center;color:#9aa;font-family:var(--pix);font-size:14px;background:repeating-radial-gradient(#111 0 1px,#1a1a1a 1px 2px)}
+.camtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.camtabs button{all:unset;cursor:pointer;font-family:var(--pix);font-size:10.5px;padding:5px 8px;border-radius:8px;background:#fff;border:2px solid var(--ink)}
+.camtabs button.on{background:var(--mint);box-shadow:2px 2px 0 var(--ink)}
+.camfoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;flex-wrap:wrap;font-family:var(--pix);font-size:11px}
+.camfoot a{color:var(--ink)}
+.snowfx{display:flex;align-items:center;gap:8px}
+.snowfx input{accent-color:var(--pink);width:110px}
+.interact-hint{position:absolute;right:10px;bottom:30px;font-family:var(--pix);font-size:10px;color:#fff;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:6px;pointer-events:none}
+
+.skeleton{color:transparent!important;background:repeating-linear-gradient(90deg,#eee 0 8px,#ddd 8px 16px);border-radius:4px;animation:sh .6s steps(2) infinite}
+@keyframes sh{50%{opacity:.5}}
+
+dialog{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:8px 8px 0 var(--ink);padding:22px;max-width:440px;width:92vw}
+dialog::backdrop{background:rgba(27,19,64,.5)}
+dialog h2{margin:0 0 6px;font-family:var(--fat);font-weight:400;font-size:26px}
+dialog p{color:var(--muted);font-size:13px;margin:0 0 14px;font-weight:700}
+dialog label{display:block;font-family:var(--pix);font-size:11px;margin:12px 0 4px}
+dialog .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+dialog input{width:100%;background:#fff;border:2px solid var(--ink);color:var(--ink);padding:8px;border-radius:8px;font:inherit;font-weight:700}
+dialog .act{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+footer{margin-top:34px;font-size:12.5px;font-weight:700;text-align:center;line-height:1.8;background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:14px;box-shadow:6px 6px 0 var(--ink)}
+footer a{color:var(--violet)}
+.tag{display:inline-block;font-size:9px;padding:1px 5px;border:2px solid var(--ink);border-radius:5px;background:var(--mint);vertical-align:middle;margin-left:4px}
+.tag.model{background:#fff}
+.stat .ly a{color:var(--ink);font-weight:800}
+@media (max-width:600px){
+  .trip-grid{grid-template-columns:1fr 1fr}
+  .stat .v{font-size:30px}
+  .osd.tr,.osd.br{display:none}
+  .fc{gap:3px}.fcd .i{font-size:18px}
+  .battle-side .v{font-size:30px}
+}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="cloud a"></div><div class="cloud b"></div><div class="cloud c"></div>
+
+<main>
+  <header class="top">
+    <div>
+      <h1><span>Snow</span> Watch!<br><em>Ylläs</em> vs Nendaz</h1>
+      <div class="sub" id="subline">Live conditions, season snowfall and your trips — side by side.</div>
+    </div>
+    <div class="controls">
+      <div class="seg" id="elevSeg" title="Which altitude to model">
+        <button data-elev="village" class="on">🏘 Village</button>
+        <button data-elev="summit">🏔 Up the mountain</button>
+      </div>
+      <button class="btn alt" id="tripBtn">✈ Trip dates</button>
+      <button class="btn y" id="refreshBtn" title="Refresh data">↻</button>
+    </div>
+  </header>
+
+  <section class="card" id="battle">
+    <div class="battle-tabs"><div class="seg" id="battleSeg">
+      <button data-m="season" class="on">Season snowfall</button>
+      <button data-m="depth">Snow depth now</button>
+      <button data-m="week">Next 7 days</button>
+    </div></div>
+    <div class="battle-row">
+      <div class="battle-side"><span class="n">🇫🇮 Ylläs</span><span class="v skeleton" id="bL">000 cm</span></div>
+      <div class="vs">VS</div>
+      <div class="battle-side r"><span class="n">Nendaz 🇨🇭</span><span class="v skeleton" id="bR">000 cm</span></div>
+    </div>
+    <div class="tug"><i class="l" id="tugL" style="width:50%"></i><i class="r" id="tugR" style="width:50%"></i></div>
+    <div class="verdict" id="verdict">Loading the snow gods…</div>
+  </section>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <span id="snapnote"></span>
+    <b>Measured snow depth:</b> Ylläs — <a href="https://en.ilmatieteenlaitos.fi/open-data" target="_blank" rel="noopener">Finnish Meteorological Institute</a> station Kolari Kattilamaa (≈25 km SW, nearest FMI snow gauge); Nendaz — <a href="https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/measured-values/" target="_blank" rel="noopener">SLF</a> IMIS station NEN3 Combatzeline (2,203 m, on the Nendaz ski area).<br>
+    <b>Forecast, snowfall &amp; history:</b> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (weather models + ERA5 reanalysis — modelled for the grid cell).
+    Ylläs cameras: <a href="https://www.digitraffic.fi/en/road-traffic/" target="_blank" rel="noopener">Fintraffic Digitraffic</a> road-weather cams (CC 4.0 BY).
+    Nendaz camera: <a href="https://nendaz.roundshot.com/" target="_blank" rel="noopener">Roundshot</a>.<br>
+    Snow overlay on the cameras is an effect driven by the live snowfall rate — the feeds themselves are real.
+  </footer>
+</main>
+
+<dialog id="tripDlg">
+  <h2>Your trips</h2>
+  <p>Past or upcoming — the page compares them with the snow then (or on the same dates last season). Saved in this browser only, never in the site's code. Use “Copy share link” to send them to someone.</p>
+  <label for="tYs">🇫🇮 Ylläs</label>
+  <div class="pair"><input type="date" id="tYs" aria-label="Ylläs trip start"><input type="date" id="tYe" aria-label="Ylläs trip end"></div>
+  <input type="text" id="tYl" placeholder="Name (optional), e.g. Cabin week" maxlength="40" style="margin-top:6px">
+  <label for="tNs">🇨🇭 Nendaz</label>
+  <div class="pair"><input type="date" id="tNs" aria-label="Nendaz trip start"><input type="date" id="tNe" aria-label="Nendaz trip end"></div>
+  <input type="text" id="tNl" placeholder="Name (optional), e.g. Ski week" maxlength="40" style="margin-top:6px">
+  <div id="tMsg" style="font-size:12px;font-weight:800;margin-top:10px;min-height:16px"></div>
+  <div class="act"><button class="btn" id="tReset">Clear</button><button class="btn alt" id="tShare">Copy share link</button><button class="btn y" id="tSave">Save</button></div>
+</dialog>
+
+<script>
+/* ------------------------------------------------------------------ config */
+const RESORTS = [
+  {
+    id:'yllas', name:'Ylläs', flag:'🇫🇮', region:'Äkäslompolo · Finnish Lapland',
+    lat:67.6035, lon:24.1530, tz:'Europe/Helsinki',
+    elev:{village:230, summit:700}, elevLabel:{village:'Äkäslompolo 230 m', summit:'Ylläs fell 700 m'},
+    accent:'#8a5cff', accent2:'#3ee6a8',
+    trip:{start:'', end:'', label:''},
+    station:{type:'fmi', fmisid:101913, label:'Kolari Kattilamaa', lat:67.38423, lon:24.01188, src:'Finnish Meteorological Institute', srcShort:'FMI', url:'https://en.ilmatieteenlaitos.fi/open-data'},
+    cams:{type:'img', list:[
+      {id:'C1454408', name:'YLLÄS FELL', label:'Ylläs landscape'},
+      {id:'C1454407', name:'SLOPE', label:'Scenic-road slope'},
+      {id:'C1450107', name:'ÄKÄSLOMPOLO', label:'Äkäslompolo landscape'},
+      {id:'C1454405', name:'AURORA CAM', label:'Northern-lights camera'},
+      {id:'C1450101', name:'RD 940 N', label:'Road 940 north'},
+    ], link:'https://www.skylinewebcams.com/webcam/finland/lapland/kolari/yllas-ski-resort.html'}
+  },
+  {
+    id:'nendaz', name:'Nendaz', flag:'🇨🇭', region:'4 Vallées · Valais, Switzerland',
+    lat:46.1870, lon:7.2970, tz:'Europe/Zurich',
+    elev:{village:1365, summit:2200}, elevLabel:{village:'Haute-Nendaz 1,365 m', summit:'Tracouet 2,200 m'},
+    accent:'#ff5fa2', accent2:'#29c4ff',
+    trip:{start:'', end:'', label:''},
+    station:{type:'slf', code:'NEN3', src:'SLF avalanche institute (IMIS)', srcShort:'SLF', url:'https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/measured-values/'},
+    cams:{type:'iframe', list:[
+      {url:'https://nendaz.roundshot.com/', name:'NENDAZ 360°', label:'Roundshot 360° panorama'},
+    ], link:'https://www.valais.ch/en/destinations/nendaz-region/nendaz/webcams'}
+  }
+];
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
+const cleanTrip=t=>{ if(!t||!DATE_RE.test(t.start||'')||!DATE_RE.test(t.end||'')) return {start:'',end:'',label:''};
+  let {start,end}=t; if(end<start)[start,end]=[end,start];
+  const max=new Date(start+'T12:00:00'); max.setDate(max.getDate()+45); const mx=max.toISOString().slice(0,10); if(end>mx) end=mx;
+  return {start,end,label:String(t.label||'').slice(0,40)}; };
+function saveTrips(){ store.set('snowwatch.trips',JSON.stringify(Object.fromEntries(RESORTS.map(r=>[r.id,r.trip])))); }
+let saved=null; try{saved=JSON.parse(store.get('snowwatch.trips')||'null');}catch(e){}
+if(saved) RESORTS.forEach(r=>{ if(saved[r.id]) r.trip=cleanTrip(saved[r.id]); });
+// shared link: ?trip=yllas:2027-01-11:2027-01-17:Cabin%20week&trip=nendaz:...
+{ const qs=new URLSearchParams(location.search).getAll('trip'); let got=false;
+  for(const q of qs){ const [id,start,end,...lbl]=q.split(':'); const r=RESORTS.find(x=>x.id===id); if(r){ r.trip=cleanTrip({start,end,label:lbl.join(':')}); got=true; } }
+  if(got){ saveTrips(); const u=new URL(location.href); u.searchParams.delete('trip'); history.replaceState(null,'',u); } }
+let ELEV = store.get('snowwatch.elev') || 'village';
+const LIVE = ['localhost','127.0.0.1'].includes(location.hostname) && !location.search.includes('snapshot');
+let SNAP = null;
+const TODAY = ()=> SNAP ? SNAP.today : iso(new Date());
+let BATTLE = 'season';
+const STATE = {};
+
+/* ------------------------------------------------------------------ helpers */
+const $ = (s,el=document)=>el.querySelector(s);
+const pad = n=>String(n).padStart(2,'0');
+const iso = d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d);};
+const fmtDay = (s,opt={weekday:'short'})=>new Date(s+'T12:00:00').toLocaleDateString('en-GB',opt);
+const r1 = n=>n==null||isNaN(n)?'–':(Math.round(n*10)/10).toString();
+const r0 = n=>n==null||isNaN(n)?'–':Math.round(n).toString();
+const sum = a=>a.reduce((x,y)=>x+(y||0),0);
+const mean = a=>{const f=a.filter(v=>v!=null&&!isNaN(v));return f.length?sum(f)/f.length:null;};
+
+const WMO = {
+  0:['☀️','Clear sky'],1:['🌤','Mostly clear'],2:['⛅','Partly cloudy'],3:['☁️','Overcast'],
+  45:['🌫','Fog'],48:['🌫','Rime fog'],51:['🌦','Light drizzle'],53:['🌦','Drizzle'],55:['🌧','Heavy drizzle'],
+  56:['🌧','Freezing drizzle'],57:['🌧','Freezing drizzle'],61:['🌧','Light rain'],63:['🌧','Rain'],65:['🌧','Heavy rain'],
+  66:['🌧','Freezing rain'],67:['🌧','Freezing rain'],71:['🌨','Light snow'],73:['🌨','Snow'],75:['❄️','Heavy snow'],
+  77:['🌨','Snow grains'],80:['🌦','Rain showers'],81:['🌧','Rain showers'],82:['⛈','Violent showers'],
+  85:['🌨','Snow showers'],86:['❄️','Heavy snow showers'],95:['⛈','Thunderstorm'],96:['⛈','Thunder + hail'],99:['⛈','Thunder + hail']
+};
+const wx = (c,isDay=1)=>{const w=WMO[c]||['❔','—'];if(!isDay&&(c===0||c===1))return['🌙',w[1]];return w;};
+
+function seasonStartYear(d=new Date(TODAY()+'T12:00:00')){return d.getMonth()>=8?d.getFullYear():d.getFullYear()-1;}
+
+async function getJSON(url){
+  const res = await fetch(url);
+  if(!res.ok) throw new Error(res.status+' '+url);
+  return res.json();
+}
+
+/* ------------------------------------------------------------------ measured snow (stations) */
+function kmBetween(a,b,c,d){const R=6371,t=x=>x*Math.PI/180;const dl=t(c-a),dn=t(d-b);const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+async function fmiDaily(fmisid,start,end){
+  const url=`https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::observations::weather::daily::simple&fmisid=${fmisid}&parameters=snow&starttime=${start}T00:00:00Z&endtime=${end}T00:00:00Z`;
+  const res=await fetch(url); if(!res.ok) throw new Error('FMI '+res.status);
+  const xml=new DOMParser().parseFromString(await res.text(),'application/xml');
+  const m=new Map();
+  for(const el of xml.getElementsByTagNameNS('*','BsWfsElement')){
+    const t=el.getElementsByTagNameNS('*','Time')[0]?.textContent, v=parseFloat(el.getElementsByTagNameNS('*','ParameterValue')[0]?.textContent);
+    if(t && !isNaN(v) && v>=0) m.set(t.slice(0,10),v);
+  }
+  return m;
+}
+async function loadStation(r, lastStart, lastEnd, thisStart, today){
+  const s=r.station; if(!s) return null;
+  if(SNAP){ const x=SNAP.stations[r.id]; if(!x) return null; const lat=x.lat??s.lat, lon=x.lon??s.lon;
+    return {...s, label:x.label??s.label, elev:x.elev, lat, lon, dist:kmBetween(r.lat,r.lon,lat,lon), daily:new Map(Object.entries(x.daily)), now:x.now}; }
+  if(s.type==='fmi'){
+    const [a,b]=await Promise.all([fmiDaily(s.fmisid,lastStart,lastEnd),fmiDaily(s.fmisid,thisStart,today)]);
+    const daily=new Map([...a,...b]); const last=[...b.keys()].sort().at(-1);
+    return {...s, dist:kmBetween(r.lat,r.lon,s.lat,s.lon), daily, now:last?{hs:b.get(last),date:last}:null};
+  }
+  if(s.type==='slf'){
+    const res=await fetch(LIVE?`/api/slf/${s.code}`:`data/slf-${s.code}.json`); if(!res.ok) throw new Error('SLF '+res.status);
+    const j=await res.json(); const st=j.station;
+    return {...s, label:st.label, elev:st.elevation, lat:st.lat, lon:st.lon, dist:kmBetween(r.lat,r.lon,st.lat,st.lon),
+      daily:new Map(Object.entries(j.daily)), now:j.now?{hs:j.now.hs,date:j.now.time.slice(0,10),time:j.now.time}:null};
+  }
+}
+
+/* ------------------------------------------------------------------ data */
+async function loadResort(r){
+  const elev = r.elev[ELEV];
+  const today = TODAY();
+  const sy = seasonStartYear();
+  const thisStart = `${sy}-10-01`, lastStart = `${sy-1}-10-01`, lastEnd = `${sy}-04-30`;
+  const base = `latitude=${r.lat}&longitude=${r.lon}&elevation=${elev}&timezone=${encodeURIComponent(r.tz)}`;
+  const dailyV = 'snowfall_sum,temperature_2m_max,temperature_2m_min,weather_code';
+  const archEnd = addDays(today,-6);
+
+  // Trip: a past trip uses its own dates; an upcoming one is compared with the same dates a year earlier.
+  const hasTrip = !!(r.trip.start && r.trip.end);
+  const upcoming = hasTrip && r.trip.end > archEnd;
+  const backYear = d=>{const x=new Date(d+'T12:00:00');x.setFullYear(x.getFullYear()-1);return iso(x);};
+  let ref = hasTrip ? {start:r.trip.start, end:r.trip.end} : null;
+  while(ref && ref.end > archEnd) ref = {start:backYear(ref.start), end:backYear(ref.end)};
+  const tripS = ref && ref.start < lastStart ? ref.start : lastStart;
+  const tripE = ref && ref.end > lastEnd ? ref.end : lastEnd;
+
+  const stationP = loadStation(r, tripS, tripE, thisStart, today).catch(e=>{console.warn('station',r.id,e);return {error:String(e)};});
+  const [fc, archThis, archLast] = SNAP ? ['fc','archThis','archLast'].map(k=>SNAP.data[`${r.id}|${ELEV}|${k}`]) : await Promise.all([
+    getJSON(`https://api.open-meteo.com/v1/forecast?${base}&current=temperature_2m,apparent_temperature,weather_code,snowfall,snow_depth,wind_speed_10m,wind_gusts_10m,cloud_cover,visibility,is_day,relative_humidity_2m&hourly=snow_depth,freezing_level_height&daily=${dailyV},sunrise,sunset,precipitation_probability_max&past_days=14&forecast_days=8`),
+    archEnd > thisStart ? getJSON(`https://archive-api.open-meteo.com/v1/archive?${base}&start_date=${thisStart}&end_date=${archEnd}&daily=${dailyV}&hourly=snow_depth`) : Promise.resolve(null),
+    getJSON(`https://archive-api.open-meteo.com/v1/archive?${base}&start_date=${tripS}&end_date=${tripE}&daily=${dailyV}&hourly=snow_depth`)
+  ]);
+
+  const toMap = (j)=>{
+    const m = new Map(); if(!j) return m;
+    j.daily.time.forEach((t,i)=>m.set(t,{
+      sf:j.daily.snowfall_sum[i], tmax:j.daily.temperature_2m_max[i], tmin:j.daily.temperature_2m_min[i], code:j.daily.weather_code[i], depth:null
+    }));
+    if(j.hourly && j.hourly.snow_depth){
+      j.hourly.time.forEach((t,i)=>{
+        if(t.endsWith('T12:00')){const d=m.get(t.slice(0,10)); const v=j.hourly.snow_depth[i]; if(d&&v!=null) d.depth=v*100;}
+      });
+    }
+    return m;
+  };
+  const thisMap = toMap(archThis);
+  const fcMap = toMap(fc);
+  // forecast past_days overrides archive where present (archive lags a few days)
+  for(const [k,v] of fcMap){ if(k<=today){ const o=thisMap.get(k)||{}; thisMap.set(k,{...o,...Object.fromEntries(Object.entries(v).filter(([,x])=>x!=null))}); } }
+  const lastMap = toMap(archLast);
+
+  // Season series indexed by day-of-season
+  const days = Math.round((new Date(lastEnd)-new Date(lastStart))/864e5)+1; // ~212
+  const seriesThis=[], seriesLast=[];
+  let cT=0,cL=0;
+  for(let i=0;i<days;i++){
+    const dT = addDays(thisStart,i), dL = addDays(lastStart,i);
+    const L = lastMap.get(dL);
+    cL += (L&&L.sf)||0;
+    seriesLast.push({date:dL, cum:cL, depth:L?L.depth:null, sf:L?L.sf:null});
+    if(dT<=today){
+      const T = thisMap.get(dT);
+      cT += (T&&T.sf)||0;
+      seriesThis.push({date:dT, cum:cT, depth:T?T.depth:null, sf:T?T.sf:null});
+    }
+  }
+  const stn = await stationP;
+  const ok = stn && !stn.error;
+  if(ok){ seriesThis.forEach(d=>d.obs=stn.daily.get(d.date)??null); seriesLast.forEach(d=>d.obs=stn.daily.get(d.date)??null); }
+  const idxToday = seriesThis.length-1;
+  const sameDayLast = seriesLast[Math.min(idxToday,seriesLast.length-1)];
+
+  // forecast strip: today + 7
+  const fcDays = fc.daily.time.map((t,i)=>({date:t, code:fc.daily.weather_code[i], tmax:fc.daily.temperature_2m_max[i], tmin:fc.daily.temperature_2m_min[i], sf:fc.daily.snowfall_sum[i], pp:fc.daily.precipitation_probability_max[i]})).filter(d=>d.date>=today).slice(0,8);
+  const past7 = fc.daily.time.map((t,i)=>({date:t,sf:fc.daily.snowfall_sum[i]})).filter(d=>d.date<today).slice(-7);
+  const past1 = fc.daily.time.map((t,i)=>({date:t,sf:fc.daily.snowfall_sum[i]})).filter(d=>d.date<=today).slice(-2);
+  const lastPast7 = seriesLast.slice(Math.max(0,idxToday-7),idxToday).map(d=>d.sf);
+
+  // freezing level now
+  const nowHour = fc.current.time.slice(0,13)+':00';
+  const fi = fc.hourly.time.indexOf(nowHour);
+  const freezing = fi>=0?fc.hourly.freezing_level_height[fi]:null;
+
+  // trip stats
+  const tripDays=[]; if(ref) for(let d=ref.start; d<=ref.end; d=addDays(d,1)){ const v=lastMap.get(d); tripDays.push({date:d,...(v||{})}); }
+
+  return {
+    r, elev, today, current:fc.current, freezing, sunrise:fc.daily.sunrise, sunset:fc.daily.sunset,
+    seriesThis, seriesLast, idxToday, sameDayLast, fcDays,
+    snow7:sum(past7.map(d=>d.sf)), snow24:sum(past1.map(d=>d.sf)), snow7Last:sum(lastPast7),
+    next7:sum(fcDays.slice(1,8).map(d=>d.sf)),
+    seasonThis: seriesThis.at(-1)?.cum||0, seasonLast: sameDayLast?.cum||0, seasonLastTotal: seriesLast.at(-1)?.cum||0,
+    depthNow: (fc.current.snow_depth??0)*100, depthLast: sameDayLast?.depth,
+    trip:{has:hasTrip, upcoming, ref, start:r.trip.start, end:r.trip.end, label:r.trip.label},
+    tripDays: tripDays.map(d=>({...d, obs: ok? (stn.daily.get(d.date)??null) : null})),
+    station: ok?stn:null, stationError: stn&&stn.error, obsNow: ok&&stn.now?stn.now.hs:null, obsLast: ok?(stn.daily.get(seriesLast[Math.min(idxToday,seriesLast.length-1)].date)??null):null
+  };
+}
+
+/* ------------------------------------------------------------------ render */
+function deltaHTML(now,then,unit='cm',label='vs last year'){
+  if(then==null||isNaN(then)) return `<span class="delta flat">no data ${label}</span>`;
+  const d = now-then;
+  if(Math.abs(d)<0.5) return `<span class="delta flat">≈ same ${label}</span>`;
+  const pct = then>0.5?` (${d>0?'+':''}${Math.round(d/then*100)}%)`:'';
+  return `<span class="delta ${d>0?'up':'down'}">${d>0?'▲':'▼'} ${r0(Math.abs(d))} ${unit}${pct} ${label}</span>`;
+}
+
+function shell(r){
+  const el = document.createElement('section');
+  el.className='resort'; el.id='r-'+r.id;
+  el.innerHTML = `
+    <div class="card hero">
+      <svg class="bgart" viewBox="0 0 150 75" preserveAspectRatio="xMidYMax slice">${r.id==='yllas'?auroraArt():alpsArt()}</svg>
+      <div class="row">
+        <div><h2 class="place">${r.name} ${r.flag}</h2><small style="display:inline-block;margin-top:8px;font-family:var(--pix);font-size:11px;background:var(--cream);border:2px solid var(--ink);border-radius:6px;padding:3px 7px">${r.region} · <span data-f="elevlabel"></span></small></div>
+        <div class="clock"><b data-f="clock">--:--</b><span data-f="sun"></span></div>
+      </div>
+      <div class="bubble" style="margin-top:18px">
+        <div class="now">
+          <div class="wx-icon" data-f="icon">❄️</div>
+          <div><div class="temp" data-f="temp"><span class="skeleton">-00</span></div><div class="cond" data-f="cond"></div></div>
+        </div>
+        <div class="chips" data-f="chips"></div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="card stat"><div class="k" data-f="depthK">Snow depth</div><div class="v" data-f="depth"><span class="skeleton">00</span></div><div data-f="depthDelta"></div><div class="ly" data-f="depthLy"></div><div class="depthgauge"><i data-f="gauge"></i><u data-f="gaugeLy"></u></div></div>
+      <div class="card stat"><div class="k">Season snowfall</div><div class="v" data-f="season"><span class="skeleton">000</span></div><div data-f="seasonDelta"></div><div class="ly" data-f="seasonLy"></div></div>
+      <div class="card stat"><div class="k">Last 7 days</div><div class="v" data-f="s7"><span class="skeleton">00</span></div><div data-f="s7Delta"></div><div class="ly" data-f="s24"></div></div>
+    </div>
+
+    <div class="card pad">
+      <h3><span>Season so far vs last season</span>
+        <span class="seg" data-f="chartSeg"><button data-c="cum" class="on">Snowfall</button><button data-c="depth">Depth</button><button data-c="obs">Measured</button></span>
+      </h3>
+      <div class="legend" style="margin:-4px 0 8px"><span><i style="background:${r.accent}"></i>${seasonStartYear()}/${String(seasonStartYear()+1).slice(2)}</span><span><i style="background:#fff;border-style:dashed"></i>${seasonStartYear()-1}/${String(seasonStartYear()).slice(2)}</span><span><i style="background:#ffd23f"></i>your trip</span></div>
+      <div class="chart-wrap"><svg class="chart" data-f="chart"></svg><div class="tip" data-f="tip"></div></div>
+    </div>
+
+    <div class="card pad">
+      <h3><span>Next 8 days</span><span style="text-transform:none;letter-spacing:0" data-f="next7"></span></h3>
+      <div class="fc" data-f="fc"></div>
+    </div>
+
+    <div class="card pad">
+      <h3><span data-f="tripTitle">📸 Your trip</span><span style="text-transform:none;letter-spacing:0" data-f="tripLabel"></span></h3>
+      <div data-f="trip"></div>
+    </div>
+
+    <div class="card pad">
+      <h3><span><span class="rec"></span>${SNAP?"Webcam stills":"Live cams"}</span><span style="text-transform:none;letter-spacing:0;font-family:ui-monospace,monospace;font-size:11px" data-f="camstatus"></span></h3>
+      <div class="camtabs" data-f="camtabs"></div>
+      <div class="cctv" data-f="cctv">
+        ${(SNAP||r.cams.type==='img')?'<img alt="Webcam view" data-f="camimg">':'<iframe data-f="camframe" loading="lazy" allowfullscreen referrerpolicy="no-referrer"></iframe><div class="interact-hint">drag to look around ↔</div>'}
+        <canvas data-f="camsnow"></canvas>
+        <div class="scan"></div><div class="vignette"></div><div class="flicker"></div>
+        <div class="osd tl"><span class="rec"></span>REC · <span data-f="camname"></span></div>
+        <div class="osd tr" data-f="osdtime"></div>
+        <div class="osd bl" data-f="osdwx"></div>
+        <div class="osd br">${r.name.toUpperCase()} · ${r.lat.toFixed(2)}N ${r.lon.toFixed(2)}E</div>
+        <div class="err">▒ NO SIGNAL ▒</div>
+      </div>
+      <div class="camfoot">
+        <label class="snowfx">❄ Snow FX <input type="range" min="0" max="100" data-f="fx"> <span data-f="fxlbl"></span></label>
+        <span><button class="btn" data-f="letitsnow" style="padding:6px 10px">🌨 Let it snow</button> <a href="${r.cams.link}" target="_blank" rel="noopener">More cams ↗</a></span>
+      </div>
+    </div>`;
+  return el;
+}
+
+/* ---- pixel-art scenes (150x75 grid, crisp pixels) ---- */
+const R=(x,y,w,h,c,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" ${extra}/>`;
+function bands(cols){const h=75/cols.length;return cols.map((c,i)=>R(0,Math.floor(i*h),150,Math.ceil(h)+1,c)).join('');}
+function mountain(cx,peak,base,slope,col,cap,capH){
+  let s='';for(let x=Math.floor(cx-(base-peak)*slope);x<=cx+(base-peak)*slope;x++){
+    const top=Math.round(peak+Math.abs(x-cx)/slope); if(top>=base)continue;
+    s+=R(x,top,1,base-top,col); if(top<peak+capH) s+=R(x,top,1,Math.min(peak+capH-top+((x*7)%3),base-top),cap);
+  }return s;}
+function pine(x,y,h,c='#1f6b4f',snow='#fff'){
+  let s=R(x,y+h,2,2,'#5a3b22');
+  for(let i=0;i<h;i++){const w=Math.round(i*0.7)*2+2;s+=R(x+1-w/2,y+i,w,1,i%3===0?snow:c);}return s;}
+function chalet(x,y,lit='#ffd23f'){
+  return R(x,y+8,24,12,'#a5562d')+R(x,y+8,24,1,'#7b3a1c')+R(x,y+13,24,1,'#7b3a1c')+R(x,y+17,24,1,'#7b3a1c')
+   +R(x+4,y+11,5,5,'#1b1340')+R(x+5,y+12,3,3,lit,'class="lit"')+R(x+15,y+11,5,9,'#5a2c14')+R(x+16,y+12,3,3,lit,'class="lit"')
+   +[0,1,2,3,4,5,6].map(i=>R(x-3+i*2,y+7-i,30-i*4,1,i<2?'#fff':'#e83f6f')).join('')
+   +R(x-4,y+6,32,2,'#fff')+R(x+18,y-1,3,6,'#6b5f8f')
+   +[0,1,2].map(i=>R(x+19+(i%2),y-4-i*3,2,2,'#fff',`opacity=".8"><animate attributeName="y" values="${y-4-i*3};${y-10-i*3}" dur="${2+i*.4}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="${2+i*.4}s" repeatCount="indefinite"/></rect><rect width="0" height="0"`)).join('');
+}
+function stars(n,seed,maxY){let s='';for(let i=0;i<n;i++){const x=(i*53+seed*17)%150,y=(i*29+seed*11)%maxY;s+=R(x,y,1,1,'#fff',`opacity="${.4+(i%3)*.25}"`);}return s;}
+function auroraArt(){
+  let a='';
+  for(let x=0;x<150;x+=2){const y=10+Math.round(6*Math.sin(x/14)+3*Math.sin(x/5));
+    a+=R(x,y,2,8,'#3ee6a8','opacity=".75"')+R(x,y+8,2,4,'#8a5cff','opacity=".6"')+R(x,y-3,2,3,'#b8ffe0','opacity=".5"');}
+  return bands(['#140c38','#1d1250','#271868','#33207e','#3e2a8c','#4b3797'])
+   +`<g>${a}<animate attributeName="opacity" values="1;.55;1" dur="4s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;-4 1;0 0" dur="9s" repeatCount="indefinite"/></g>`
+   +stars(40,3,40)+R(128,6,7,7,'#fff8e7')+R(127,7,1,5,'#fff8e7')+R(135,7,1,5,'#fff8e7')+R(130,8,2,2,'#e6dcc0')
+   +mountain(110,30,62,2.6,'#6b5fae','#fff',9)+mountain(60,40,62,2.2,'#58509a','#fff',6)
+   +R(0,60,150,15,'#fff')+R(0,60,150,1,'#d8e6ff')+R(0,68,150,7,'#e6f0ff')
+   +pine(84,44,14)+pine(92,48,11)+pine(140,46,13)+pine(146,50,9)+chalet(104,42);
+}
+function alpsArt(){
+  return bands(['#3aa6ff','#52b3ff','#6ec3ff','#8fd2ff','#b2e1ff','#d2eeff'])
+   +R(20,8,9,9,'#ffd23f')+R(18,10,13,5,'#ffd23f')+R(22,6,5,13,'#ffd23f')
+   +`<g opacity=".95">${R(46,12,14,4,'#fff')+R(42,15,22,3,'#fff')}<animateTransform attributeName="transform" type="translate" values="0 0;10 0;0 0" dur="16s" repeatCount="indefinite"/></g>`
+   +mountain(118,6,64,1.5,'#7a86b8','#fff',16)+mountain(78,20,64,1.6,'#6672a8','#fff',11)+mountain(146,22,64,1.4,'#8a95c4','#fff',8)
+   +`<line x1="84" y1="58" x2="120" y2="12" stroke="#1b1340" stroke-width=".6"/>`
+   +`<g>${R(0,0,3,3,'#e83f6f')+R(1,3,1,2,'#1b1340')}<animateMotion path="M84 56 L119 11" dur="10s" repeatCount="indefinite"/></g>`
+   +R(0,60,150,15,'#fff')+R(0,60,150,1,'#cfe2ff')+R(0,68,150,7,'#eef5ff')
+   +pine(86,46,13)+pine(94,49,10)+pine(138,46,13)+pine(145,50,9)+chalet(106,42,'#ff8a3d');
+}
+
+function render(data){
+  const {r} = data; const el = $('#r-'+r.id); const f = k=>el.querySelector(`[data-f="${k}"]`);
+  const c = data.current; const [ico,desc] = wx(c.weather_code,c.is_day);
+  f('elevlabel').textContent = r.elevLabel[ELEV];
+  f('icon').textContent = ico;
+  f('temp').innerHTML = `${Math.round(c.temperature_2m)}<sup>°C</sup>`;
+  f('cond').textContent = `${desc} · feels like ${Math.round(c.apparent_temperature)}°`;
+  f('chips').innerHTML = [
+    `💨 <b>${r0(c.wind_speed_10m)}</b> km/h · gusts ${r0(c.wind_gusts_10m)}`,
+    `☁ <b>${r0(c.cloud_cover)}</b>%`,
+    `👁 <b>${c.visibility>=10000?'10+':r1(c.visibility/1000)}</b> km`,
+    `💧 <b>${r0(c.relative_humidity_2m)}</b>%`,
+    data.freezing!=null?`🧊 0° line <b>${r0(data.freezing)}</b> m`:'',
+    c.snowfall>0?`🌨 <b>snowing now</b>`:'',
+    data.obsNow!=null?`📍 <b>${r0(data.obsNow)} cm</b> measured`:''
+  ].filter(Boolean).map(s=>`<span class="chip">${s}</span>`).join('');
+  const sr = data.sunrise.find(s=>s.startsWith(data.today)), ss = data.sunset.find(s=>s.startsWith(data.today));
+  f('sun').textContent = sr&&ss&&sr!==ss ? `☀ ${sr.slice(11)} – ${ss.slice(11)}` : (r.id==='yllas'?'🌌 polar night':'');
+
+  // stats
+  const meas = data.obsNow!=null, dNow = meas?data.obsNow:data.depthNow, dLast = meas?data.obsLast:data.depthLast, S=data.station;
+  f('depthK').innerHTML = meas?'Snow depth <span class="tag">measured</span>':'Snow depth <span class="tag model">model</span>';
+  f('depth').innerHTML = `${r0(dNow)}<small>cm</small>`;
+  f('depthDelta').innerHTML = deltaHTML(dNow,dLast);
+  f('depthLy').innerHTML = (dLast!=null?`${fmtDay(data.sameDayLast.date,{day:'numeric',month:'short',year:'numeric'})}: ${r0(dLast)} cm<br>`:'')
+    + (meas?`📍 <a href="${S.url}" target="_blank" rel="noopener">${S.srcShort} ${S.label}</a>, ${r0(S.dist)} km away${S.elev?` · ${r0(S.elev)} m`:''}<br>model here: ${r0(data.depthNow)} cm`
+      : data.stationError?`⚠ station feed unavailable${data.r.station.type==='slf'?' (run server.py)':''}`:'');
+  const gmax = Math.max(dNow, dLast||0, 60)*1.15;
+  f('gauge').style.height = (dNow/gmax*100)+'%';
+  f('gaugeLy').style.bottom = ((dLast||0)/gmax*100)+'%';
+  f('gaugeLy').title='Same day last year';
+  f('season').innerHTML = `${r0(data.seasonThis)}<small>cm</small>`;
+  f('seasonDelta').innerHTML = deltaHTML(data.seasonThis,data.seasonLast);
+  f('seasonLy').textContent = `Since 1 Oct · last season ended on ${r0(data.seasonLastTotal)} cm`;
+  f('s7').innerHTML = `${r0(data.snow7)}<small>cm</small>`;
+  f('s7Delta').innerHTML = deltaHTML(data.snow7,data.snow7Last);
+  f('s24').textContent = `Last 48 h: ${r1(data.snow24)} cm`;
+
+  // forecast
+  const maxSf = Math.max(5,...data.fcDays.map(d=>d.sf||0));
+  f('fc').innerHTML = data.fcDays.map((d,i)=>`<div class="fcd" title="${fmtDay(d.date,{weekday:'long',day:'numeric',month:'short'})} · ${wx(d.code)[1]} · precip ${d.pp??'–'}%">
+    <div class="d">${i===0?'Today':fmtDay(d.date)}</div><div class="i">${wx(d.code)[0]}</div>
+    <div class="t">${r0(d.tmax)}° <span>${r0(d.tmin)}°</span></div>
+    <div class="bar"><i style="height:${Math.max(2,(d.sf||0)/maxSf*46)}px"></i></div>
+    <div class="sf">${(d.sf||0)>=0.1?r1(d.sf)+' cm':'—'}</div></div>`).join('');
+  f('next7').textContent = `🌨 ${r1(data.next7)} cm in the next 7 days`;
+
+  renderChart(data, f('chart'), f('tip'), el.dataset.chart||'cum');
+  el.querySelectorAll('[data-f="chartSeg"] button').forEach(b=>b.onclick=()=>{
+    el.dataset.chart=b.dataset.c; el.querySelectorAll('[data-f="chartSeg"] button').forEach(x=>x.classList.toggle('on',x===b));
+    renderChart(data,f('chart'),f('tip'),b.dataset.c);
+  });
+
+  renderTrip(data, f('trip'));
+  setupCam(data, el, f);
+}
+
+function renderTrip(data, box){
+  const T = data.trip, t = data.tripDays, el = box.closest('.resort');
+  const esc = v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  el.querySelector('[data-f="tripLabel"]').textContent = T.label||'';
+  if(!T.has){
+    el.querySelector('[data-f="tripTitle"]').textContent='✈ Your trip';
+    box.innerHTML=`<div class="tripnote">Add the dates of a trip — past or upcoming — to see how the snow compares.<br><button class="btn y" data-act="trips" style="margin-top:10px">✈ Add trip dates</button></div>`;
+    return;
+  }
+  const dTo = Math.ceil((new Date(T.start+'T12:00:00')-new Date(new Date().toDateString()))/864e5);
+  const ongoing = T.upcoming && dTo<=0;
+  el.querySelector('[data-f="tripTitle"]').textContent = !T.upcoming?'📸 Your trip':ongoing?'⛷ You’re there now!':'🗓 Your next trip';
+  const span = `${fmtDay(T.start,{day:'numeric',month:'short'})} – ${fmtDay(T.end,{day:'numeric',month:'short',year:'numeric'})}`;
+  if(!t.length || t.every(d=>d.sf==null)){ box.innerHTML=`<div class="trip-top"><div class="trip-dates">${span}</div></div><div class="tripnote">No archive data for those dates.</div>`; return; }
+  const obsDep = mean(t.map(d=>d.obs)); const measured = obsDep!=null && data.obsNow!=null;
+  const tot = sum(t.map(d=>d.sf)), dep = measured?obsDep:mean(t.map(d=>d.depth)), hi = mean(t.map(d=>d.tmax)), lo = mean(t.map(d=>d.tmin));
+  const coldest = Math.min(...t.map(d=>d.tmin).filter(v=>v!=null));
+  const best = t.reduce((a,b)=>(b.sf||0)>(a.sf||0)?b:a, t[0]);
+  const maxSf = Math.max(1,...t.map(d=>d.sf||0));
+  const diff = (measured?data.obsNow:data.depthNow) - (dep||0);
+  const refYear = T.ref.start.slice(0,4)!==T.start.slice(0,4)||T.upcoming;
+  const fcHit = data.fcDays.filter(d=>d.date>=T.start && d.date<=T.end);
+  let top, note;
+  if(T.upcoming){
+    top = `<div class="trip-top"><div class="trip-dates">${span}</div><div class="countdown">${ongoing?'happening now':dTo===1?'tomorrow!':`${dTo} days to go`}</div></div>
+      <div style="font-family:var(--pix);font-size:11px;margin-top:10px">Same dates last season · ${fmtDay(T.ref.start,{day:'numeric',month:'short',year:'numeric'})}</div>`;
+    note = `${fcHit.length?`Forecast for ${fcHit.length} of your days: <b>${r1(sum(fcHit.map(d=>d.sf)))} cm</b> of fresh snow. `:''}
+      Right now there's <b>${r0(Math.abs(diff))} cm ${diff>=0?'more':'less'}</b> snow on the ground than on these dates last season${diff>=0?' ❄️':' — fingers crossed 🤞'}.`;
+  } else {
+    const ago = Math.round((new Date()-new Date(T.end+'T12:00:00'))/864e5);
+    top = `<div class="trip-top"><div class="trip-dates">${span}</div><div style="color:var(--muted);font-size:12.5px;font-weight:700">${t.length} days · ${ago<60?`${ago} days ago`:ago<700?`${Math.round(ago/30.4)} months ago`:`${Math.round(ago/365)} years ago`}</div></div>`;
+    note = `${(best.sf||0)>=1?`Powder day: <b>${fmtDay(best.date,{weekday:'long',day:'numeric',month:'short'})}</b> with ${r1(best.sf)} cm. `:'A dry spell — mostly groomers. '}
+      Right now there's <b>${r0(Math.abs(diff))} cm ${diff>=0?'more':'less'}</b> snow on the ground than when you were there${diff>=0?' ❄️':' 🫣'}.`;
+  }
+  box.innerHTML = `${top}
+    <div class="trip-grid">
+      <div class="tg"><div class="k">Fresh snow</div><div class="v">${r0(tot)} cm</div></div>
+      <div class="tg"><div class="k">Avg depth${measured?' ✓':''}</div><div class="v">${r0(dep)} cm</div></div>
+      <div class="tg"><div class="k">Avg hi / lo</div><div class="v">${r0(hi)}° / ${r0(lo)}°</div></div>
+      <div class="tg"><div class="k">Coldest</div><div class="v">${r0(coldest)}°</div></div>
+    </div>
+    <div class="tripbars">${t.map(d=>`<div title="${fmtDay(d.date,{weekday:'short',day:'numeric',month:'short'})}: ${r1(d.sf)} cm, ${r0(d.tmin)}…${r0(d.tmax)}°"><i style="height:${Math.max(2,(d.sf||0)/maxSf*48)}px"></i>${fmtDay(d.date,{day:'numeric'})}</div>`).join('')}</div>
+    <div class="tripnote">${note}${measured?`<br><span style="font-size:12px;color:var(--muted)">✓ depths measured at ${esc(data.station.srcShort)} ${esc(data.station.label)}; fresh-snow totals are modelled.</span>`:''}</div>`;
+}
+
+function renderChart(data, svg, tip, mode){
+  const W = svg.clientWidth||560, H = 230, P = {l:36,r:10,t:10,b:24};
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const key = mode==='obs'?'obs':mode==='depth'?'depth':'cum';
+  const A = data.seriesLast, B = data.seriesThis, n = A.length;
+  const vals = [...A,...B].map(d=>d[key]).filter(v=>v!=null);
+  const ymax = Math.max(10,...vals)*1.1;
+  const x = i=>P.l + i/(n-1)*(W-P.l-P.r), y = v=>H-P.b-(v/ymax)*(H-P.t-P.b);
+  const path = (arr)=>{let s='',pen=false;arr.forEach((d,i)=>{const v=d[key];if(v==null){pen=false;return;}s+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true;});return s;};
+  const area = (arr)=>{const p=path(arr);if(!p)return'';const last=arr.length-1;return p+`L${x(last)} ${H-P.b}L${x(0)} ${H-P.b}Z`;};
+  // trip band
+  const tr = data.trip.ref; const ti0 = tr?A.findIndex(d=>d.date===tr.start):-1, ti1 = tr?A.findIndex(d=>d.date===tr.end):-1;
+  const band = ti0>=0&&ti1>=0?`<rect x="${x(ti0)}" y="${P.t}" width="${Math.max(3,x(ti1)-x(ti0))}" height="${H-P.t-P.b}" fill="rgba(255,210,63,.45)" stroke="#1b1340" stroke-dasharray="3 3"/><text x="${(x(ti0)+x(ti1))/2}" y="${P.t+12}" fill="#1b1340" font-size="10" text-anchor="middle" font-family="Silkscreen,monospace">✈ trip</text>`:'';
+  // month ticks
+  let ticks='';
+  A.forEach((d,i)=>{ if(d.date.endsWith('-01')) ticks+=`<line x1="${x(i)}" x2="${x(i)}" y1="${P.t}" y2="${H-P.b}" stroke="rgba(27,19,64,.08)"/><text x="${x(i)+3}" y="${H-8}" fill="#6b5f8f" font-size="10" font-family="Silkscreen,monospace">${fmtDay(d.date,{month:'short'})}</text>`; });
+  let gy='';
+  for(let k=0;k<=4;k++){const v=ymax/1.1*k/4;gy+=`<text x="${P.l-6}" y="${y(v)+3}" fill="#6b5f8f" font-size="10" font-family="Silkscreen,monospace" text-anchor="end">${r0(v)}</text><line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(27,19,64,.08)"/>`;}
+  const gid = 'g'+data.r.id+key;
+  const ti = data.idxToday;
+  const lastB = B[ti]?.[key];
+  svg.innerHTML = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${data.r.accent}" stop-opacity=".35"/><stop offset="1" stop-color="${data.r.accent}" stop-opacity="0"/></linearGradient></defs>
+    ${ticks}${gy}${band}
+    <path d="${path(A)}" fill="none" stroke="#1b1340" stroke-width="2" stroke-dasharray="5 4" opacity=".55"/>
+    <path d="${area(B)}" fill="url(#${gid})"/>
+    <path d="${path(B)}" fill="none" stroke="${data.r.accent}" stroke-width="3.5" stroke-linejoin="round" class="draw"/>
+    <line x1="${x(ti)}" x2="${x(ti)}" y1="${P.t}" y2="${H-P.b}" stroke="#1b1340" stroke-dasharray="2 3" opacity=".5"/>
+    ${lastB!=null?`<circle cx="${x(ti)}" cy="${y(lastB)}" r="5" fill="${data.r.accent}"><animate attributeName="r" values="4;8;4" dur="2s" repeatCount="indefinite"/></circle>`:''}
+    <text x="${x(ti)+4}" y="${P.t+24}" fill="#1b1340" font-size="10" font-family="Silkscreen,monospace">today</text>
+    <g class="hover" style="display:none"><line y1="${P.t}" y2="${H-P.b}" stroke="#1b1340"/><circle r="5" fill="#fff" stroke="#1b1340" stroke-width="2" class="ha"/><circle r="4" fill="${data.r.accent}" class="hb"/></g>
+    <rect x="${P.l}" y="0" width="${W-P.l-P.r}" height="${H}" fill="transparent" class="hit"/>`;
+  // draw-on animation
+  const pB = svg.querySelector('.draw'); if(pB&&pB.getTotalLength){const L=pB.getTotalLength();pB.style.strokeDasharray=L;pB.style.strokeDashoffset=L;pB.getBoundingClientRect();pB.style.transition='stroke-dashoffset 1.4s ease';pB.style.strokeDashoffset=0;}
+  const hov = svg.querySelector('.hover'), hit = svg.querySelector('.hit');
+  hit.onmousemove = e=>{
+    const rect = svg.getBoundingClientRect(); const px = (e.clientX-rect.left)/rect.width*W;
+    const i = Math.max(0,Math.min(n-1,Math.round((px-P.l)/(W-P.l-P.r)*(n-1))));
+    hov.style.display=''; hov.querySelector('line').setAttribute('x1',x(i)); hov.querySelector('line').setAttribute('x2',x(i));
+    const a=A[i], b=B[i];
+    const ha=hov.querySelector('.ha'), hb=hov.querySelector('.hb');
+    if(a&&a[key]!=null){ha.setAttribute('cx',x(i));ha.setAttribute('cy',y(a[key]));ha.style.display='';}else ha.style.display='none';
+    if(b&&b[key]!=null){hb.setAttribute('cx',x(i));hb.setAttribute('cy',y(b[key]));hb.style.display='';}else hb.style.display='none';
+    const u = mode==='cum'?'cm total':(mode==='obs'?'cm measured':'cm deep (model)');
+    tip.innerHTML = `<div style="font-family:Silkscreen,monospace">${fmtDay(a.date,{day:'numeric',month:'short'})}</div>
+      ${b?`<div><b style="color:${data.r.accent}">This season:</b> ${r0(b[key])} ${u}${key==='cum'&&b.sf?` · +${r1(b.sf)} that day`:''}</div>`:''}
+      <div><b>Last season:</b> ${r0(a[key])} ${u}${key==='cum'&&a.sf?` · +${r1(a.sf)} that day`:''}</div>${mode==='obs'&&data.station?`<div style="font-size:10.5px">📍 ${data.station.srcShort} ${data.station.label}</div>`:''}`;
+    tip.style.opacity=1;
+    const tx = (x(i)/W)*rect.width; tip.style.left = Math.min(rect.width-200, Math.max(0,tx+12))+'px'; tip.style.top='10px';
+  };
+  hit.onmouseleave = ()=>{hov.style.display='none';tip.style.opacity=0;};
+}
+
+/* ------------------------------------------------------------------ CCTV */
+const camLoops = {};
+function setupCam(data, el, f){
+  const r = data.r, c = data.current;
+  const camList = SNAP ? (SNAP.cams[r.id]||[]) : r.cams.list, camType = SNAP ? 'img' : r.cams.type;
+  const cur = el.dataset.cam ? +el.dataset.cam : 0;
+  f('camtabs').innerHTML = camList.map((cm,i)=>`<button data-i="${i}" class="${i===cur?'on':''}" title="${cm.label}">CAM ${pad(i+1)} · ${cm.name}</button>`).join('');
+  const show = (i)=>{
+    el.dataset.cam=i; const cm=camList[i]; if(!cm) return;
+    f('camtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+    f('camname').textContent = `CAM ${pad(i+1)} ${cm.name}`;
+    el.querySelector('.err').style.display='none';
+    if(SNAP){
+      const img=f('camimg'); img.classList.toggle('pano',!!cm.pano);
+      img.onerror=()=>{el.querySelector('.err').style.display='grid';f('camstatus').textContent='frame missing';};
+      el.dataset.frame=cm.time; img.src=cm.file;
+      f('camstatus').textContent=`still from ${new Date(cm.time).toLocaleTimeString('en-GB',{timeZone:r.tz,hour:'2-digit',minute:'2-digit'})} local${cm.pano?' · 360° auto-pan':''}`;
+    } else if(camType==='img'){
+      const img=f('camimg');
+      img.onerror=()=>{el.querySelector('.err').style.display='grid';f('camstatus').textContent='feed offline';};
+      img.onload=()=>{f('camstatus').textContent=`frame loaded ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} · refresh 5 min`;};
+      img.src=`https://weathercam.digitraffic.fi/${cm.id}.jpg?t=${Math.floor(Date.now()/300000)}`;
+    } else {
+      const fr=f('camframe'); if(fr.src!==cm.url) fr.src=cm.url;
+      f('camstatus').textContent='live 360° · interactive';
+    }
+  };
+  f('camtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>show(+b.dataset.i));
+  show(cur);
+  if(!SNAP && camType==='img'){ clearInterval(camLoops[r.id+'refresh']); camLoops[r.id+'refresh']=setInterval(()=>show(+el.dataset.cam),300000); }
+
+  f('osdwx').textContent = `${r0(c.temperature_2m)}°C  WIND ${r0(c.wind_speed_10m)}KM/H  SNOW ${r1(c.snowfall)}CM`;
+  // auto snow intensity from live snowfall (cm per 15 min); gentle ambient flurry if cold & cloudy
+  const auto = Math.min(100, Math.round(c.snowfall*400 + (c.weather_code>=71&&c.weather_code<=86?35:0) + (c.temperature_2m<0&&c.cloud_cover>80?8:0)));
+  const fx = f('fx'); if(!fx.dataset.touched) fx.value = auto;
+  const lbl = ()=>f('fxlbl').textContent = fx.dataset.touched?`${fx.value}%`:`auto ${fx.value}%`;
+  lbl();
+  fx.oninput=()=>{fx.dataset.touched=1;lbl();};
+  f('letitsnow').onclick=()=>{fx.dataset.touched=1;fx.value=100;lbl();};
+  startSnow(r.id, f('camsnow'), ()=>+fx.value, c.wind_speed_10m);
+  clearInterval(camLoops[r.id+'clk']); camLoops[r.id+'clk']=setInterval(()=>{ f('clock').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:r.tz,hour:'2-digit',minute:'2-digit'}); f('osdtime').textContent = new Date(SNAP&&el.dataset.frame?el.dataset.frame:Date.now()).toLocaleString('en-GB',{timeZone:r.tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).replace(',',''); },1000);
+}
+
+function startSnow(id, cv, getI, wind){
+  if(camLoops[id]) cancelAnimationFrame(camLoops[id]);
+  const ctx = cv.getContext('2d'); let flakes=[];
+  const W=()=>cv.width=cv.clientWidth*devicePixelRatio, H=()=>cv.height=cv.clientHeight*devicePixelRatio;
+  W();H(); addEventListener('resize',()=>{W();H();});
+  const drift = Math.min(3,(wind||0)/12);
+  const tick=()=>{
+    const target = Math.round(getI()*3.2);
+    while(flakes.length<target) flakes.push(mk(true));
+    if(flakes.length>target) flakes.length=target;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for(const p of flakes){
+      p.y+=p.v; p.x+=p.d+drift*p.z+Math.sin((p.y+p.o)/30)*.4;
+      if(p.y>cv.height+5||p.x>cv.width+10){Object.assign(p,mk(false));}
+      ctx.globalAlpha=p.a; ctx.fillStyle='#fff'; const q=Math.max(2,Math.round(p.s*1.3)); ctx.fillRect(Math.round(p.x/2)*2,Math.round(p.y/2)*2,q,q);
+    }
+    camLoops[id]=requestAnimationFrame(tick);
+  };
+  function mk(any){const z=Math.random();return{x:Math.random()*cv.width-(drift*60),y:any?Math.random()*cv.height:-5,z,s:(.6+z*2.4)*devicePixelRatio,v:(.6+z*2.2)*devicePixelRatio,d:(Math.random()-.5)*.6,o:Math.random()*100,a:.35+z*.6};}
+  tick();
+}
+
+/* ------------------------------------------------------------------ battle */
+function renderBattle(){
+  const Y = STATE.yllas, N = STATE.nendaz; if(!Y||!N) return;
+  const pick = {season:d=>d.seasonThis, depth:d=>d.obsNow??d.depthNow, week:d=>d.next7}[BATTLE];
+  const a = pick(Y), b = pick(N);
+  $('#bL').classList.remove('skeleton'); $('#bR').classList.remove('skeleton');
+  $('#bL').textContent = r0(a)+' cm'; $('#bR').textContent = r0(b)+' cm';
+  const t = (a+b)||1; $('#tugL').style.width=(a/t*100)+'%'; $('#tugR').style.width=(b/t*100)+'%';
+  const what = {season:'more snowfall since 1 October',depth:'deeper snow on the ground right now',week:'more snow forecast for the next 7 days'}[BATTLE];
+  const w = a>b?'Ylläs':'Nendaz', l = a>b?'Nendaz':'Ylläs', diff=Math.abs(a-b);
+  const ly = BATTLE==='season'? ` Last year at this point: Ylläs ${r0(Y.seasonLast)} cm vs Nendaz ${r0(N.seasonLast)} cm.` : BATTLE==='depth'? ` Same day last year: Ylläs ${r0(Y.obsLast??Y.depthLast)} cm vs Nendaz ${r0(N.obsLast??N.depthLast)} cm.${Y.station&&N.station?' (Measured at weather stations — Nendaz\'s sits at 2,203 m on the pistes.)':''}`:'';
+  $('#verdict').innerHTML = diff<1?`Dead heat — both on ${r0(a)} cm.${ly}`:`<b>${w}</b> leads with ${r0(diff)} cm ${what} than ${l}.${ly}`;
+}
+
+/* ------------------------------------------------------------------ boot */
+async function loadAll(){
+  $('#subline').textContent = `Loading live data at ${ELEV==='village'?'village':'mountain'} altitude…`;
+  const results = await Promise.allSettled(RESORTS.map(async r=>{
+    const d = await loadResort(r); STATE[r.id]=d; render(d); return d;
+  }));
+  results.forEach((res,i)=>{ if(res.status==='rejected'){ console.error(res.reason); $('#r-'+RESORTS[i].id+' [data-f="cond"]').textContent='⚠ Could not load data — try ↻'; }});
+  renderBattle();
+  $('#subline').textContent = `${SNAP?`Snapshot ${new Date(SNAP.built).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:`Updated ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`} · ${ELEV==='village'?'village level':'up the mountain'} · comparing ${seasonStartYear()}/${String(seasonStartYear()+1).slice(2)} with last season`;
+}
+
+document.querySelectorAll('#elevSeg button').forEach(b=>{
+  b.classList.toggle('on',b.dataset.elev===ELEV);
+  b.onclick=()=>{ELEV=b.dataset.elev;store.set('snowwatch.elev',ELEV);document.querySelectorAll('#elevSeg button').forEach(x=>x.classList.toggle('on',x===b));loadAll();};
+});
+document.querySelectorAll('#battleSeg button').forEach(b=>b.onclick=()=>{BATTLE=b.dataset.m;document.querySelectorAll('#battleSeg button').forEach(x=>x.classList.toggle('on',x===b));renderBattle();});
+$('#refreshBtn').onclick=loadAll;
+const dlg=$('#tripDlg');
+const tf=[['yllas','tY'],['nendaz','tN']];
+const readDlg=()=>tf.forEach(([id,k])=>{const r=RESORTS.find(x=>x.id===id); r.trip=cleanTrip({start:$('#'+k+'s').value,end:$('#'+k+'e').value,label:$('#'+k+'l').value.trim()});});
+const openTrips=()=>{tf.forEach(([id,k])=>{const t=RESORTS.find(x=>x.id===id).trip;$('#'+k+'s').value=t.start;$('#'+k+'e').value=t.end;$('#'+k+'l').value=t.label||'';});$('#tMsg').textContent='';dlg.showModal();};
+$('#tripBtn').onclick=openTrips;
+document.addEventListener('click',e=>{ if(e.target.closest('[data-act=trips]')) openTrips(); });
+$('#tSave').onclick=()=>{readDlg();saveTrips();dlg.close();loadAll();};
+$('#tReset').onclick=()=>{tf.forEach(([,k])=>['s','e','l'].forEach(x=>$('#'+k+x).value=''));$('#tMsg').textContent='Cleared — press Save to apply.';};
+$('#tShare').onclick=async()=>{readDlg();const u=new URL(location.href);u.search='';u.hash='';
+  RESORTS.forEach(r=>{ if(r.trip.start) u.searchParams.append('trip',[r.id,r.trip.start,r.trip.end,r.trip.label].filter((x,i)=>i<3||x).join(':')); });
+  const link=u.toString();
+  try{ await navigator.clipboard.writeText(link); $('#tMsg').textContent='✓ Link copied — anyone opening it gets these dates.'; }
+  catch(e){ $('#tMsg').innerHTML=''; const i=document.createElement('input'); i.value=link; i.readOnly=true; i.onfocus=()=>i.select(); $('#tMsg').append('Copy this link: ',i); i.focus(); }
+};
+let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>Object.values(STATE).forEach(d=>{const el=$('#r-'+d.r.id);renderChart(d,el.querySelector('[data-f="chart"]'),el.querySelector('[data-f="tip"]'),el.dataset.chart||'cum');}),200);});
+
+/* background snowfall */
+(function(){
+  const cv=$('#sky'),ctx=cv.getContext('2d');let W,H,fl=[];
+  const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};rs();addEventListener('resize',rs);
+  for(let i=0;i<120;i++)fl.push({x:Math.random()*W,y:Math.random()*H,z:Math.random()});
+  (function t(){ctx.clearRect(0,0,W,H);for(const p of fl){p.y+=.3+p.z*1.1;p.x+=Math.sin(p.y/50+p.z*10)*.3;if(p.y>H){p.y=-4;p.x=Math.random()*W;}ctx.globalAlpha=.5+p.z*.5;ctx.fillStyle='#fff';const q=p.z>.66?6:p.z>.33?4:2;ctx.fillRect(Math.round(p.x/2)*2,Math.round(p.y/2)*2,q,q);}requestAnimationFrame(t);})();
+})();
+
+(async()=>{
+  if(!LIVE && !location.hostname.endsWith('github.io')){ try{ const res=await fetch('snapshot.json'); if(res.ok) SNAP=await res.json(); }catch(e){} }
+  if(SNAP){ $('#refreshBtn').style.display='none'; $('#snapnote').innerHTML=`📸 This is a snapshot built ${new Date(SNAP.built).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}: refreshed hourly with weather, station readings and the latest daylight still from each camera (after dark it shows that day's midday view).<br>`; }
+  RESORTS.forEach(r=>$('#grid').appendChild(shell(r)));
+  loadAll();
+  if(!SNAP) setInterval(loadAll, 15*60*1000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.cache/
+cams/
+snapshot.json
+data/
+__pycache__/
+.claude/
+_site/
