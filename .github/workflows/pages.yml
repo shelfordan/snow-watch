@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 * * * *"   # hourly: refresh the SLF (Nendaz) station data
+    - cron: "17 * * * *"   # hourly: refresh station data, resort reports and stream links
   workflow_dispatch:
 
 permissions:
@@ -27,14 +27,20 @@ jobs:
       # Keep SLF's 24 MB archive between runs; server.py only re-downloads it every 6 h.
       - uses: actions/cache@v4
         with:
-          path: .cache
+          path: |
+            .cache
+            data/cams.json
+            data/resorts.json
           key: slf-${{ github.run_id }}
           restore-keys: slf-
       - run: python build_station_data.py
+      - run: python build_cams.py   # current Ylläs live-stream links
+      - run: python build_resorts.py   # lifts/slopes open + resort snow reports
       - name: Assemble site
         run: |
           mkdir -p _site/data
-          cp index.html _site/
+          cp index.html manifest.webmanifest _site/
+          cp -r icons _site/
           cp data/*.json _site/data/ || true
       - uses: actions/upload-pages-artifact@v3
         with:
