@@ -7,6 +7,11 @@
 <meta name="claude:search" content="A playful pixel-art snow dashboard comparing two ski resorts, Ylläs in Finnish Lapland and Nendaz in Switzerland. Shows current weather, measured snow depth, season snowfall against last season, an 8-day forecast, a recap or countdown for your own trip dates and CCTV-style webcam stills. Retro game look with chunky outlined cards, pixel fonts and animated pixel scenery.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@500;700;800;900&family=Silkscreen&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b1652">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Snow Watch">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
 <style>
 :root{
@@ -147,6 +152,33 @@ svg.chart{width:100%;height:230px;display:block;overflow:visible}
 .tripbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--pix);font-size:10px}
 .tripbars i{width:100%;max-width:26px;background:var(--violet);border:2px solid var(--ink);border-bottom:0;min-height:3px}
 #r-nendaz .tripbars i{background:var(--pink)}
+.outlook{margin-top:12px;background:#f3ecff;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:700;line-height:1.45}
+.outlook h4{margin:0 0 6px;font-family:var(--pix);font-size:11px;font-weight:400;text-transform:uppercase;letter-spacing:.05em}
+.outlook .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.outlook .row2>div{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:6px 8px}
+.outlook .row2 b{font-family:var(--fat);font-weight:400;font-size:20px;display:block}
+.outlook small{display:block;color:var(--muted);font-size:11.5px;margin-top:4px}
+.aurora{display:grid;gap:8px}
+.anight{display:grid;grid-template-columns:86px 1fr auto;gap:10px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 10px;box-shadow:3px 3px 0 var(--ink)}
+.anight .d{font-family:var(--pix);font-size:11px}
+.anight .m{font-size:12.5px;font-weight:700;color:var(--muted)}
+.anight .m b{color:var(--ink)}
+.kp{display:inline-flex;gap:2px;vertical-align:middle;margin-right:6px}
+.kp i{width:6px;height:12px;border:1.5px solid var(--ink);background:#eee}
+.kp i.on{background:var(--mint)}.kp i.on.hi{background:var(--violet)}
+.verdictpill{font-family:var(--pix);font-size:10.5px;padding:4px 8px;border-radius:8px;border:2px solid var(--ink);white-space:nowrap}
+.verdictpill.good{background:var(--mint)}.verdictpill.fair{background:var(--yellow)}.verdictpill.poor{background:#e9e3f5;color:var(--muted)}
+.slopes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sbox{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 10px;box-shadow:3px 3px 0 var(--ink)}
+.sbox .k{font-family:var(--pix);font-size:10.5px;color:var(--muted)}
+.sbox .v{font-family:var(--fat);font-size:24px;line-height:1.1}
+.sbox .v small{font-family:var(--body);font-size:13px;font-weight:800;color:var(--muted)}
+.sbox .pips{display:flex;gap:2px;flex-wrap:wrap;margin-top:5px}
+.sbox .pips i{width:7px;height:9px;border:1.5px solid var(--ink);background:#eee}
+.sbox .pips i.on{background:var(--mint)}
+.sbox .ssub{font-size:12px;font-weight:700;color:var(--muted);margin-top:3px}
+.aval{display:inline-block;font-family:var(--pix);font-size:10.5px;padding:3px 7px;border:2px solid var(--ink);border-radius:7px;margin-top:4px}
+.anote{margin-top:10px;font-size:12px;font-weight:700;color:var(--muted);line-height:1.45}
 .tripnote{margin-top:12px;font-size:14px;font-weight:700;line-height:1.5;background:#fff;border:2px dashed var(--ink);border-radius:10px;padding:10px}
 .tripnote b{color:var(--pink)}
 .countdown{font-family:var(--fat);font-size:18px;background:var(--yellow);border:3px solid var(--ink);border-radius:10px;padding:2px 10px;box-shadow:3px 3px 0 var(--ink);transform:rotate(-2deg)}
@@ -250,11 +282,11 @@ footer a{color:var(--violet)}
   <div class="grid" id="grid"></div>
 
   <footer>
-    <span id="snapnote"></span>
     <b>Measured snow depth:</b> Ylläs — <a href="https://en.ilmatieteenlaitos.fi/open-data" target="_blank" rel="noopener">Finnish Meteorological Institute</a> station Kolari Kattilamaa (≈25 km SW, nearest FMI snow gauge); Nendaz — <a href="https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/measured-values/" target="_blank" rel="noopener">SLF</a> IMIS station NEN3 Combatzeline (2,203 m, on the Nendaz ski area).<br>
     <b>Forecast, snowfall &amp; history:</b> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (weather models + ERA5 reanalysis — modelled for the grid cell).
     Ylläs cameras: <a href="https://www.digitraffic.fi/en/road-traffic/" target="_blank" rel="noopener">Fintraffic Digitraffic</a> road-weather cams (CC 4.0 BY) and <a href="https://www.youtube.com/@yllasskisouth/streams" target="_blank" rel="noopener">Ylläs Ski Resort</a> live streams &amp; slope cams.
     Nendaz cameras: <a href="https://nendaz.roundshot.com/" target="_blank" rel="noopener">Roundshot</a>.<br>
+    <b>Resort reports:</b> Ylläs — <a href="https://ski.yllas.fi/en/" target="_blank" rel="noopener">Ylläs Ski Resort</a> (yllas.fi + slope map); Nendaz — <a href="https://www.infosnow.ch/~apgmontagne/?lang=en&amp;pid=36&amp;tab=web-wi" target="_blank" rel="noopener">Infosnow / APGSGA</a>. <b>Aurora:</b> <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a> Kp forecast. <b>Trip outlook:</b> ECMWF long-range forecast via Open-Meteo.<br>
     Snow overlay on the cameras is an effect driven by the live snowfall rate — the feeds themselves are real.
   </footer>
 </main>
@@ -284,10 +316,10 @@ const RESORTS = [
     station:{type:'fmi', fmisid:101913, label:'Kolari Kattilamaa', lat:67.38423, lon:24.01188, src:'Finnish Meteorological Institute', srcShort:'FMI', url:'https://en.ilmatieteenlaitos.fi/open-data'},
     cams:{list:[
       {kind:'dt', id:'C1450101', name:'VILLAGE ROAD', label:'Road 940 through Äkäslompolo (Fintraffic)'},
-      {kind:'yt', id:'5Oda5wfGpvw', name:'SUMMIT LIVE', label:'Ylläs summit — live video'},
-      {kind:'yt', id:'PeLTbbI2i6U', name:'GONDOLA LIVE', label:'Gondola base station — live video'},
-      {kind:'yt', id:'ptZhHJtTqRY', name:'CHAIRLIFT LIVE', label:'Chairlift — live video'},
-      {kind:'yt', id:'6xqwfg-NhHo', name:'SLEDGING LIVE', label:'Lastenmaa sledging hill — live video'},
+      {kind:'yt', key:'summit', id:'5Oda5wfGpvw', name:'SUMMIT LIVE', label:'Ylläs summit — live video'},
+      {kind:'yt', key:'gondola', id:'PeLTbbI2i6U', name:'GONDOLA LIVE', label:'Gondola base station — live video'},
+      {kind:'yt', key:'chairlift', id:'ptZhHJtTqRY', name:'CHAIRLIFT LIVE', label:'Chairlift — live video'},
+      {kind:'yt', key:'sledging', id:'6xqwfg-NhHo', name:'SLEDGING LIVE', label:'Lastenmaa sledging hill — live video'},
       {kind:'img', url:'https://louru.fi/kuvat/skiyllas/webcam/hiihtokeskus_north.jpg', name:'SLOPES N', label:'Ylläsjärvi slopes, north side (resort cam)'},
       {kind:'img', url:'https://louru.fi/kuvat/skiyllas/webcam/rinnekamerasouth.jpg', name:'SLOPES S', label:'Ylläsjärvi slopes, south side (resort cam, 4K)'},
       {kind:'dt', id:'C1454405', name:'AURORA CAM', label:'Ylläs scenic road, northern-lights camera'},
@@ -326,9 +358,8 @@ if(saved) RESORTS.forEach(r=>{ if(saved[r.id]) r.trip=cleanTrip(saved[r.id]); })
   for(const q of qs){ const [id,start,end,...lbl]=q.split(':'); const r=RESORTS.find(x=>x.id===id); if(r){ r.trip=cleanTrip({start,end,label:lbl.join(':')}); got=true; } }
   if(got){ saveTrips(); const u=new URL(location.href); u.searchParams.delete('trip'); history.replaceState(null,'',u); } }
 let ELEV = store.get('snowwatch.elev') || 'village';
-const LIVE = ['localhost','127.0.0.1'].includes(location.hostname) && !location.search.includes('snapshot');
-let SNAP = null;
-const TODAY = ()=> SNAP ? SNAP.today : iso(new Date());
+const LIVE = ['localhost','127.0.0.1'].includes(location.hostname);
+const TODAY = ()=> iso(new Date());
 let BATTLE = 'depth';
 const STATE = {};
 
@@ -376,8 +407,6 @@ async function fmiDaily(fmisid,start,end){
 }
 async function loadStation(r, lastStart, lastEnd, thisStart, today){
   const s=r.station; if(!s) return null;
-  if(SNAP){ const x=SNAP.stations[r.id]; if(!x) return null; const lat=x.lat??s.lat, lon=x.lon??s.lon;
-    return {...s, label:x.label??s.label, elev:x.elev, lat, lon, dist:kmBetween(r.lat,r.lon,lat,lon), daily:new Map(Object.entries(x.daily)), now:x.now}; }
   if(s.type==='fmi'){
     const [a,b]=await Promise.all([fmiDaily(s.fmisid,lastStart,lastEnd),fmiDaily(s.fmisid,thisStart,today)]);
     const daily=new Map([...a,...b]); const last=[...b.keys()].sort().at(-1);
@@ -411,7 +440,7 @@ async function loadResort(r){
   const tripE = ref && ref.end > lastEnd ? ref.end : lastEnd;
 
   const stationP = loadStation(r, tripS, tripE, thisStart, today).catch(e=>{console.warn('station',r.id,e);return {error:String(e)};});
-  const [fc, archThis, archLast] = SNAP ? ['fc','archThis','archLast'].map(k=>SNAP.data[`${r.id}|${ELEV}|${k}`]) : await Promise.all([
+  const [fc, archThis, archLast] = await Promise.all([
     getJSON(`https://api.open-meteo.com/v1/forecast?${base}&current=temperature_2m,apparent_temperature,weather_code,snowfall,snow_depth,wind_speed_10m,wind_gusts_10m,cloud_cover,visibility,is_day,relative_humidity_2m&hourly=snow_depth,freezing_level_height&daily=${dailyV},sunrise,sunset,precipitation_probability_max&past_days=14&forecast_days=8`),
     archEnd > thisStart ? getJSON(`https://archive-api.open-meteo.com/v1/archive?${base}&start_date=${thisStart}&end_date=${archEnd}&daily=${dailyV}&hourly=snow_depth`) : Promise.resolve(null),
     getJSON(`https://archive-api.open-meteo.com/v1/archive?${base}&start_date=${tripS}&end_date=${tripE}&daily=${dailyV}&hourly=snow_depth`)
@@ -518,6 +547,11 @@ function shell(r){
     </div>
 
     <div class="card pad">
+      <h3><span>⛷ On the slopes</span><span style="text-transform:none;letter-spacing:0" data-f="slopesUpd"></span></h3>
+      <div data-f="slopes"><div class="anote">Fetching the resort report…</div></div>
+    </div>
+
+    <div class="card pad">
       <h3><span>Season so far vs last season</span>
         <span class="seg" data-f="chartSeg"><button data-c="cum" class="on">Snowfall</button><button data-c="depth">Depth</button><button data-c="obs">Measured</button></span>
       </h3>
@@ -529,6 +563,11 @@ function shell(r){
       <h3><span>Next 8 days</span><span style="text-transform:none;letter-spacing:0" data-f="next7"></span></h3>
       <div class="fc" data-f="fc"></div>
     </div>
+${r.id==='yllas'?`
+    <div class="card pad">
+      <h3><span>🌌 Northern lights</span><span style="text-transform:none;letter-spacing:0" data-f="auroraNow"></span></h3>
+      <div class="aurora" data-f="aurora"><div class="anote">Checking the sky…</div></div>
+    </div>`:''}
 
     <div class="card pad">
       <h3><span data-f="tripTitle">📸 Your trip</span><span style="text-transform:none;letter-spacing:0" data-f="tripLabel"></span></h3>
@@ -536,10 +575,10 @@ function shell(r){
     </div>
 
     <div class="card pad">
-      <h3><span><span class="rec"></span>${SNAP?"Webcam stills":"Live cams"}</span><span style="text-transform:none;letter-spacing:0;font-family:ui-monospace,monospace;font-size:11px" data-f="camstatus"></span></h3>
+      <h3><span><span class="rec"></span>Live cams</span><span style="text-transform:none;letter-spacing:0;font-family:ui-monospace,monospace;font-size:11px" data-f="camstatus"></span></h3>
       <div class="camtabs" data-f="camtabs"></div>
       <div class="cctv" data-f="cctv">
-        <img alt="Webcam view" data-f="camimg">${SNAP?'':'<iframe data-f="camframe" hidden allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="interact-hint" data-f="camhint" hidden></div>'}
+        <img alt="Webcam view" data-f="camimg"><iframe data-f="camframe" hidden allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="interact-hint" data-f="camhint" hidden></div>
         <canvas data-f="camsnow"></canvas>
         <div class="scan"></div><div class="vignette"></div><div class="flicker"></div>
         <div class="osd tl"><span class="rec"></span>REC · <span data-f="camname"></span></div>
@@ -550,7 +589,7 @@ function shell(r){
       </div>
       <div class="camfoot">
         <label class="snowfx">❄ Snow FX <input type="range" min="0" max="100" data-f="fx"> <span data-f="fxlbl"></span></label>
-        <span>${SNAP?'':'<button class="btn" data-f="interact" hidden style="padding:6px 10px;background:var(--mint);color:var(--ink);text-shadow:none">↔ Look around 360°</button> '}<button class="btn" data-f="letitsnow" style="padding:6px 10px">🌨 Let it snow</button> <a href="${r.cams.link}" target="_blank" rel="noopener">More cams ↗</a></span>
+        <span><button class="btn" data-f="interact" hidden style="padding:6px 10px;background:var(--mint);color:var(--ink);text-shadow:none">↔ Look around 360°</button> <button class="btn" data-f="letitsnow" style="padding:6px 10px">🌨 Let it snow</button> <a href="${r.cams.link}" target="_blank" rel="noopener">More cams ↗</a></span>
       </div>
     </div>`;
   return el;
@@ -651,6 +690,8 @@ function render(data){
   });
 
   renderTrip(data, f('trip'));
+  renderSlopes(r, f('slopes'), f('slopesUpd'));
+  if(r.id==='yllas') renderAurora(data, f('aurora'), f('auroraNow'));
   setupCam(data, el, f);
 }
 
@@ -696,7 +737,9 @@ function renderTrip(data, box){
       <div class="tg"><div class="k">Coldest</div><div class="v">${r0(coldest)}°</div></div>
     </div>
     <div class="tripbars">${t.map(d=>`<div title="${fmtDay(d.date,{weekday:'short',day:'numeric',month:'short'})}: ${r1(d.sf)} cm, ${r0(d.tmin)}…${r0(d.tmax)}°"><i style="height:${Math.max(2,(d.sf||0)/maxSf*48)}px"></i>${fmtDay(d.date,{day:'numeric'})}</div>`).join('')}</div>
-    <div class="tripnote">${note}${measured?`<br><span style="font-size:12px;color:var(--muted)">✓ depths measured at ${esc(data.station.srcShort)} ${esc(data.station.label)}; fresh-snow totals are modelled.</span>`:''}</div>`;
+    <div class="tripnote">${note}${measured?`<br><span style="font-size:12px;color:var(--muted)">✓ depths measured at ${esc(data.station.srcShort)} ${esc(data.station.label)}; fresh-snow totals are modelled.</span>`:''}</div>
+    <div data-f="outlook"></div>`;
+  if(T.upcoming) renderOutlook(data, box.querySelector('[data-f="outlook"]'));
 }
 
 function renderChart(data, svg, tip, mode){
@@ -755,7 +798,7 @@ function renderChart(data, svg, tip, mode){
 const camLoops = {};
 function setupCam(data, el, f){
   const r = data.r, c = data.current;
-  const camList = SNAP ? (SNAP.cams[r.id]||[]) : r.cams.list;
+  const camList = r.cams.list;
   const cur = el.dataset.cam ? +el.dataset.cam : 0;
   f('camtabs').innerHTML = camList.map((cm,i)=>`<button data-i="${i}" class="${i===cur?'on':''} ${cm.kind==='yt'?'live':''}" title="${cm.label}">CAM ${pad(i+1)} · ${cm.name}</button>`).join('');
   const hhmm = t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:r.tz,hour:'2-digit',minute:'2-digit'});
@@ -766,17 +809,12 @@ function setupCam(data, el, f){
     const err=el.querySelector('.err'); err.style.display='none';
     const img=f('camimg'); delete el.dataset.frame; img.onload=null;
     img.onerror=()=>{err.style.display='grid';f('camstatus').textContent='feed offline';};
-    if(SNAP){
-      img.classList.toggle('pano',!!cm.pano);
-      el.dataset.frame=cm.time; img.src=cm.file;
-      f('camstatus').textContent=`still from ${hhmm(cm.time)} local${cm.pano?' · 360° auto-pan':''}`;
-      return;
-    }
     const fr=f('camframe'), hint=f('camhint'), ib=f('interact');
     const useFrame=(url,hintTxt)=>{ img.hidden=true; fr.hidden=false; if(fr.src!==url) fr.src=url; hint.hidden=!hintTxt; hint.textContent=hintTxt||''; };
     const useImg=(pano)=>{ fr.hidden=true; if(fr.getAttribute('src')) fr.removeAttribute('src'); hint.hidden=true; img.hidden=false; img.classList.toggle('pano',pano); };
     ib.hidden = cm.kind!=='rs';
     if(cm.kind==='yt'){
+      if(el.dataset.offscreen){ useImg(false); img.removeAttribute('src'); el.dataset.paused=1; f('camstatus').textContent='● live video · plays when in view'; return; }
       useFrame(`https://www.youtube-nocookie.com/embed/${cm.id}?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1`);
       f('camstatus').textContent='● live video · resort stream';
     } else if(cm.kind==='rs'){
@@ -797,7 +835,17 @@ function setupCam(data, el, f){
   };
   f('camtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>show(+b.dataset.i));
   show(cur);
-  if(!SNAP){ clearInterval(camLoops[r.id+'refresh']); camLoops[r.id+'refresh']=setInterval(()=>{ if(f('camframe').hidden) show(+el.dataset.cam); },300000); }
+  clearInterval(camLoops[r.id+'refresh']); camLoops[r.id+'refresh']=setInterval(()=>{ if(f('camframe').hidden && !el.dataset.offscreen) show(+el.dataset.cam); },300000);
+  // save data & battery: stop video / 360° players while the camera is scrolled out of view
+  if('IntersectionObserver' in window){
+    camLoops[r.id+'io']?.disconnect();
+    const io = new IntersectionObserver(([e])=>{
+      const fr=f('camframe');
+      if(e.isIntersecting){ delete el.dataset.offscreen; if(el.dataset.paused){ delete el.dataset.paused; show(+el.dataset.cam); } }
+      else { el.dataset.offscreen=1; if(!fr.hidden && fr.getAttribute('src')){ fr.removeAttribute('src'); el.dataset.paused=1; } }
+    },{rootMargin:'150px'});
+    io.observe(f('cctv')); camLoops[r.id+'io']=io;
+  }
 
   f('osdwx').textContent = `${r0(c.temperature_2m)}°C  WIND ${r0(c.wind_speed_10m)}KM/H  SNOW ${r1(c.snowfall)}CM`;
   // auto snow intensity from live snowfall (cm per 15 min); gentle ambient flurry if cold & cloudy
@@ -831,6 +879,101 @@ function startSnow(id, cv, getI, wind){
   };
   function mk(any){const z=Math.random();return{x:Math.random()*cv.width-(drift*60),y:any?Math.random()*cv.height:-5,z,s:(.6+z*2.4)*devicePixelRatio,v:(.6+z*2.2)*devicePixelRatio,d:(Math.random()-.5)*.6,o:Math.random()*100,a:.35+z*.6};}
   tick();
+}
+
+/* ------------------------------------------------------------------ resort reports (written hourly by GitHub Actions) */
+let REPORTS = null;
+function renderSlopes(r, box, upd){
+  const d = REPORTS?.[r.id];
+  if(!d){ box.innerHTML = `<div class="anote">The resort's own report isn't available right now.</div>`; upd.textContent=''; return; }
+  const esc = v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pips = (o,t)=>`<div class="pips">${Array.from({length:t},(_,i)=>`<i class="${i<o?'on':''}"></i>`).join('')}</div>`;
+  const AV = {low:['#c9f2a8','1 · low'], moderate:['#fff07a','2 · moderate'], considerable:['#ffb35c','3 · considerable'], high:['#ff6b6b','4 · high'], 'very high':['#c0392b','5 · very high']};
+  const avKey = d.avalanche && Object.keys(AV).reverse().find(k=>d.avalanche.toLowerCase().includes(k));
+  const month = new Date().getMonth(), early = (month===10||month===11) && d.lifts.total && d.lifts.open/d.lifts.total < .5;
+  box.innerHTML = `<div class="slopes">
+      <div class="sbox"><div class="k">Lifts open</div><div class="v">${d.lifts.open}<small> / ${d.lifts.total}</small></div>${pips(d.lifts.open,d.lifts.total)}</div>
+      <div class="sbox"><div class="k">Slopes open</div><div class="v">${d.slopes.open}<small> / ${d.slopes.total}</small></div>${pips(d.slopes.open,Math.min(d.slopes.total,70))}</div>
+      ${d.depth?`<div class="sbox"><div class="k">Resort snow depth</div><div class="v">${r0(d.depth.cm)}<small> cm</small></div><div class="ssub">${esc(d.depth.where)}${d.depth.fresh?` · ${d.depth.fresh} cm fresh`:''}</div></div>`:''}
+      ${d.top?`<div class="sbox"><div class="k">Up top</div><div class="v">${r0(d.top.cm)}<small> cm</small></div><div class="ssub">${esc(d.top.where)}</div></div>`:''}
+      ${!d.top && d.lifts.names?.length?`<div class="sbox"><div class="k">Running today</div><div class="ssub" style="color:var(--ink)">${d.lifts.names.map(esc).join(' · ')}</div></div>`:''}
+    </div>
+    ${avKey?`<div class="anote">Avalanche danger (off-piste): <span class="aval" style="background:${AV[avKey][0]}">${AV[avKey][1]}</span></div>`:''}
+    ${d.top && d.lifts.names?.length?`<div class="anote"><b style="color:var(--ink)">Running today:</b> ${d.lifts.names.map(esc).join(' · ')}</div>`:''}
+    <div class="anote">${early?'Early season: more lifts and runs open as the base builds through December. ':''}From the resort's own report: <a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.source)}</a>.</div>`;
+  upd.textContent = d.updated ? `updated ${d.updated}` : '';
+}
+
+/* ------------------------------------------------------------------ long-range trip outlook */
+const ONCE = {};
+const once = (k, fn) => (ONCE[k] ??= fn().catch(e => { delete ONCE[k]; throw e; }));
+async function renderOutlook(data, box){
+  const T = data.trip, r = data.r, today = data.today;
+  if(T.start <= addDays(today,7)) return;                 // the 8-day forecast already covers it
+  try{
+    const sea = await once(`sea|${r.id}`, () => getJSON(`https://seasonal-api.open-meteo.com/v1/seasonal?latitude=${r.lat}&longitude=${r.lon}&daily=temperature_2m_mean,snowfall_sum&forecast_days=60`));
+    const D = sea.daily, days = D.time.map((t,i)=>[t,i]).filter(([t])=>t>=T.start && t<=T.end);
+    if(!days.length) return;                              // trip is beyond the long-range horizon
+    const mem = k => Object.keys(D).filter(x=>x.startsWith(k+'_member'));
+    const tM = mem('temperature_2m_mean').map(k=>mean(days.map(([,i])=>D[k][i])));
+    const sM = mem('snowfall_sum').map(k=>sum(days.map(([,i])=>D[k][i])));
+    if(!tM.length) return;
+    const q = (a,p) => { const b=[...a].sort((x,y)=>x-y); return b[Math.min(b.length-1, Math.floor(p*(b.length-1)+.5))]; };
+    // normal for the same calendar dates: ERA5 over the last 10 winters
+    const y0 = +T.start.slice(0,4), md = days.map(([t])=>t.slice(5));
+    const arch = await once(`clim|${r.id}|${T.start}|${T.end}`, () => getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${r.lat}&longitude=${r.lon}&start_date=${y0-11}-01-01&end_date=${[`${y0-1}-12-31`, addDays(today,-6)].sort()[0]}&daily=temperature_2m_mean,snowfall_sum&timezone=auto`));
+    const A = arch.daily, years = [...new Set(A.time.map(t=>t.slice(0,4)))];
+    const per = years.map(y=>{ const idx = md.map(m=>A.time.indexOf(`${y}-${m}`)).filter(i=>i>=0); return idx.length===md.length?{t:mean(idx.map(i=>A.temperature_2m_mean[i])), s:sum(idx.map(i=>A.snowfall_sum[i]))}:null; }).filter(Boolean).slice(-10);
+    const nT = mean(per.map(x=>x.t)), nS = mean(per.map(x=>x.s));
+    const mT = q(tM,.5), mS = q(sM,.5);
+    const pCold = tM.filter(v=>v<nT).length/tM.length, pSnowy = sM.filter(v=>v>nS).length/sM.length;
+    const tWord = Math.abs(mT-nT)<1.5 ? 'about normal' : mT<nT ? 'colder than usual' : 'milder than usual';
+    const sWord = nS<1 ? '' : Math.abs(mS-nS)/nS<.25 ? 'about normal' : mS>nS ? 'snowier than usual' : 'less snow than usual';
+    const part = days.length < Math.round((new Date(T.end)-new Date(T.start))/864e5)+1 ? ` (first ${days.length} days)` : '';
+    box.innerHTML = `<div class="outlook"><h4>🔮 Long-range outlook${part}</h4>
+      <div class="row2">
+        <div>Temperature<b>${r0(mT)}°</b>${tWord} · normal ${r0(nT)}°<small>${Math.round(pCold*100)}% of scenarios colder than normal</small></div>
+        <div>Fresh snow<b>${r0(mS)} cm</b>${sWord?sWord+' · ':''}normal ${r0(nS)} cm<small>range ${r0(q(sM,.1))}–${r0(q(sM,.9))} cm · ${Math.round(pSnowy*100)}% snowier than normal</small></div>
+      </div>
+      <small>From ${tM.length} runs of the ECMWF long-range forecast (village level, coarse grid), against the last ${per.length} winters. Beyond two weeks this is a nudge, not a forecast.</small></div>`;
+  }catch(e){ console.warn('outlook', e); }
+}
+
+/* ------------------------------------------------------------------ aurora outlook (Ylläs) */
+async function renderAurora(data, box, nowEl){
+  const r = data.r;
+  try{
+    const [kp, wx] = await Promise.all([
+      once('kp', () => getJSON('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json')),
+      once(`aur|${r.id}`, () => getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lon}&hourly=cloud_cover&timezone=UTC&forecast_days=4`)),
+    ]);
+    const K = kp.map(k=>({t:Date.parse(k.time_tag+'Z'), kp:+k.kp, obs:k.observed}));
+    const H = wx.hourly.time.map((t,i)=>({t:Date.parse(t+'Z'), c:wx.hourly.cloud_cover[i]}));
+    const localDate = ms => new Date(ms).toLocaleDateString('en-CA',{timeZone:r.tz});
+    const localHour = ms => +new Date(ms).toLocaleString('en-GB',{timeZone:r.tz,hour:'2-digit',hourCycle:'h23'});
+    const nights = [];
+    for(let n=0;n<3;n++){
+      const day = addDays(data.today, n);
+      // dark viewing window: 19:00–03:00 local
+      const inWin = ms => { const d=localDate(ms), h=localHour(ms); return (d===day && h>=19) || (d===addDays(day,1) && h<3); };
+      const cl = H.filter(x=>inWin(x.t)).map(x=>x.c);
+      const ks = K.filter(x=>inWin(x.t) || inWin(x.t+3*36e5-1)).map(x=>x.kp);
+      if(!cl.length || !ks.length) continue;
+      const kmax = Math.max(...ks), cloud = mean(cl), clearest = Math.min(...cl);
+      const act = Math.min(1, .3 + kmax*.17), sky = Math.max(0, 1 - Math.max(0, mean(cl)-10)/85);
+      const score = act*sky;
+      nights.push({day, kmax, cloud, clearest, v: score>=.5?'good':score>=.25?'fair':'poor'});
+    }
+    if(!nights.length){ box.innerHTML='<div class="anote">No aurora forecast available right now.</div>'; return; }
+    const lbl = {good:'Good chance', fair:'Worth a look', poor:'Unlikely'};
+    const act = k => k>=5?'storm':k>=4?'very active':k>=3?'active':k>=2?'moderate':'quiet';
+    box.innerHTML = nights.map((n,i)=>`<div class="anight">
+        <div class="d">${i===0?'Tonight':i===1?'Tomorrow':fmtDay(n.day,{weekday:'long'})}</div>
+        <div class="m"><span class="kp" title="Kp ${n.kmax.toFixed(1)}">${[1,2,3,4,5,6].map(j=>`<i class="${n.kmax>=j-.33?'on':''} ${j>=4?'hi':''}"></i>`).join('')}</span><b>Kp ${n.kmax.toFixed(0)}</b> ${act(n.kmax)} · ☁ ${r0(n.cloud)}% cloud</div>
+        <div class="verdictpill ${n.v}">${lbl[n.v]}</div></div>`).join('')
+      + `<div class="anote">Up at 67.6°N the auroral oval is often right overhead, so even Kp 1–2 can put on a show if the sky is clear: cloud matters more than activity. Best between 21:00 and 01:00 away from village lights. Activity: NOAA SWPC Kp forecast · cloud: Open-Meteo.</div>`;
+    const t = nights[0]; if(nowEl) nowEl.textContent = t ? `${{good:'✨',fair:'👀',poor:'☁'}[t.v]} tonight: ${lbl[t.v].toLowerCase()}` : '';
+  }catch(e){ console.warn('aurora', e); box.innerHTML='<div class="anote">Aurora forecast unavailable right now.</div>'; }
 }
 
 /* ------------------------------------------------------------------ battle */
@@ -885,7 +1028,7 @@ async function loadAll(){
   }));
   results.forEach((res,i)=>{ if(res.status==='rejected'){ console.error(res.reason); $('#r-'+RESORTS[i].id+' [data-f="cond"]').textContent='⚠ Could not load data — try ↻'; }});
   renderBattle();
-  $('#subline').textContent = `${SNAP?`Snapshot ${new Date(SNAP.built).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:`Updated ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`} · ${ELEV==='village'?'village level':'up the mountain'} · comparing ${seasonStartYear()}/${String(seasonStartYear()+1).slice(2)} with last season`;
+  $('#subline').textContent = `${`Updated ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`} · ${ELEV==='village'?'village level':'up the mountain'} · comparing ${seasonStartYear()}/${String(seasonStartYear()+1).slice(2)} with last season`;
 }
 
 document.querySelectorAll('#elevSeg button').forEach(b=>{
@@ -1036,11 +1179,12 @@ let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>Object
 })();
 
 (async()=>{
-  if(!LIVE && !location.hostname.endsWith('github.io')){ try{ const res=await fetch('snapshot.json'); if(res.ok) SNAP=await res.json(); }catch(e){} }
-  if(SNAP){ $('#refreshBtn').style.display='none'; $('#snapnote').innerHTML=`📸 This is a snapshot built ${new Date(SNAP.built).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}: refreshed hourly with weather, station readings and the latest daylight still from each camera (after dark it shows that day's midday view).<br>`; }
+  try{ const cj = await fetch(LIVE?'/data/cams.json':'data/cams.json',{cache:'no-store'}).then(x=>x.ok?x.json():null);
+    for(const r of RESORTS) for(const cm of r.cams.list) if(cm.key && cj?.[r.id]?.[cm.key]) cm.id = cj[r.id][cm.key]; }catch(e){}
+  try{ REPORTS = await fetch(LIVE?'/data/resorts.json':'data/resorts.json',{cache:'no-store'}).then(x=>x.ok?x.json():null); }catch(e){}
   RESORTS.forEach(r=>$('#grid').appendChild(shell(r)));
   loadAll();
-  if(!SNAP) setInterval(loadAll, 15*60*1000);
+  setInterval(loadAll, 15*60*1000);
 })();
 </script>
 </body>
