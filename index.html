@@ -74,6 +74,9 @@ h1 em{font-style:normal;color:var(--mint)}
 .cmp-key{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-family:var(--pix);font-size:10.5px;color:var(--muted)}
 .cmp-key span::before{content:"";display:inline-block;width:14px;height:8px;margin-right:6px;vertical-align:middle;border:2px solid var(--ink);background:linear-gradient(90deg,var(--violet) 50%,var(--pink) 50%)}
 .cmp-key span.ly::before{width:0;height:12px;border:0;border-left:3px dashed var(--ink);background:none}
+.cmp-bar em{position:absolute;top:-9px;bottom:-9px;width:8px;margin-left:-4px;background:var(--yellow);border:2px solid var(--ink);border-radius:3px;transition:left 1s cubic-bezier(.2,1.2,.4,1)}
+.cmp-key span.tr::before{width:6px;height:12px;border-radius:2px;background:var(--yellow)}
+.cmp-val small.trip{color:var(--ink);font-weight:700}
 .cmp-note{margin-top:10px;font-size:13.5px;font-weight:700;color:var(--muted)}
 
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
@@ -198,8 +201,9 @@ footer a{color:var(--violet)}
   .stat .v{font-size:30px}
   .osd.tr,.osd.br{display:none}
   .fc{gap:3px}.fcd .i{font-size:18px}
-  .cmp-row{grid-template-columns:1fr auto;grid-template-areas:'n v' 'b b';gap:6px 10px}
-  .cmp-name{grid-area:n}.cmp-val{grid-area:v;flex-direction:row;align-items:baseline;gap:8px}.cmp-bar{grid-area:b}
+  .cmp-row{grid-template-columns:1fr auto;grid-template-areas:'n v' 'b b' 'd t';gap:6px 10px;align-items:center}
+  .cmp-name{grid-area:n}.cmp-val{display:contents}.cmp-val .v{grid-area:v;text-align:right}.cmp-bar{grid-area:b;margin:4px 0 2px}
+  .cmp-val small{grid-area:d;margin:0;text-align:left}.cmp-val small.trip{grid-area:t;text-align:right}
   .cmp-val .v{font-size:26px}
 }
 </style>
@@ -230,16 +234,16 @@ footer a{color:var(--violet)}
     <div class="cmp-head">
       <h2 id="cmpTitle">Side by side</h2>
       <div class="seg" id="battleSeg">
-        <button data-m="season" class="on">Season snowfall</button>
-        <button data-m="depth">Snow depth now</button>
-        <button data-m="week">Next 7 days</button>
+        <button data-m="depth" class="on">Snow on the ground</button>
+        <button data-m="week">Fresh snow · next 7 days</button>
+        <button data-m="season">Snowfall so far (model)</button>
       </div>
     </div>
     <div class="cmp-rows">
-      <div class="cmp-row" data-id="yllas"><span class="cmp-name">🇫🇮 Ylläs</span><div class="cmp-bar"><i style="width:0"></i><b hidden></b></div><div class="cmp-val"><span class="v skeleton">00 cm</span><small></small></div></div>
-      <div class="cmp-row" data-id="nendaz"><span class="cmp-name">🇨🇭 Nendaz</span><div class="cmp-bar"><i style="width:0"></i><b hidden></b></div><div class="cmp-val"><span class="v skeleton">00 cm</span><small></small></div></div>
+      <div class="cmp-row" data-id="yllas"><span class="cmp-name">🇫🇮 Ylläs</span><div class="cmp-bar"><i style="width:0"></i><b hidden></b><em hidden></em></div><div class="cmp-val"><span class="v skeleton">00 cm</span><small></small><small class="trip" hidden></small></div></div>
+      <div class="cmp-row" data-id="nendaz"><span class="cmp-name">🇨🇭 Nendaz</span><div class="cmp-bar"><i style="width:0"></i><b hidden></b><em hidden></em></div><div class="cmp-val"><span class="v skeleton">00 cm</span><small></small><small class="trip" hidden></small></div></div>
     </div>
-    <div class="cmp-key" id="cmpKey"><span>this season</span><span class="ly">same date last season</span></div>
+    <div class="cmp-key" id="cmpKey"><span>now</span><span class="ly">same date last season</span><span class="tr" id="cmpKeyTrip" hidden>your trip dates, last season</span></div>
     <div class="cmp-note" id="verdict">Loading the latest snow…</div>
   </section>
 
@@ -325,7 +329,7 @@ let ELEV = store.get('snowwatch.elev') || 'village';
 const LIVE = ['localhost','127.0.0.1'].includes(location.hostname) && !location.search.includes('snapshot');
 let SNAP = null;
 const TODAY = ()=> SNAP ? SNAP.today : iso(new Date());
-let BATTLE = 'season';
+let BATTLE = 'depth';
 const STATE = {};
 
 /* ------------------------------------------------------------------ helpers */
@@ -830,28 +834,46 @@ function startSnow(id, cv, getI, wind){
 }
 
 /* ------------------------------------------------------------------ battle */
+function tripDepthLast(d){
+  // mean snow depth over the trip dates last season (measured if the station has it, else model) — same rule as the trip card
+  if(!d.trip.has || !d.tripDays.length) return null;
+  const obs = mean(d.tripDays.map(x=>x.obs));
+  return (obs!=null && d.obsNow!=null) ? obs : mean(d.tripDays.map(x=>x.depth));
+}
 function renderBattle(){
   const Y = STATE.yllas, N = STATE.nendaz; if(!Y||!N) return;
   const now = {season:d=>d.seasonThis, depth:d=>d.obsNow??d.depthNow, week:d=>d.next7}[BATTLE];
   const last = {season:d=>d.seasonLast, depth:d=>d.obsLast??d.depthLast, week:()=>null}[BATTLE];
-  const rows = [Y,N].map(d=>({d, a:now(d)??0, l:last(d)}));
-  const max = Math.max(1, ...rows.flatMap(x=>[x.a, x.l??0])) * 1.08;
-  for(const {d,a,l} of rows){
+  const rows = [Y,N].map(d=>({d, a:now(d)??0, l:last(d), t:BATTLE==='depth'?tripDepthLast(d):null}));
+  const max = Math.max(1, ...rows.flatMap(x=>[x.a, x.l??0, x.t??0])) * 1.08;
+  for(const {d,a,l,t} of rows){
     const row = $(`.cmp-row[data-id="${d.r.id}"]`);
     const v = row.querySelector('.v'); v.classList.remove('skeleton'); v.textContent = r0(a)+' cm';
     row.querySelector('.cmp-bar i').style.width = (a/max*100)+'%';
-    const tick = row.querySelector('.cmp-bar b'), sm = row.querySelector('small');
+    const tick = row.querySelector('.cmp-bar b'), pin = row.querySelector('.cmp-bar em'), sm = row.querySelector('small:not(.trip)'), st = row.querySelector('small.trip');
+    pin.hidden = st.hidden = t==null;
+    if(t!=null){
+      pin.style.left = (t/max*100)+'%';
+      const when = d.trip.upcoming ? 'Your trip dates last season' : 'During your trip';
+      pin.title = `${when}: ${r0(t)} cm`;
+      st.textContent = `✈ ${d.trip.upcoming?'trip dates last season':'during your trip'}: ${r0(t)} cm`;
+    }
     if(l==null){ tick.hidden = true; sm.textContent=''; sm.className=''; continue; }
     tick.hidden = false; tick.style.left = `calc(${l/max*100}% - 1px)`; tick.title = `Same date last season: ${r0(l)} cm`;
     const diff = a-l;
     sm.className = Math.abs(diff)<1?'flat':diff>0?'up':'down';
     sm.textContent = Math.abs(diff)<1 ? 'same as last year' : `${diff>0?'▲':'▼'} ${r0(Math.abs(diff))} cm vs last year`;
   }
+  const anyTrip = rows.some(x=>x.t!=null);
   $('#cmpKey').hidden = BATTLE==='week';
+  $('#cmpKeyTrip').hidden = !anyTrip;
   $('#verdict').textContent = {
-    season: 'Total snowfall since 1 October, modelled at the altitude chosen above. The dashed line marks the same date last season.',
-    depth: Y.station&&N.station ? 'Snow on the ground now, measured at the nearest weather stations. They aren\'t like-for-like: Nendaz\'s station sits on the pistes at 2,203 m, Ylläs\'s is 25 km away near Kolari.' : 'Snow on the ground now (model estimate). The dashed line marks the same date last season.',
-    week: 'Forecast snowfall over the next 7 days.'
+    depth: (Y.station&&N.station
+      ? 'Measured snow depth — the best guide to what you\'ll find. Compare each resort with its own last season: the stations differ (Nendaz\'s is on the pistes at 2,203 m, Ylläs\'s 25 km away near Kolari).'
+      : 'Snow depth (model estimate) — the best guide to what you\'ll find. Compare each resort with its own last season.')
+      + (anyTrip ? ' The yellow pin is the depth on your trip dates last season.' : ' Add trip dates to see the depth on those dates last season.'),
+    week: 'Fresh snow forecast over the next 7 days — what will top up the base.',
+    season: 'Total snowfall since 1 October from the weather model. It counts every flake that fell, including snow that has since melted, settled or blown away, so it says more about how often it has snowed than about what is on the ground.'
   }[BATTLE];
 }
 
