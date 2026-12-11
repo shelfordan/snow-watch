@@ -62,26 +62,25 @@ h1 em{font-style:normal;color:var(--mint)}
 #battle{margin-bottom:26px;padding:18px 22px;background:var(--cream2)}
 .cmp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .cmp-head h2{margin:0;font-family:var(--pix);font-size:13px;font-weight:400;letter-spacing:.06em;text-transform:uppercase}
-.cmp-rows{display:grid;gap:12px}
-.cmp-row{display:grid;grid-template-columns:104px 1fr 128px;gap:14px;align-items:center}
+.cmp-rows{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+.cmp-row{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px 12px 12px;box-shadow:4px 4px 0 var(--ink)}
+.cmp-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
 .cmp-name{font-family:var(--pix);font-size:13px;white-space:nowrap}
-.cmp-bar{position:relative;height:24px;border:3px solid var(--ink);border-radius:9px;background:#fff;box-shadow:3px 3px 0 var(--ink)}
-.cmp-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px 0 0 5px;transition:width 1s cubic-bezier(.2,1.2,.4,1);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 8px,transparent 8px 16px);border-right:3px solid var(--ink)}
-.cmp-bar i[style*="width: 0"]{border-right:0}
-.cmp-row[data-id=yllas] .cmp-bar i{background-color:var(--violet)}
-.cmp-row[data-id=nendaz] .cmp-bar i{background-color:var(--pink)}
-.cmp-bar b{position:absolute;top:-7px;bottom:-7px;width:0;border-left:3px dashed var(--ink);transition:left 1s cubic-bezier(.2,1.2,.4,1)}
-.cmp-val{display:flex;flex-direction:column;align-items:flex-end;text-align:right;line-height:1.05}
-.cmp-val .v{font-family:var(--fat);font-size:32px}
-.cmp-row[data-id=yllas] .v{color:var(--violet)}.cmp-row[data-id=nendaz] .v{color:var(--pink)}
-.cmp-val small{font-size:12px;font-weight:800;margin-top:3px}
-.cmp-val small.up{color:var(--up)}.cmp-val small.down{color:var(--down)}.cmp-val small.flat{color:var(--muted)}
-.cmp-key{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-family:var(--pix);font-size:10.5px;color:var(--muted)}
-.cmp-key span::before{content:"";display:inline-block;width:14px;height:8px;margin-right:6px;vertical-align:middle;border:2px solid var(--ink);background:linear-gradient(90deg,var(--violet) 50%,var(--pink) 50%)}
-.cmp-key span.ly::before{width:0;height:12px;border:0;border-left:3px dashed var(--ink);background:none}
-.cmp-bar em{position:absolute;top:-9px;bottom:-9px;width:8px;margin-left:-4px;background:var(--yellow);border:2px solid var(--ink);border-radius:3px;transition:left 1s cubic-bezier(.2,1.2,.4,1)}
-.cmp-key span.tr::before{width:6px;height:12px;border-radius:2px;background:var(--yellow)}
-.cmp-val small.trip{color:var(--ink);font-weight:700}
+.cmp-top small{font-size:12px;font-weight:800}
+.cmp-top small.up{color:var(--up)}.cmp-top small.down{color:var(--down)}.cmp-top small.flat{color:var(--muted)}
+.mb{display:grid;grid-template-columns:118px minmax(0,1fr) 62px;gap:8px;align-items:center;margin-top:6px}
+.mb .ml{font-family:var(--pix);font-size:10px;line-height:1.15;color:var(--muted)}
+.mb.cur .ml{color:var(--ink)}
+.mb .mt{position:relative;height:16px;border:2px solid var(--ink);border-radius:6px;background:#f4f0fb;overflow:hidden}
+.mb .mt i{position:absolute;left:0;top:0;bottom:0;transition:width 1s cubic-bezier(.2,1.2,.4,1);border-right:2px solid var(--ink)}
+.mb .mt i[style*="width: 0"]{border-right:0}
+.mb .mv{font-family:var(--fat);font-size:17px;text-align:right;white-space:nowrap}
+.mb.cur .mv{font-size:22px}
+.cmp-row[data-id=yllas] .mb.cur i{background:var(--violet)}.cmp-row[data-id=yllas] .mb.cur .mv{color:var(--violet)}
+.cmp-row[data-id=nendaz] .mb.cur i{background:var(--pink)}.cmp-row[data-id=nendaz] .mb.cur .mv{color:var(--pink)}
+.mb.ly i{background:repeating-linear-gradient(45deg,#cfc6e6 0 5px,#e6e0f3 5px 10px)}
+.mb.trip i{background:var(--yellow)}
+.mb.cur .mt{height:22px}
 .cmp-note{margin-top:10px;font-size:13.5px;font-weight:700;color:var(--muted)}
 
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
@@ -233,10 +232,9 @@ footer a{color:var(--violet)}
   .stat .v{font-size:30px}
   .osd.tr,.osd.br{display:none}
   .fc{gap:3px}.fcd .i{font-size:18px}
-  .cmp-row{grid-template-columns:1fr auto;grid-template-areas:'n v' 'b b' 'd t';gap:6px 10px;align-items:center}
-  .cmp-name{grid-area:n}.cmp-val{display:contents}.cmp-val .v{grid-area:v;text-align:right}.cmp-bar{grid-area:b;margin:4px 0 2px}
-  .cmp-val small{grid-area:d;margin:0;text-align:left}.cmp-val small.trip{grid-area:t;text-align:right}
-  .cmp-val .v{font-size:26px}
+  .cmp-rows{grid-template-columns:1fr}
+  .mb{grid-template-columns:96px minmax(0,1fr) 58px;gap:6px}
+  .mb.cur .mv{font-size:19px}
 }
 </style>
 </head>
@@ -272,10 +270,9 @@ footer a{color:var(--violet)}
       </div>
     </div>
     <div class="cmp-rows">
-      <div class="cmp-row" data-id="yllas"><span class="cmp-name">🇫🇮 Ylläs</span><div class="cmp-bar"><i style="width:0"></i><b hidden></b><em hidden></em></div><div class="cmp-val"><span class="v skeleton">00 cm</span><small></small><small class="trip" hidden></small></div></div>
-      <div class="cmp-row" data-id="nendaz"><span class="cmp-name">🇨🇭 Nendaz</span><div class="cmp-bar"><i style="width:0"></i><b hidden></b><em hidden></em></div><div class="cmp-val"><span class="v skeleton">00 cm</span><small></small><small class="trip" hidden></small></div></div>
+      <div class="cmp-row" data-id="yllas"><div class="cmp-top"><span class="cmp-name">🇫🇮 Ylläs</span><small></small></div><div class="cmp-bars"><div class="mb cur"><span class="ml">Loading…</span><div class="mt"><i style="width:0"></i></div><span class="mv skeleton">00</span></div></div></div>
+      <div class="cmp-row" data-id="nendaz"><div class="cmp-top"><span class="cmp-name">🇨🇭 Nendaz</span><small></small></div><div class="cmp-bars"><div class="mb cur"><span class="ml">Loading…</span><div class="mt"><i style="width:0"></i></div><span class="mv skeleton">00</span></div></div></div>
     </div>
-    <div class="cmp-key" id="cmpKey"><span>now</span><span class="ly">same date last season</span><span class="tr" id="cmpKeyTrip" hidden>your trip dates, last season</span></div>
     <div class="cmp-note" id="verdict">Loading the latest snow…</div>
   </section>
 
@@ -987,35 +984,29 @@ function renderBattle(){
   const Y = STATE.yllas, N = STATE.nendaz; if(!Y||!N) return;
   const now = {season:d=>d.seasonThis, depth:d=>d.obsNow??d.depthNow, week:d=>d.next7}[BATTLE];
   const last = {season:d=>d.seasonLast, depth:d=>d.obsLast??d.depthLast, week:()=>null}[BATTLE];
+  const nowLbl = {depth:'On the ground now', week:'Forecast, next 7 days', season:'Since 1 Oct, this season'}[BATTLE];
+  const lyLbl = {depth:'Same date last season', season:'Same date last season'}[BATTLE];
   const rows = [Y,N].map(d=>({d, a:now(d)??0, l:last(d), t:BATTLE==='depth'?tripDepthLast(d):null}));
-  const max = Math.max(1, ...rows.flatMap(x=>[x.a, x.l??0, x.t??0])) * 1.08;
+  const max = Math.max(1, ...rows.flatMap(x=>[x.a, x.l??0, x.t??0])) * 1.05;   // one shared scale for every bar
+  const bar = (cls, label, v) => `<div class="mb ${cls}"><span class="ml">${label}</span><div class="mt"><i style="width:${v/max*100}%"></i></div><span class="mv">${r0(v)} cm</span></div>`;
   for(const {d,a,l,t} of rows){
     const row = $(`.cmp-row[data-id="${d.r.id}"]`);
-    const v = row.querySelector('.v'); v.classList.remove('skeleton'); v.textContent = r0(a)+' cm';
-    row.querySelector('.cmp-bar i').style.width = (a/max*100)+'%';
-    const tick = row.querySelector('.cmp-bar b'), pin = row.querySelector('.cmp-bar em'), sm = row.querySelector('small:not(.trip)'), st = row.querySelector('small.trip');
-    pin.hidden = st.hidden = t==null;
-    if(t!=null){
-      pin.style.left = (t/max*100)+'%';
-      const when = d.trip.upcoming ? 'Your trip dates last season' : 'During your trip';
-      pin.title = `${when}: ${r0(t)} cm`;
-      st.textContent = `✈ ${d.trip.upcoming?'trip dates last season':'during your trip'}: ${r0(t)} cm`;
-    }
-    if(l==null){ tick.hidden = true; sm.textContent=''; sm.className=''; continue; }
-    tick.hidden = false; tick.style.left = `calc(${l/max*100}% - 1px)`; tick.title = `Same date last season: ${r0(l)} cm`;
+    row.querySelector('.cmp-bars').innerHTML = bar('cur', nowLbl, a)
+      + (l!=null ? bar('ly', lyLbl, l) : '')
+      + (t!=null ? bar('trip', d.trip.upcoming ? '✈ Your trip dates, last season' : '✈ During your trip', t) : '');
+    const sm = row.querySelector('.cmp-top small');
+    if(l==null){ sm.textContent=''; sm.className=''; continue; }
     const diff = a-l;
     sm.className = Math.abs(diff)<1?'flat':diff>0?'up':'down';
     sm.textContent = Math.abs(diff)<1 ? 'same as last year' : `${diff>0?'▲':'▼'} ${r0(Math.abs(diff))} cm vs last year`;
   }
   const anyTrip = rows.some(x=>x.t!=null);
-  $('#cmpKey').hidden = BATTLE==='week';
-  $('#cmpKeyTrip').hidden = !anyTrip;
   $('#verdict').textContent = {
     depth: (Y.station&&N.station
-      ? 'Measured snow depth — the best guide to what you\'ll find. Compare each resort with its own last season: the stations differ (Nendaz\'s is on the pistes at 2,203 m, Ylläs\'s 25 km away near Kolari).'
-      : 'Snow depth (model estimate) — the best guide to what you\'ll find. Compare each resort with its own last season.')
-      + (anyTrip ? ' The yellow pin is the depth on your trip dates last season.' : ' Add trip dates to see the depth on those dates last season.'),
-    week: 'Fresh snow forecast over the next 7 days — what will top up the base.',
+      ? 'Measured snow depth, the best guide to what you\'ll find. All bars share one scale. Compare each resort with its own last season: the stations differ (Nendaz\'s is on the pistes at 2,203 m, Ylläs\'s 25 km away near Kolari).'
+      : 'Snow depth (model estimate), the best guide to what you\'ll find. All bars share one scale.')
+      + (anyTrip ? '' : ' Add trip dates to also see the depth on those dates last season.'),
+    week: 'Fresh snow forecast over the next 7 days: what will top up the base.',
     season: 'Total snowfall since 1 October from the weather model. It counts every flake that fell, including snow that has since melted, settled or blown away, so it says more about how often it has snowed than about what is on the ground.'
   }[BATTLE];
 }
