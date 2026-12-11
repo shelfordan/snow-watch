@@ -283,7 +283,11 @@ footer a{color:var(--violet)}
     Ylläs cameras: <a href="https://www.digitraffic.fi/en/road-traffic/" target="_blank" rel="noopener">Fintraffic Digitraffic</a> road-weather cams (CC 4.0 BY) and <a href="https://www.youtube.com/@yllasskisouth/streams" target="_blank" rel="noopener">Ylläs Ski Resort</a> live streams &amp; slope cams.
     Nendaz cameras: <a href="https://nendaz.roundshot.com/" target="_blank" rel="noopener">Roundshot</a>.<br>
     <b>Resort reports:</b> Ylläs — <a href="https://ski.yllas.fi/en/" target="_blank" rel="noopener">Ylläs Ski Resort</a> (yllas.fi + slope map); Nendaz — <a href="https://www.infosnow.ch/~apgmontagne/?lang=en&amp;pid=36&amp;tab=web-wi" target="_blank" rel="noopener">Infosnow / APGSGA</a>. <b>Aurora:</b> <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a> Kp forecast. <b>Trip outlook:</b> ECMWF long-range forecast via Open-Meteo.<br>
-    Snow overlay on the cameras is an effect driven by the live snowfall rate — the feeds themselves are real.
+    Snow overlay on the cameras is an effect driven by the live snowfall rate — the feeds themselves are real.<br>
+    <b>Reading the numbers:</b> measured depths come from one station per resort and they differ (Nendaz's is on the pistes at 2,203 m, Ylläs's 25 km away near Kolari), so compare each resort with its own last season.
+    Lifts and slopes are from each resort's own daily report; early in the season only a few are open while the base builds.
+    The northern-lights outlook combines NOAA's Kp activity forecast with night-time cloud: at 67.6°N even Kp 1–2 can show if the sky is clear, so cloud matters most; best 21:00–01:00 away from village lights.
+    The trip outlook uses 50 runs of the ECMWF long-range forecast (village level, coarse grid) against the last 10 winters; beyond two weeks it's a nudge, not a forecast.
   </footer>
 </main>
 
@@ -886,7 +890,6 @@ function renderSlopes(r, box, upd){
   const pips = (o,t)=>`<div class="pips">${Array.from({length:t},(_,i)=>`<i class="${i<o?'on':''}"></i>`).join('')}</div>`;
   const AV = {low:['#c9f2a8','1 · low'], moderate:['#fff07a','2 · moderate'], considerable:['#ffb35c','3 · considerable'], high:['#ff6b6b','4 · high'], 'very high':['#c0392b','5 · very high']};
   const avKey = d.avalanche && Object.keys(AV).reverse().find(k=>d.avalanche.toLowerCase().includes(k));
-  const month = new Date().getMonth(), early = (month===10||month===11) && d.lifts.total && d.lifts.open/d.lifts.total < .5;
   box.innerHTML = `<div class="slopes">
       <div class="sbox"><div class="k">Lifts open</div><div class="v">${d.lifts.open}<small> / ${d.lifts.total}</small></div>${pips(d.lifts.open,d.lifts.total)}</div>
       <div class="sbox"><div class="k">Slopes open</div><div class="v">${d.slopes.open}<small> / ${d.slopes.total}</small></div>${pips(d.slopes.open,Math.min(d.slopes.total,70))}</div>
@@ -896,7 +899,7 @@ function renderSlopes(r, box, upd){
     </div>
     ${avKey?`<div class="anote">Avalanche danger (off-piste): <span class="aval" style="background:${AV[avKey][0]}">${AV[avKey][1]}</span></div>`:''}
     ${d.top && d.lifts.names?.length?`<div class="anote"><b style="color:var(--ink)">Running today:</b> ${d.lifts.names.map(esc).join(' · ')}</div>`:''}
-    <div class="anote">${early?'Early season: more lifts and runs open as the base builds through December. ':''}From the resort's own report: <a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.source)}</a>.</div>`;
+`;
   upd.textContent = d.updated ? `updated ${d.updated}` : '';
 }
 
@@ -931,7 +934,7 @@ async function renderOutlook(data, box){
         <div>Temperature<b>${r0(mT)}°</b>${tWord} · normal ${r0(nT)}°<small>${Math.round(pCold*100)}% of scenarios colder than normal</small></div>
         <div>Fresh snow<b>${r0(mS)} cm</b>${sWord?sWord+' · ':''}normal ${r0(nS)} cm<small>range ${r0(q(sM,.1))}–${r0(q(sM,.9))} cm · ${Math.round(pSnowy*100)}% snowier than normal</small></div>
       </div>
-      <small>From ${tM.length} runs of the ECMWF long-range forecast (village level, coarse grid), against the last ${per.length} winters. Beyond two weeks this is a nudge, not a forecast.</small></div>`;
+</div>`;
   }catch(e){ console.warn('outlook', e); }
 }
 
@@ -967,7 +970,7 @@ async function renderAurora(data, box, nowEl){
         <div class="d">${i===0?'Tonight':i===1?'Tomorrow':fmtDay(n.day,{weekday:'long'})}</div>
         <div class="m"><span class="kp" title="Kp ${n.kmax.toFixed(1)}">${[1,2,3,4,5,6].map(j=>`<i class="${n.kmax>=j-.33?'on':''} ${j>=4?'hi':''}"></i>`).join('')}</span><b>Kp ${n.kmax.toFixed(0)}</b> ${act(n.kmax)} · ☁ ${r0(n.cloud)}% cloud</div>
         <div class="verdictpill ${n.v}">${lbl[n.v]}</div></div>`).join('')
-      + `<div class="anote">Up at 67.6°N the auroral oval is often right overhead, so even Kp 1–2 can put on a show if the sky is clear: cloud matters more than activity. Best between 21:00 and 01:00 away from village lights. Activity: NOAA SWPC Kp forecast · cloud: Open-Meteo.</div>`;
+;
     const t = nights[0]; if(nowEl) nowEl.textContent = t ? `${{good:'✨',fair:'👀',poor:'☁'}[t.v]} tonight: ${lbl[t.v].toLowerCase()}` : '';
   }catch(e){ console.warn('aurora', e); box.innerHTML='<div class="anote">Aurora forecast unavailable right now.</div>'; }
 }
