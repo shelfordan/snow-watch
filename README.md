@@ -1,4 +1,4 @@
-# Snow Watch ❄ Ylläs vs Nendaz
+# Snow Watch ❄ Ylläs & Nendaz
 
 A pixel-pop snow dashboard comparing Ylläs (Finnish Lapland) and Nendaz (Switzerland):
 live weather, measured snow depth, season snowfall against last season, an 8-day
