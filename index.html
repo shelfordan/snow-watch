@@ -54,22 +54,27 @@ h1 em{font-style:normal;color:var(--mint)}
 .card h3 .seg{box-shadow:none;border-width:2px;padding:2px}
 .card h3 .seg button{padding:3px 8px;font-size:11px;text-shadow:none}
 
-#battle{margin-bottom:26px;padding:20px 24px;background:var(--cream2)}
-.battle-row{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
-.battle-side{display:flex;flex-direction:column;gap:4px}
-.battle-side.r{align-items:flex-end;text-align:right}
-.battle-side .n{font-family:var(--pix);font-size:14px}
-.battle-side .v{font-family:var(--fat);font-size:44px;line-height:1}
-#bL{color:var(--violet)}#bR{color:var(--pink)}
-.vs{width:64px;height:64px;display:grid;place-items:center;font-family:var(--fat);font-size:24px;background:var(--yellow);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transform:rotate(-8deg);border-radius:12px;animation:wob 2.4s ease-in-out infinite}
-@keyframes wob{50%{transform:rotate(8deg) scale(1.08)}}
-.tug{height:26px;border:3px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden;display:flex;margin-top:16px;box-shadow:4px 4px 0 var(--ink)}
-.tug i{display:block;height:100%;transition:width 1.2s cubic-bezier(.2,1.4,.4,1);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 8px,transparent 8px 16px)}
-.tug .l{background-color:var(--violet);border-right:3px solid var(--ink)}
-.tug .r{background-color:var(--pink)}
-.verdict{margin-top:14px;font-size:15px;text-align:center;font-weight:700}
-.verdict b{font-family:var(--fat);font-weight:400;font-size:18px;color:var(--pink)}
-.battle-tabs{display:flex;justify-content:center;margin-bottom:16px}
+#battle{margin-bottom:26px;padding:18px 22px;background:var(--cream2)}
+.cmp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.cmp-head h2{margin:0;font-family:var(--pix);font-size:13px;font-weight:400;letter-spacing:.06em;text-transform:uppercase}
+.cmp-rows{display:grid;gap:12px}
+.cmp-row{display:grid;grid-template-columns:104px 1fr 128px;gap:14px;align-items:center}
+.cmp-name{font-family:var(--pix);font-size:13px;white-space:nowrap}
+.cmp-bar{position:relative;height:24px;border:3px solid var(--ink);border-radius:9px;background:#fff;box-shadow:3px 3px 0 var(--ink)}
+.cmp-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px 0 0 5px;transition:width 1s cubic-bezier(.2,1.2,.4,1);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 8px,transparent 8px 16px);border-right:3px solid var(--ink)}
+.cmp-bar i[style*="width: 0"]{border-right:0}
+.cmp-row[data-id=yllas] .cmp-bar i{background-color:var(--violet)}
+.cmp-row[data-id=nendaz] .cmp-bar i{background-color:var(--pink)}
+.cmp-bar b{position:absolute;top:-7px;bottom:-7px;width:0;border-left:3px dashed var(--ink);transition:left 1s cubic-bezier(.2,1.2,.4,1)}
+.cmp-val{display:flex;flex-direction:column;align-items:flex-end;text-align:right;line-height:1.05}
+.cmp-val .v{font-family:var(--fat);font-size:32px}
+.cmp-row[data-id=yllas] .v{color:var(--violet)}.cmp-row[data-id=nendaz] .v{color:var(--pink)}
+.cmp-val small{font-size:12px;font-weight:800;margin-top:3px}
+.cmp-val small.up{color:var(--up)}.cmp-val small.down{color:var(--down)}.cmp-val small.flat{color:var(--muted)}
+.cmp-key{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-family:var(--pix);font-size:10.5px;color:var(--muted)}
+.cmp-key span::before{content:"";display:inline-block;width:14px;height:8px;margin-right:6px;vertical-align:middle;border:2px solid var(--ink);background:linear-gradient(90deg,var(--violet) 50%,var(--pink) 50%)}
+.cmp-key span.ly::before{width:0;height:12px;border:0;border-left:3px dashed var(--ink);background:none}
+.cmp-note{margin-top:10px;font-size:13.5px;font-weight:700;color:var(--muted)}
 
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
 @media (max-width:1020px){.grid{grid-template-columns:1fr}}
@@ -193,7 +198,9 @@ footer a{color:var(--violet)}
   .stat .v{font-size:30px}
   .osd.tr,.osd.br{display:none}
   .fc{gap:3px}.fcd .i{font-size:18px}
-  .battle-side .v{font-size:30px}
+  .cmp-row{grid-template-columns:1fr auto;grid-template-areas:'n v' 'b b';gap:6px 10px}
+  .cmp-name{grid-area:n}.cmp-val{grid-area:v;flex-direction:row;align-items:baseline;gap:8px}.cmp-bar{grid-area:b}
+  .cmp-val .v{font-size:26px}
 }
 </style>
 </head>
@@ -219,19 +226,21 @@ footer a{color:var(--violet)}
     </div>
   </header>
 
-  <section class="card" id="battle">
-    <div class="battle-tabs"><div class="seg" id="battleSeg">
-      <button data-m="season" class="on">Season snowfall</button>
-      <button data-m="depth">Snow depth now</button>
-      <button data-m="week">Next 7 days</button>
-    </div></div>
-    <div class="battle-row">
-      <div class="battle-side"><span class="n">🇫🇮 Ylläs</span><span class="v skeleton" id="bL">000 cm</span></div>
-      <div class="vs">VS</div>
-      <div class="battle-side r"><span class="n">Nendaz 🇨🇭</span><span class="v skeleton" id="bR">000 cm</span></div>
+  <section class="card" id="battle" aria-labelledby="cmpTitle">
+    <div class="cmp-head">
+      <h2 id="cmpTitle">Side by side</h2>
+      <div class="seg" id="battleSeg">
+        <button data-m="season" class="on">Season snowfall</button>
+        <button data-m="depth">Snow depth now</button>
+        <button data-m="week">Next 7 days</button>
+      </div>
     </div>
-    <div class="tug"><i class="l" id="tugL" style="width:50%"></i><i class="r" id="tugR" style="width:50%"></i></div>
-    <div class="verdict" id="verdict">Loading the snow gods…</div>
+    <div class="cmp-rows">
+      <div class="cmp-row" data-id="yllas"><span class="cmp-name">🇫🇮 Ylläs</span><div class="cmp-bar"><i style="width:0"></i><b hidden></b></div><div class="cmp-val"><span class="v skeleton">00 cm</span><small></small></div></div>
+      <div class="cmp-row" data-id="nendaz"><span class="cmp-name">🇨🇭 Nendaz</span><div class="cmp-bar"><i style="width:0"></i><b hidden></b></div><div class="cmp-val"><span class="v skeleton">00 cm</span><small></small></div></div>
+    </div>
+    <div class="cmp-key" id="cmpKey"><span>this season</span><span class="ly">same date last season</span></div>
+    <div class="cmp-note" id="verdict">Loading the latest snow…</div>
   </section>
 
   <div class="grid" id="grid"></div>
@@ -823,15 +832,27 @@ function startSnow(id, cv, getI, wind){
 /* ------------------------------------------------------------------ battle */
 function renderBattle(){
   const Y = STATE.yllas, N = STATE.nendaz; if(!Y||!N) return;
-  const pick = {season:d=>d.seasonThis, depth:d=>d.obsNow??d.depthNow, week:d=>d.next7}[BATTLE];
-  const a = pick(Y), b = pick(N);
-  $('#bL').classList.remove('skeleton'); $('#bR').classList.remove('skeleton');
-  $('#bL').textContent = r0(a)+' cm'; $('#bR').textContent = r0(b)+' cm';
-  const t = (a+b)||1; $('#tugL').style.width=(a/t*100)+'%'; $('#tugR').style.width=(b/t*100)+'%';
-  const what = {season:'more snowfall since 1 October',depth:'deeper snow on the ground right now',week:'more snow forecast for the next 7 days'}[BATTLE];
-  const w = a>b?'Ylläs':'Nendaz', l = a>b?'Nendaz':'Ylläs', diff=Math.abs(a-b);
-  const ly = BATTLE==='season'? ` Last year at this point: Ylläs ${r0(Y.seasonLast)} cm vs Nendaz ${r0(N.seasonLast)} cm.` : BATTLE==='depth'? ` Same day last year: Ylläs ${r0(Y.obsLast??Y.depthLast)} cm vs Nendaz ${r0(N.obsLast??N.depthLast)} cm.${Y.station&&N.station?' (Measured at weather stations — Nendaz\'s sits at 2,203 m on the pistes.)':''}`:'';
-  $('#verdict').innerHTML = diff<1?`Dead heat — both on ${r0(a)} cm.${ly}`:`<b>${w}</b> leads with ${r0(diff)} cm ${what} than ${l}.${ly}`;
+  const now = {season:d=>d.seasonThis, depth:d=>d.obsNow??d.depthNow, week:d=>d.next7}[BATTLE];
+  const last = {season:d=>d.seasonLast, depth:d=>d.obsLast??d.depthLast, week:()=>null}[BATTLE];
+  const rows = [Y,N].map(d=>({d, a:now(d)??0, l:last(d)}));
+  const max = Math.max(1, ...rows.flatMap(x=>[x.a, x.l??0])) * 1.08;
+  for(const {d,a,l} of rows){
+    const row = $(`.cmp-row[data-id="${d.r.id}"]`);
+    const v = row.querySelector('.v'); v.classList.remove('skeleton'); v.textContent = r0(a)+' cm';
+    row.querySelector('.cmp-bar i').style.width = (a/max*100)+'%';
+    const tick = row.querySelector('.cmp-bar b'), sm = row.querySelector('small');
+    if(l==null){ tick.hidden = true; sm.textContent=''; sm.className=''; continue; }
+    tick.hidden = false; tick.style.left = `calc(${l/max*100}% - 1px)`; tick.title = `Same date last season: ${r0(l)} cm`;
+    const diff = a-l;
+    sm.className = Math.abs(diff)<1?'flat':diff>0?'up':'down';
+    sm.textContent = Math.abs(diff)<1 ? 'same as last year' : `${diff>0?'▲':'▼'} ${r0(Math.abs(diff))} cm vs last year`;
+  }
+  $('#cmpKey').hidden = BATTLE==='week';
+  $('#verdict').textContent = {
+    season: 'Total snowfall since 1 October, modelled at the altitude chosen above. The dashed line marks the same date last season.',
+    depth: Y.station&&N.station ? 'Snow on the ground now, measured at the nearest weather stations. They aren\'t like-for-like: Nendaz\'s station sits on the pistes at 2,203 m, Ylläs\'s is 25 km away near Kolari.' : 'Snow on the ground now (model estimate). The dashed line marks the same date last season.',
+    week: 'Forecast snowfall over the next 7 days.'
+  }[BATTLE];
 }
 
 /* ------------------------------------------------------------------ boot */
