@@ -80,8 +80,8 @@ h1 em{font-style:normal;color:var(--mint)}
 .cmp-row[data-id=nendaz] .mb.cur i{background:var(--pink)}.cmp-row[data-id=nendaz] .mb.cur .mv{color:var(--pink)}
 .mb.ly i{background:repeating-linear-gradient(45deg,#cfc6e6 0 5px,#e6e0f3 5px 10px)}
 .mb.trip i{background:var(--yellow)}
+.mb .addtrip{grid-column:2/4;justify-self:start;padding:4px 10px;font-size:10.5px;box-shadow:3px 3px 0 var(--ink)}
 .mb.cur .mt{height:22px}
-.cmp-note{margin-top:10px;font-size:13.5px;font-weight:700;color:var(--muted)}
 
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
 @media (max-width:1020px){.grid{grid-template-columns:1fr}}
@@ -273,7 +273,6 @@ footer a{color:var(--violet)}
       <div class="cmp-row" data-id="yllas"><div class="cmp-top"><span class="cmp-name">🇫🇮 Ylläs</span><small></small></div><div class="cmp-bars"><div class="mb cur"><span class="ml">Loading…</span><div class="mt"><i style="width:0"></i></div><span class="mv skeleton">00</span></div></div></div>
       <div class="cmp-row" data-id="nendaz"><div class="cmp-top"><span class="cmp-name">🇨🇭 Nendaz</span><small></small></div><div class="cmp-bars"><div class="mb cur"><span class="ml">Loading…</span><div class="mt"><i style="width:0"></i></div><span class="mv skeleton">00</span></div></div></div>
     </div>
-    <div class="cmp-note" id="verdict">Loading the latest snow…</div>
   </section>
 
   <div class="grid" id="grid"></div>
@@ -993,22 +992,14 @@ function renderBattle(){
     const row = $(`.cmp-row[data-id="${d.r.id}"]`);
     row.querySelector('.cmp-bars').innerHTML = bar('cur', nowLbl, a)
       + (l!=null ? bar('ly', lyLbl, l) : '')
-      + (t!=null ? bar('trip', d.trip.upcoming ? '✈ Your trip dates, last season' : '✈ During your trip', t) : '');
+      + (t!=null ? bar('trip', d.trip.upcoming ? '✈ Your trip dates, last season' : '✈ During your trip', t)
+         : BATTLE==='depth' ? `<div class="mb trip"><span class="ml">✈ Your trip dates, last season</span><button class="btn y addtrip" data-act="trips">Add trip dates</button></div>` : '');
     const sm = row.querySelector('.cmp-top small');
     if(l==null){ sm.textContent=''; sm.className=''; continue; }
     const diff = a-l;
     sm.className = Math.abs(diff)<1?'flat':diff>0?'up':'down';
     sm.textContent = Math.abs(diff)<1 ? 'same as last year' : `${diff>0?'▲':'▼'} ${r0(Math.abs(diff))} cm vs last year`;
   }
-  const anyTrip = rows.some(x=>x.t!=null);
-  $('#verdict').textContent = {
-    depth: (Y.station&&N.station
-      ? 'Measured snow depth, the best guide to what you\'ll find. All bars share one scale. Compare each resort with its own last season: the stations differ (Nendaz\'s is on the pistes at 2,203 m, Ylläs\'s 25 km away near Kolari).'
-      : 'Snow depth (model estimate), the best guide to what you\'ll find. All bars share one scale.')
-      + (anyTrip ? '' : ' Add trip dates to also see the depth on those dates last season.'),
-    week: 'Fresh snow forecast over the next 7 days: what will top up the base.',
-    season: 'Total snowfall since 1 October from the weather model. It counts every flake that fell, including snow that has since melted, settled or blown away, so it says more about how often it has snowed than about what is on the ground.'
-  }[BATTLE];
 }
 
 /* ------------------------------------------------------------------ boot */
