@@ -26,3 +26,9 @@ python server.py
 then open http://localhost:8765 (serves the page and the SLF data live).
 
 `build_snapshot.py` builds a self-contained snapshot (data + webcam stills) for hosts that block outside requests.
+
+## Trip estimate ("When you get there")
+
+`history.json` holds past winters' daily measured depth at the two stations. The page combines it with
+today's reading and the 7-day snowfall forecast to estimate the depth on the trip dates.
+Past winters don't change, so refresh it by hand once a year, after April: `python build_history.py`.

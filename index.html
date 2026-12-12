@@ -85,8 +85,37 @@ h1 em{font-style:normal;color:var(--mint)}
 .card h3 .age.old{background:var(--yellow);color:var(--ink);text-shadow:none;border:2px solid var(--ink);border-radius:6px;padding:1px 6px}
 .mb.cur .mt{height:22px}
 
+#arrive{margin-bottom:26px;padding:18px 22px;background:var(--cream2)}
+.arr-cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.arr{min-width:0;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:12px;box-shadow:4px 4px 0 var(--ink)}
+.arr-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.scene{position:relative;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:#2b1652}
+.scene canvas{display:block;width:100%;image-rendering:pixelated}
+.scene .hud{position:absolute;top:8px;font-family:var(--pix);font-size:11px;background:var(--cream);border:2px solid var(--ink);border-radius:7px;padding:3px 7px;line-height:1.3}
+.scene .hud.l{left:8px}.scene .hud.r{right:8px;text-align:right}
+.scene .hud b{font-family:var(--fat);font-weight:400;font-size:20px;display:block;line-height:1.1}
+.scrub{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin:10px 0 12px}
+.scrub .btn{min-width:74px;text-align:center;box-sizing:border-box;box-shadow:3px 3px 0 var(--ink)}
+.scrub input{width:100%;height:32px;margin:0;accent-color:var(--violet);cursor:pointer}
+.arr[data-id=nendaz] .scrub input{accent-color:var(--pink)}
+.arr-main{display:flex;gap:6px 18px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.arr .when{font-family:var(--pix);font-size:11px}
+.arr .big{font-family:var(--fat);font-size:54px;line-height:1;margin:4px 0 2px}
+.arr .big small{font-size:22px}
+.arr[data-id=yllas] .big{color:var(--violet)}.arr[data-id=nendaz] .big{color:var(--pink)}
+.arr .rng{font-size:14px;font-weight:800}
+.arr .cmpl{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:4px}
+.arr-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.arr-tiles>div{border:2px solid var(--ink);border-radius:10px;padding:7px 9px;background:#e0f4ff;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.3}
+.arr-tiles>div:nth-child(2){background:#fff4cc}.arr-tiles>div:nth-child(3){background:#ffe3ef}
+.arr-tiles .k{font-family:var(--pix);font-size:10px;color:var(--ink)}
+.arr-tiles b{display:block;font-family:var(--fat);font-weight:400;font-size:21px;color:var(--ink);line-height:1.2}
+.arr h4{margin:16px 0 6px;font-family:var(--pix);font-size:12px;font-weight:400}
+.arr .runwrap{position:relative}
+.arr svg.run{width:100%;height:250px;display:block;touch-action:pan-y}
+.arr .legend{font-size:10px;gap:6px 12px;margin-top:4px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
-@media (max-width:1020px){.grid{grid-template-columns:1fr}}
+@media (max-width:1020px){.grid,.arr-cols{grid-template-columns:1fr}}
 .resort{display:flex;flex-direction:column;gap:18px;min-width:0}
 .resort>*{min-width:0}
 .hero{padding:18px;min-height:300px;display:flex;flex-direction:column;justify-content:space-between}
@@ -153,12 +182,6 @@ svg.chart{width:100%;height:230px;display:block;overflow:visible}
 .tripbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--pix);font-size:10px}
 .tripbars i{width:100%;max-width:26px;background:var(--violet);border:2px solid var(--ink);border-bottom:0;min-height:3px}
 #r-nendaz .tripbars i{background:var(--pink)}
-.outlook{margin-top:12px;background:#f3ecff;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:700;line-height:1.45}
-.outlook h4{margin:0 0 6px;font-family:var(--pix);font-size:11px;font-weight:400;text-transform:uppercase;letter-spacing:.05em}
-.outlook .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
-.outlook .row2>div{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:6px 8px}
-.outlook .row2 b{font-family:var(--fat);font-weight:400;font-size:20px;display:block}
-.outlook small{display:block;color:var(--muted);font-size:11.5px;margin-top:4px}
 .aurora{display:grid;gap:8px}
 .anight{display:grid;grid-template-columns:86px 1fr auto;gap:10px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 10px;box-shadow:3px 3px 0 var(--ink)}
 .anight .d{font-family:var(--pix);font-size:11px}
@@ -235,6 +258,7 @@ footer a{color:var(--violet)}
   .osd.tr,.osd.br{display:none}
   .fc{gap:3px}.fcd .i{font-size:18px}
   .cmp-rows{grid-template-columns:1fr}
+  #arrive{padding:14px 12px}.arr-tiles{grid-template-columns:1fr 1fr}.arr-tiles>div:first-child{grid-column:1/-1}.arr .big{font-size:44px}
   .mb{grid-template-columns:96px minmax(0,1fr) 58px;gap:6px}
   .mb.cur .mv{font-size:19px}
   .card h3:has(.seg){flex-wrap:wrap;gap:8px}.card h3:has(.seg)>span:first-child{flex:1 0 100%}
@@ -263,6 +287,11 @@ footer a{color:var(--violet)}
     </div>
   </header>
 
+  <section class="card" id="arrive" aria-labelledby="arrTitle">
+    <div class="cmp-head"><h2 id="arrTitle">🎿 When you get there</h2></div>
+    <div class="arr-cols"><div class="arr" data-id="yllas"><span class="when">🇫🇮 Ylläs · working it out…</span></div><div class="arr" data-id="nendaz"><span class="when">🇨🇭 Nendaz · working it out…</span></div></div>
+  </section>
+
   <section class="card" id="battle" aria-labelledby="cmpTitle">
     <div class="cmp-head">
       <h2 id="cmpTitle">Side by side</h2>
@@ -290,7 +319,8 @@ footer a{color:var(--violet)}
     <b>Reading the numbers:</b> measured depths come from one station per resort and they differ (Nendaz's is on the pistes at 2,203 m, Ylläs's 25 km away near Kolari), so compare each resort with its own last season.
     Lifts and slopes are from each resort's own daily report; early in the season only a few are open while the base builds.
     The northern-lights outlook combines NOAA's Kp activity forecast with night-time cloud: at 67.6°N even Kp 1–2 can show if the sky is clear, so cloud matters most; best 21:00–01:00 away from village lights.
-    The trip outlook uses 50 runs of the ECMWF long-range forecast (village level, coarse grid) against the last 10 winters; beyond two weeks it's a nudge, not a forecast.
+    “When you get there” is drawn to scale: one pixel is 4 cm, the skier is 175 cm, speckled snow is the top of the likely range and the flag is last season. It starts from today's measured depth, adds the 7-day snow forecast, then follows what the same station did in past winters (26 for Ylläs, 15 for Nendaz). Tested on those winters, the real depth landed inside the likely range about 3 times in 4; it narrows as the trip gets closer.
+    Temperature and fresh snow for the trip use the normal forecast within a week, and before that 50 runs of the ECMWF long-range forecast (village level, coarse grid) against the last 10 winters; beyond two weeks it's a nudge, not a forecast.
   </footer>
 </main>
 
@@ -316,6 +346,7 @@ const RESORTS = [
     elev:{village:230, summit:700}, elevLabel:{village:'Äkäslompolo 230 m', summit:'Ylläs fell 700 m'},
     accent:'#8a5cff', accent2:'#3ee6a8',
     trip:{start:'', end:'', label:''},
+    settle:{a:-1.1, b:.82, sd:5},   // 7-day depth change = a + b x modelled snowfall, +/- sd (fitted on past winters)
     station:{type:'fmi', fmisid:101913, label:'Kolari Kattilamaa', lat:67.38423, lon:24.01188, src:'Finnish Meteorological Institute', srcShort:'FMI', url:'https://en.ilmatieteenlaitos.fi/open-data'},
     cams:{list:[
       {kind:'dt', id:'C1450101', name:'VILLAGE ROAD', label:'Road 940 through Äkäslompolo (Fintraffic)'},
@@ -335,6 +366,7 @@ const RESORTS = [
     elev:{village:1365, summit:2200}, elevLabel:{village:'Haute-Nendaz 1,365 m', summit:'Tracouet 2,200 m'},
     accent:'#ff5fa2', accent2:'#29c4ff',
     trip:{start:'', end:'', label:''},
+    settle:{a:-5.4, b:.60, sd:10},
     station:{type:'slf', code:'NEN3', src:'SLF avalanche institute (IMIS)', srcShort:'SLF', url:'https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/measured-values/'},
     cams:{list:[
       {kind:'rs', host:'nendaz', path:'plandufou', name:'PLAN DU FOU', label:'Plan du Fou, 2,430 m'},
@@ -770,9 +802,7 @@ function renderTrip(data, box){
       <div class="tg"><div class="k">Coldest</div><div class="v">${r0(coldest)}°</div></div>
     </div>
     <div class="tripbars">${t.map(d=>`<div title="${fmtDay(d.date,{weekday:'short',day:'numeric',month:'short'})}: ${r1(d.sf)} cm, ${r0(d.tmin)}…${r0(d.tmax)}°"><i style="height:${Math.max(2,(d.sf||0)/maxSf*48)}px"></i>${fmtDay(d.date,{day:'numeric'})}</div>`).join('')}</div>
-    <div class="tripnote">${note}${measured?`<br><span style="font-size:12px;color:var(--muted)">✓ depths measured at ${esc(data.station.srcShort)} ${esc(data.station.label)}; fresh-snow totals are modelled.</span>`:''}</div>
-    <div data-f="outlook"></div>`;
-  if(T.upcoming) renderOutlook(data, box.querySelector('[data-f="outlook"]'));
+    <div class="tripnote">${note}${measured?`<br><span style="font-size:12px;color:var(--muted)">✓ depths measured at ${esc(data.station.srcShort)} ${esc(data.station.label)}; fresh-snow totals are modelled.</span>`:''}</div>`;
 }
 
 function renderChart(data, svg, tip, mode){
@@ -946,17 +976,16 @@ function renderSlopes(r, box, upd){
 /* ------------------------------------------------------------------ long-range trip outlook */
 const ONCE = {};
 const once = (k, fn) => (ONCE[k] ??= fn().catch(e => { delete ONCE[k]; throw e; }));
-async function renderOutlook(data, box){
+async function tripOutlook(data){
   const T = data.trip, r = data.r, today = data.today;
-  if(T.start <= addDays(today,7)) return;                 // the 8-day forecast already covers it
   try{
     const sea = await once(`sea|${r.id}`, () => getJSON(`https://seasonal-api.open-meteo.com/v1/seasonal?latitude=${r.lat}&longitude=${r.lon}&daily=temperature_2m_mean,snowfall_sum&forecast_days=60`));
     const D = sea.daily, days = D.time.map((t,i)=>[t,i]).filter(([t])=>t>=T.start && t<=T.end);
-    if(!days.length) return;                              // trip is beyond the long-range horizon
+    if(!days.length) return null;                              // trip is beyond the long-range horizon
     const mem = k => Object.keys(D).filter(x=>x.startsWith(k+'_member'));
     const tM = mem('temperature_2m_mean').map(k=>mean(days.map(([,i])=>D[k][i])));
     const sM = mem('snowfall_sum').map(k=>sum(days.map(([,i])=>D[k][i])));
-    if(!tM.length) return;
+    if(!tM.length) return null;
     const q = (a,p) => { const b=[...a].sort((x,y)=>x-y); return b[Math.min(b.length-1, Math.floor(p*(b.length-1)+.5))]; };
     // normal for the same calendar dates: ERA5 over the last 10 winters
     const y0 = +T.start.slice(0,4), md = days.map(([t])=>t.slice(5));
@@ -965,17 +994,204 @@ async function renderOutlook(data, box){
     const per = years.map(y=>{ const idx = md.map(m=>A.time.indexOf(`${y}-${m}`)).filter(i=>i>=0); return idx.length===md.length?{t:mean(idx.map(i=>A.temperature_2m_mean[i])), s:sum(idx.map(i=>A.snowfall_sum[i]))}:null; }).filter(Boolean).slice(-10);
     const nT = mean(per.map(x=>x.t)), nS = mean(per.map(x=>x.s));
     const mT = q(tM,.5), mS = q(sM,.5);
-    const pCold = tM.filter(v=>v<nT).length/tM.length, pSnowy = sM.filter(v=>v>nS).length/sM.length;
-    const tWord = Math.abs(mT-nT)<1.5 ? 'about normal' : mT<nT ? 'colder than usual' : 'milder than usual';
-    const sWord = nS<1 ? '' : Math.abs(mS-nS)/nS<.25 ? 'about normal' : mS>nS ? 'snowier than usual' : 'less snow than usual';
-    const part = days.length < Math.round((new Date(T.end)-new Date(T.start))/864e5)+1 ? ` (first ${days.length} days)` : '';
-    box.innerHTML = `<div class="outlook"><h4>🔮 Long-range outlook${part}</h4>
-      <div class="row2">
-        <div>Temperature<b>${r0(mT)}°</b>${tWord} · normal ${r0(nT)}°<small>${Math.round(pCold*100)}% of scenarios colder than normal</small></div>
-        <div>Fresh snow<b>${r0(mS)} cm</b>${sWord?sWord+' · ':''}normal ${r0(nS)} cm<small>range ${r0(q(sM,.1))}–${r0(q(sM,.9))} cm · ${Math.round(pSnowy*100)}% snowier than normal</small></div>
-      </div>
-</div>`;
-  }catch(e){ console.warn('outlook', e); }
+    return {t:mT, tn:nT, s:mS, sn:nS, lo:q(sM,.1), hi:q(sM,.9)};
+  }catch(e){ console.warn('outlook', e); return null; }
+}
+
+/* ------------------------------------------------------------------ when you get there */
+const dayGap = (a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/DAY_MS);
+// position in the winter: 0 = 1 Oct … 211 = 30 Apr, ignoring 29 Feb so past winters line up
+function slot(date){
+  let [,m,d]=date.split('-').map(Number); if(m>4&&m<10) return null;
+  if(m===2&&d===29) d=28;
+  return Math.round((Date.UTC(m>9?2001:2002,m-1,d)-Date.UTC(2001,9,1))/DAY_MS);
+}
+const quant = (a,p)=>{const b=[...a].sort((x,y)=>x-y),k=p*(b.length-1),i=Math.floor(k);return b[i]+(b[Math.min(i+1,b.length-1)]-b[i])*(k-i);};
+/* Expected depth at the station on a date: today's reading + 7-day forecast, then how past winters moved on from there.
+   Far out, today's reading counts for less (0.5 tested best at 4+ weeks), and after ~10 weeks not at all. */
+function depthModel(data, winters, sf){
+  const c=data.r.settle, now=data.obsNow, sy=d=>seasonStartYear(new Date(d+'T12:00:00'));
+  return date=>{
+    const t=slot(date), lead=dayGap(data.today,date); if(t==null) return null;
+    let v;
+    if(now==null || lead<0 || slot(data.today)==null || sy(date)!==sy(data.today)) v=winters.map(w=>w[t]).filter(x=>x!=null);
+    else{
+      const h=Math.min(7,lead), rest=lead-h; let fell=0; for(let k=1;k<=h;k++) fell+=sf.get(addDays(data.today,k))||0;
+      const mid=now+c.a*h/7+c.b*fell, sd=c.sd*Math.sqrt(h/7), n=slot(addDays(data.today,h));
+      const w8=rest<=14?1:rest<=28?1-(rest-14)/28:rest<=45?.5:Math.max(0,.5*(1-(rest-45)/30));
+      v=winters.filter(w=>w[t]!=null&&w[n]!=null).flatMap(w=>[-1.2,0,1.2].map(z=>Math.max(0,w[t]+w8*(Math.max(0,mid+z*sd)-w[n]))));
+    }
+    return v.length?{lo:quant(v,.1),mid:quant(v,.5),hi:quant(v,.9)}:null;
+  };
+}
+const deep = cm=>cm<3?'barely any snow':cm<=12?'ankle-deep':cm<=35?'shin-deep':cm<=55?'knee-deep':cm<=80?'thigh-deep':cm<=105?'waist-deep':cm<=135?'chest-deep':'over your shoulders';
+/* The pixel gauge: a snow stake, a 175 cm skier and a cat. 1 pixel = 4 cm, so the snow is to scale.
+   D is the run-up, one entry per day; the slider and ▶ move through it. Speckled snow = the top of the likely range. */
+const SCENES={};
+function startScene(data, box, D, end, onDay){
+  const r=data.r, id=r.id, old=SCENES[id]; old?.stop();
+  const cv=box.querySelector('.scene canvas'), g=cv.getContext('2d'), W=cv.width=144, SKY=18, H=62, G=57, ink='#1b1340'; cv.height=H+SKY; g.translate(0,SKY);   // SKY: extra rows on top for the labels
+  const sl=box.querySelector('.scrub input'), btn=box.querySelector('.scrub .btn'), dl=box.querySelector('.hud.l'), dr=box.querySelector('.hud.r');
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, yl=id==='yllas';
+  let lvl=null; const depth=D.map(d=>{ const v=d.g<=0?d.obs:d.e?.mid; if(v!=null) lvl=v; return lvl; }).map((v,i,a)=>v??a.find(x=>x!=null)??0);
+  const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h);};
+  const bump=x=>Math.sin(x*.21)*.7+Math.sin(x*.067+2)*.8;
+  const flakes=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*(H+SKY)-SKY,v:9+Math.random()*12,p:Math.random()*6}));
+  let pos=old&&old.key===D[end].date?Math.min(old.pos(),end):(calm?end:0), playing=false, vis=false, raf=0, last=0, shown=-1, wait=0;
+  const label=()=>{ const i=Math.round(pos); if(i===shown) return; shown=i; const d=D[i];
+    const tag=d.g===0?'today':i===end?'you arrive!':d.g<0?'measured':'expected';
+    dl.innerHTML=`${fmtDay(d.date,{weekday:'short',day:'numeric',month:'short'})}<br>${tag}`;
+    dr.innerHTML=`<b>${d.g>0?'~':''}${r0(depth[i])} cm</b>${d.g>0&&d.e?`${r0(d.e.lo)}–${r0(d.e.hi)}`:d.sf>=.5?`+${r0(d.sf)} cm fresh`:''}`;
+    sl.value=i; sl.setAttribute('aria-valuetext',`${fmtDay(d.date,{day:'numeric',month:'long'})}: ${r0(depth[i])} cm`); onDay(i); };
+  function draw(ts){
+    const i=Math.floor(pos), f=pos-i, j=Math.min(D.length-1,i+1), mix=(a,b)=>a+(b-a)*f, d=D[Math.round(pos)], t=ts/1000;
+    const cm=mix(depth[i],depth[j]), hiOf=k=>D[k].g>0&&D[k].e?D[k].e.hi:depth[k], hi=mix(hiOf(i),hiOf(j)), top=x=>G-Math.round(cm/4+(cm>4?bump(x):0));
+    // sky
+    const sky=yl?['#0f0b2b','#191243','#261a5c','#3a2678']:['#58b7ee','#7fcdf5','#a9e0fa','#d6f2fd'];
+    px(0,-SKY,W,SKY,sky[0]); sky.forEach((c,k)=>px(0,k*13,W,14,c)); px(0,52,W,10,sky[3]);
+    if(yl){ for(let k=0;k<34;k++) if((k+Math.floor(t*1.5))%9) px((k*53+9)%W,(k*29)%50-SKY,1,1,'#fff');
+      for(let x=0;x<W;x++){ const y=11+Math.sin(x*.07+t*.5)*4+Math.sin(x*.19-t*.3)*2, h=7+Math.sin(x*.31+t)*3; g.globalAlpha=.5; px(x,y,1,h,'#3ee6a8'); g.globalAlpha=.28; px(x,y+h,1,5,'#8a5cff'); } g.globalAlpha=1;
+      for(let x=0;x<W;x++){ const h=13+Math.sin(x*.035+.4)*8; px(x,50-h,1,h+8,'#6f62a8'); px(x,50-h,1,4,'#e8e4ff'); }
+    } else { px(70,7,7,7,'#ffd23f');px(69,8,9,5,'#ffd23f');
+      [[22,33,1],[62,24,1.1],[101,38,1],[136,28,1.1]].forEach(([c,h,m])=>{ for(let x=Math.max(0,c-40);x<Math.min(W,c+40);x++){ const y=50-h+Math.abs(x-c)*m+((x*7)%3); if(y<52){ px(x,y,1,54-y,'#6d8fc4'); if(y<50-h+14) px(x,y,1,Math.max(1,Math.min(9,50-h+15-y+((x*5)%4))),'#fff'); } } });
+    }
+    px(0,48,W,14,yl?'#cfc9f2':'#e6f6ff');
+    // pines and a far-off hut: snow piles on the roofs as it deepens
+    const pile=Math.min(4,Math.ceil(cm/28));
+    [[4,15],[13,11],[88,13],[130,12],[139,16]].forEach(([x,h])=>{ for(let k=0;k<h;k++){ const w=1+2*Math.floor(k%5+k/5); px(x-w/2,50-h+k,w,1,'#1f6b4f'); if(k%5<pile&&k%5<3) px(x-w/2,50-h+k,w,1,'#fff'); } px(x-1,50,2,2,'#5d3a22'); });
+    px(99,42,20,9,'#a85f32'); px(99,45,20,1,'#7c4222'); px(99,48,20,1,'#7c4222'); px(103,44,4,4,'#ffd23f'); px(111,44,5,7,'#5d3a22');
+    for(let k=0;k<6;k++) px(97+k*2,41-k,24-k*4,1,'#5d3a22'); for(let k=0;k<pile;k++) px(99+k*2,35-k+(k<1?1:0),20-k*4,2,'#fff');
+    // the stake: red and white every 10 cm, numbers every 50
+    for(let c=0;c<200;c+=10) px(11,G-(c+10)/4,3,3,c%20?'#fff':'#e83f6f'); px(10,G-50,1,50,ink);px(14,G-50,1,50,ink);px(10,G-51,5,1,ink);
+    g.font='8px Silkscreen,monospace'; [50,100,150].forEach(c=>{const y=Math.round(G-c/4),w=c<100?14:19;px(15,y,3,1,ink);px(18,y-4,w,9,ink);px(19,y-3,w-2,7,'#fffaf0');g.fillStyle=ink;g.fillText(c,20,y+3);});
+    // skier, skis planted beside
+    const X=50, J=r.accent, up=d.sf>=.5&&Math.floor(t*4)%2;
+    px(X+20,G-42,2,42,'#ffd23f');px(X+23,G-42,2,42,'#ffd23f');px(X+20,G-43,2,1,ink);px(X+23,G-43,2,1,ink);px(X+20,G-22,5,2,ink);
+    px(X+1,G-3,6,3,ink);px(X+9,G-3,6,3,ink); px(X+2,G-20,5,17,'#2b1652');px(X+9,G-20,5,17,'#2b1652');px(X+2,G-22,12,3,'#2b1652');
+    px(X+1,G-36,14,15,J);px(X+7,G-36,2,15,'#fff');px(X+1,G-27,14,1,ink);
+    px(X-2,G-35,3,11,J);px(X-2,G-24,3,2,ink); if(up){px(X+15,G-44,3,10,J);px(X+15,G-46,3,2,ink);}else{px(X+15,G-35,3,11,J);px(X+15,G-24,3,2,ink);}
+    px(X+4,G-42,8,6,'#ffd2ae');px(X+3,G-41,10,3,ink);px(X+4,G-40,3,1,'#29c4ff');px(X+9,G-40,3,1,'#29c4ff');px(X+6,G-37,4,1,'#b4563c');
+    px(X+3,G-45,10,3,'#e83f6f');px(X+3,G-43,10,1,'#fff');px(X+7,G-47,2,2,'#fff');
+    // snow: speckles up to the top of the likely range, then the solid level
+    const hp=Math.round((hi-cm)/4);
+    for(let x=0;x<W;x++){ const y=top(x); for(let k=1;k<=hp;k++) if((x+y-k)%2===0&&(k<hp*.6||(x+k)%4===0)) px(x,y-k,1,1,yl?'#d9d2ff':'#fff');
+      if(y<G){ px(x,y,1,G-y,'#fff'); px(x,y,1,1,yl?'#bdb0f5':'#9fd4f2'); if(G-y>5&&(x*7+y*3)%11===0) px(x,y+3+(x*5)%Math.max(1,G-y-4),1,1,'#dceefb'); } }
+    px(0,G,W,5,'#8a6a52');px(0,G,W,1,'#6b4d39');
+    // last season's level: a flag on the stake
+    const l=d.last; if(l!=null){ const y=G-Math.round(l/4); px(3,y,8,1,ink);px(3,y-4,5,4,'#e83f6f');px(3,y-4,1,5,ink); }
+    // the cat sits on top
+    const cx=84, cy=top(cx+3), tail=Math.floor(t*2)%2; px(cx,cy-5,6,5,ink);px(cx-1,cy-9,6,5,ink);px(cx-1,cy-10,1,1,ink);px(cx+4,cy-10,1,1,ink);
+    if(Math.floor(t*3)%11){px(cx,cy-7,1,1,'#3ee6a8');px(cx+3,cy-7,1,1,'#3ee6a8');} px(cx+6,cy-2-tail,1,2,ink);px(cx+7,cy-5-tail,1,4,ink);
+    // flakes fall on the days it snowed, or is forecast to
+    const nf=Math.min(70,Math.round((d.sf||0)*7)); for(let k=0;k<nf;k++){ const q=flakes[k]; px(q.x+Math.sin(t*2+q.p)*2,q.y,1,1,'#fff'); }
+  }
+  function loop(ts){
+    raf=0; const dt=Math.min(.1,(ts-last)/1000); 
+    if(dt<.045){ raf=requestAnimationFrame(loop); return; } last=ts;
+    for(const q of flakes){ q.y+=q.v*dt; if(q.y>H){q.y=-SKY;q.x=Math.random()*W;} }
+    if(playing){ // pause for a moment on today, then carry on into the estimate
+      if(wait>0) wait-=dt; else { const t0=D.findIndex(d=>d.g===0), b4=pos; pos=Math.min(end,pos+dt*end/8); if(t0>=0&&b4<t0&&pos>=t0){pos=t0;wait=1;} if(pos>=end) play(false); } }
+    label(); draw(ts); if(vis&&!calm) raf=requestAnimationFrame(loop);
+  }
+  const kick=()=>{ if(!raf) raf=requestAnimationFrame(loop); };
+  function play(on){ playing=on; btn.textContent=on?'❚❚ Pause':'▶ Play'; if(on&&pos>=end) pos=0; kick(); }
+  const set=i=>{ play(false); pos=i; shown=-1; last=0; kick(); };
+  btn.onclick=()=>{ if(calm) set(pos>=end?0:end); else play(!playing); }; sl.oninput=()=>set(+sl.value);
+  const io=new IntersectionObserver(es=>{ vis=es.at(-1).isIntersecting; if(vis){ kick(); if(pos===0&&!old&&!calm&&!playing) play(true); } },{threshold:.2}); io.observe(cv);
+  label(); draw(0);
+  SCENES[id]={key:D[end].date, pos:()=>playing?end:pos, stop(){io.disconnect();cancelAnimationFrame(raf);vis=false;playing=false;}};
+}
+// six weeks before the trip, or two weeks ago if that's earlier; next winter's trips start at the six weeks
+function runStart(T,today){ const a=addDays(T.start,-42), b=addDays(today,-14); return b<a && dayGap(today,T.start)<=180 ? b : a; }
+/* one entry per day from the start of the run-up to the end of the trip */
+function runDays(data, est, sf, lastW){
+  const T=data.trip, today=data.today, a=runStart(T,today);
+  return Array.from({length:dayGap(a,T.end)+1},(_,i)=>{const date=addDays(a,i), g=dayGap(today,date), k=slot(date);
+    return {date, g, obs:g<=0?(data.station?.daily.get(date)??(g===0?data.obsNow:null)):null, e:g>=0?est(date):null, last:k!=null&&lastW?lastW[k]:null, sf:g<=14?(sf.get(date)??null):null};});
+}
+function runChart(data, wrap, D){
+  const T=data.trip, today=data.today, svg=wrap.querySelector('svg'), tip=wrap.querySelector('.tip'), a=D[0].date, n=D.length;
+  const W=svg.clientWidth||520, H=250, L=34, Rr=8, t1=16, b1=158, t2=178, b2=228, ac=data.r.accent, ink='#1b1340';
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const bw=(W-L-Rr)/n, x=i=>L+(i+.5)*bw;
+  const nice=v=>{const s=[10,20,30,40,60,80,100,120,160,200,240,300,400];return s.find(k=>k>=v)||Math.ceil(v/100)*100;};
+  const yM=nice(Math.max(20,...D.flatMap(d=>[d.obs,d.last,d.e?.hi]).filter(v=>v!=null))), sM=nice(Math.max(8,...D.map(d=>d.sf||0)));
+  const y=v=>b1-v/yM*(b1-t1), ys=v=>b2-v/sM*(b2-t2);
+  const line=k=>{let s='',pen=false;D.forEach((d,i)=>{const v=k(d);if(v==null){pen=false;return;}s+=`${pen?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`;pen=true;});return s;};
+  const F=D.map((d,i)=>[d,i]).filter(([d])=>d.e);
+  const fan=F.length>1?'M'+F.map(([d,i])=>`${x(i).toFixed(1)} ${y(d.e.hi).toFixed(1)}`).join('L')+'L'+[...F].reverse().map(([d,i])=>`${x(i).toFixed(1)} ${y(d.e.lo).toFixed(1)}`).join('L')+'Z':'';
+  const tx=(X,Y,s,an='start',o='')=>`<text x="${X}" y="${Y}" font-size="10" font-family="Silkscreen,monospace" fill="#5b4f80" text-anchor="${an}" ${o}>${s}</text>`;
+  const i0=dayGap(a,T.start), iT=dayGap(a,today), x0=L+i0*bw;
+  const step=n>70?14:7; let dates=''; for(let i=0;i<n;i+=step) if(x(i)<W-30) dates+=tx(x(i),H-6,fmtDay(D[i].date,{day:'numeric',month:'short'}),i?'middle':'start');
+  svg.innerHTML=`<rect x="${x0}" y="${t1-12}" width="${W-Rr-x0}" height="${b2-t1+12}" fill="rgba(255,210,63,.4)"/>${tx(W-Rr-2,t1-3,'✈ trip','end',`style="fill:${ink}"`)}
+    ${[0,.5,1].map(k=>`<line x1="${L}" x2="${W-Rr}" y1="${y(yM*k)}" y2="${y(yM*k)}" stroke="rgba(27,19,64,.12)"/>${tx(L-5,y(yM*k)+3,yM*k,'end')}`).join('')}
+    <line x1="${L}" x2="${W-Rr}" y1="${b2}" y2="${b2}" stroke="rgba(27,19,64,.4)"/>${tx(L-5,ys(sM)+6,sM,'end')}${tx(L-5,b2+1,0,'end')}
+    ${fan?`<path d="${fan}" fill="${ac}" opacity=".2"/>`:''}
+    <path d="${line(d=>d.last)}" fill="none" stroke="${ink}" stroke-width="2" stroke-dasharray="5 4" opacity=".5"/>
+    <path d="${line(d=>d.e?.mid)}" fill="none" stroke="${ac}" stroke-width="2.5" stroke-dasharray="2 4" stroke-linecap="round"/>
+    <path d="${line(d=>d.obs)}" fill="none" stroke="${ac}" stroke-width="3.5" stroke-linejoin="round"/>
+    ${D.map((d,i)=>d.sf>=.1?`<rect x="${(x(i)-bw*.38).toFixed(1)}" y="${ys(d.sf).toFixed(1)}" width="${(bw*.76).toFixed(1)}" height="${(b2-ys(d.sf)).toFixed(1)}" fill="${d.g>0?'#fff':'#29c4ff'}" stroke="${d.g>0?'#1598cc':ink}" stroke-width="1" ${d.g>7?'opacity=".5"':''}/>`:'').join('')}
+    ${iT>=0?`<line x1="${x(iT)}" x2="${x(iT)}" y1="${t1}" y2="${b2}" stroke="${ink}" stroke-dasharray="2 3" opacity=".6"/>${tx(x(iT)+(iT>n*.8?-4:4),t1+8,'today',iT>n*.8?'end':'start',`style="fill:${ink}"`)}`:''}
+    ${iT>=0&&data.obsNow!=null?`<circle cx="${x(iT)}" cy="${y(data.obsNow)}" r="5" fill="${ac}" stroke="#fff" stroke-width="2"/>`:''}
+    ${tx(L,t2-6,'Fresh snow each day, cm')}${dates}<line class="pl" y1="${t1}" y2="${b2}" stroke="${ink}" stroke-width="3" opacity=".3"/><line class="hv" y1="${t1}" y2="${b2}" stroke="${ink}" style="display:none"/>`;
+  wrap.mark=i=>{ wrap.at=i; const l=svg.querySelector('.pl'); l.setAttribute('x1',x(i)); l.setAttribute('x2',x(i)); }; wrap.mark(wrap.at??0);
+  const hv=svg.querySelector('.hv');
+  svg.onpointermove=svg.onpointerdown=ev=>{
+    const bx=svg.getBoundingClientRect(), i=Math.max(0,Math.min(n-1,Math.floor(((ev.clientX-bx.left)/bx.width*W-L)/bw))), d=D[i];
+    hv.style.display='';hv.setAttribute('x1',x(i));hv.setAttribute('x2',x(i));
+    tip.innerHTML=`<div style="font-family:Silkscreen,monospace">${fmtDay(d.date,{weekday:'short',day:'numeric',month:'short'})}</div>
+      ${d.g<=0?(d.obs!=null?`<div>On the ground: ${r0(d.obs)} cm</div>`:''):d.e?`<div>Likely: ${r0(d.e.lo)}–${r0(d.e.hi)} cm</div>`:''}
+      ${d.last!=null?`<div>Last season: ${r0(d.last)} cm</div>`:''}${d.sf!=null?`<div>${d.g>0?'Forecast':'Fresh'} snow: ${r1(d.sf)} cm</div>`:''}`;
+    tip.style.opacity=1; tip.style.top='22px'; const l=x(i)/W*bx.width; tip.style.left=Math.max(0,l>bx.width/2?l-tip.offsetWidth-10:l+10)+'px';
+  };
+  svg.onpointerleave=()=>{hv.style.display='none';tip.style.opacity=0;};
+}
+const ARR={};
+async function renderArrive(data){
+  const r=data.r, T=data.trip, today=data.today, box=$(`.arr[data-id="${r.id}"]`);
+  const head=x=>`<div class="arr-top"><span class="cmp-name">${r.flag} ${r.name}</span>${x||''}</div>`;
+  delete ARR[r.id];
+  if(!T.has || T.end<today){
+    SCENES[r.id]?.stop(); delete SCENES[r.id];
+    box.innerHTML=`${head()}<div class="cmpl" style="margin-bottom:10px">${T.has?'That trip is over.':''} Add your dates to see the snow to expect and how it builds up.</div><button class="btn y" data-act="trips">✈ Add trip dates</button>`; return; }
+  try{
+    // always mountain level: the snow-to-depth link was fitted there
+    const [hist,fc]=await Promise.all([ once('hist',()=>getJSON('history.json')),
+      getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lon}&elevation=${r.elev.summit}&timezone=${encodeURIComponent(r.tz)}&daily=snowfall_sum,temperature_2m_max,temperature_2m_min&past_days=60&forecast_days=16`) ]);
+    const F=fc.daily, sf=new Map(F.time.map((t,i)=>[t,F.snowfall_sum[i]]));
+    const day=T.start>today?T.start:today, dTo=dayGap(today,T.start), there=dTo<=0;
+    const winters=Object.values(hist[r.id]), est=depthModel(data,winters,sf), e=est(day);
+    const sy=seasonStartYear(new Date(day+'T12:00:00')), lastW=hist[r.id][sy-1], k=slot(day), ly=lastW?.[k];
+    const usual=k==null?null:quant(winters.map(w=>w[k]).filter(v=>v!=null),.5);
+    const D=runDays(data,est,sf,lastW), end=dayGap(D[0].date,day);
+    const near=T.start<=addDays(today,7);
+    const tripF=F.time.map((t,i)=>i).filter(i=>F.time[i]>=day&&F.time[i]<=T.end&&F.time[i]<=addDays(today,9)&&F.temperature_2m_max[i]!=null);
+    const left=dayGap(day,T.end)+1, from=runStart(T,today);
+    const fell=sum(F.time.map((t,i)=>t>=from&&t<=today?F.snowfall_sum[i]:0)), soon=sum(F.time.map((t,i)=>t>today&&t<=addDays(today,7)?F.snowfall_sum[i]:0));
+    const tiles=(o)=>{
+      const build=from>today?'':`<div><div class="k">Run-up so far</div><b>${r0(fell)} cm</b>fell since ${fmtDay(from,{day:'numeric',month:'short'})} · ${r0(soon)} cm more in 7 days</div>`;
+      if(near&&tripF.length) return build+`<div><div class="k">Temperature</div><b>${r0(mean(tripF.map(i=>F.temperature_2m_max[i])))}° / ${r0(mean(tripF.map(i=>F.temperature_2m_min[i])))}°</b>high / low up the mountain</div>
+        <div><div class="k">Fresh snow there</div><b>${r0(sum(tripF.map(i=>F.snowfall_sum[i])))} cm</b>${tripF.length<left?`first ${tripF.length} of ${left} days`:'over your trip'}</div>`;
+      if(o) return build+`<div><div class="k">Temperature</div><b>${r0(o.t)}°</b>in the village · normal ${r0(o.tn)}°</div><div><div class="k">Fresh snow there</div><b>${r0(o.s)} cm</b>likely ${r0(o.lo)}–${r0(o.hi)} · normal ${r0(o.sn)}</div>`;
+      return build;
+    };
+    const span=`${fmtDay(T.start,{day:'numeric',month:'short'})} – ${fmtDay(T.end,{day:'numeric',month:'short'})}`;
+    const where=data.station?`${data.station.label}${data.station.elev?`, ${r0(data.station.elev)} m`:', 25 km away'}`:'';
+    box.innerHTML=`${head(`<span class="countdown">${there?'happening now':dTo===1?'tomorrow!':`${dTo} days to go`}</span>`)}
+      ${e?`<div class="scene"><canvas role="img" aria-label="Pixel skier and snow stake: snow building up to about ${r0(e.mid)} cm"></canvas><div class="hud l"></div><div class="hud r"></div></div>
+      <div class="scrub"><button class="btn y">▶ Play</button><input type="range" min="0" max="${end}" step="1" aria-label="Day in the run-up"></div>
+      <div class="arr-main"><div>
+        <div class="when">${there?'On the ground today':`Snow on ${fmtDay(day,{weekday:'short',day:'numeric',month:'short'})}`}</div>
+        <div class="big">${there?'':'~'}${r0(e.mid)}<small> cm</small></div>
+        <div class="rng">${deep(e.mid)}${there?'':` · likely ${r0(e.lo)}–${r0(e.hi)} cm`}</div></div>
+        <div class="cmpl">${ly!=null?`🚩 Last year that day: ${r0(ly)} cm<br>`:''}Usual: ${r0(usual)} cm${where?`<br>📍 ${where}`:''}</div></div>`
+       :`<div class="cmpl">${span}: outside the October–April snow season, so there's no depth estimate.</div>`}
+      ${e?`<div class="arr-tiles" data-f="tiles">${tiles(null)}</div>`:''}
+      ${e?`<h4>Build-up to your trip · snow depth, cm</h4><div class="runwrap"><svg class="run"></svg><div class="tip"></div></div>
+      <div class="legend"><span><i style="background:${r.accent}"></i>measured</span><span><i style="background:${r.accent}55"></i>likely range</span><span><i style="background:#fff;border-style:dashed"></i>last season</span><span><i style="background:#29c4ff"></i>fell</span><span><i style="background:#fff;border-color:#1598cc"></i>forecast</span></div>`:''}`;
+    if(e){ const w=box.querySelector('.runwrap'); ARR[r.id]=()=>runChart(data,w,D); ARR[r.id](); startScene(data,box,D,end,i=>w.mark(i)); }
+    if(!near&&e){ const el=box.querySelector('[data-f="tiles"]'), o=await tripOutlook(data); if(o&&el.isConnected) el.innerHTML=tiles(o); }
+  }catch(err){ console.warn('arrive',r.id,err); box.innerHTML=`${head()}<div class="cmpl">⚠ Couldn't work out the trip estimate — try ↻</div>`; }
 }
 
 /* ------------------------------------------------------------------ aurora outlook (Ylläs) */
@@ -1056,9 +1272,9 @@ async function loadAll(){
   $('#subline').textContent = `Loading live data at ${ELEV==='village'?'village':'mountain'} altitude…`;
   await loadReports();
   const results = await Promise.allSettled(RESORTS.map(async r=>{
-    const d = await loadResort(r); STATE[r.id]=d; render(d); return d;
+    const d = await loadResort(r); STATE[r.id]=d; render(d); renderArrive(d); return d;
   }));
-  results.forEach((res,i)=>{ if(res.status==='rejected'){ console.error(res.reason); $('#r-'+RESORTS[i].id+' [data-f="cond"]').textContent='⚠ Could not load data — try ↻'; }});
+  results.forEach((res,i)=>{ if(res.status==='rejected'){ console.error(res.reason); $('#r-'+RESORTS[i].id+' [data-f="cond"]').textContent='⚠ Could not load data — try ↻'; if(!STATE[RESORTS[i].id]) $(`.arr[data-id="${RESORTS[i].id}"]`).textContent='⚠ Could not load data — try ↻'; }});
   renderBattle();
   $('#subline').textContent = `${`Weather updated ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`} · ${ELEV==='village'?'village level':'up the mountain'} · comparing ${seasonStartYear()}/${String(seasonStartYear()+1).slice(2)} with last season`;
 }
@@ -1083,7 +1299,7 @@ $('#tShare').onclick=async()=>{readDlg();const u=new URL(location.href);u.search
   try{ await navigator.clipboard.writeText(link); $('#tMsg').textContent='✓ Link copied — anyone opening it gets these dates.'; }
   catch(e){ $('#tMsg').innerHTML=''; const i=document.createElement('input'); i.value=link; i.readOnly=true; i.onfocus=()=>i.select(); $('#tMsg').append('Copy this link: ',i); i.focus(); }
 };
-let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>Object.values(STATE).forEach(d=>{const el=$('#r-'+d.r.id);renderChart(d,el.querySelector('[data-f="chart"]'),el.querySelector('[data-f="tip"]'),el.dataset.chart||'cum');}),200);});
+let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{Object.values(ARR).forEach(f=>f());Object.values(STATE).forEach(d=>{const el=$('#r-'+d.r.id);renderChart(d,el.querySelector('[data-f="chart"]'),el.querySelector('[data-f="tip"]'),el.dataset.chart||'cum');});},200);});
 
 /* background snowfall */
 (function(){
