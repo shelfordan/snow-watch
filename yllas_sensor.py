@@ -1,11 +1,11 @@
 """Snow depth at the Ylläs resort sensor (north side of the fell, 400 m) as a daily series.
 
 yllas.fi only publishes the current reading, so the series is put together from:
-  * yllas-sensor.json       readings recovered from archived copies of yllas.fi (2024 on)
+  * yllas-sensor.json       readings recovered from archived copies of yllas.fi (2022 on)
   * data/yllas-sensor.json  readings this site has logged itself, one per day
   * the FMI gauge at Kolari Kattilamaa, 20 km south, for days with no reading, plus the
-    difference seen between the two, averaged over winters 2024/25 and 2025/26 (January: 17 cm
-    and 6 cm). It grows a lot in spring because Kolari melts far earlier.
+    difference seen between the two, averaged over the four winters 2022/23 to 2025/26
+    (January: 19, 6, 17 and 6 cm). It grows a lot in spring because Kolari melts far earlier.
 """
 import json
 import re
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent
 SEED, LOG = ROOT / "yllas-sensor.json", ROOT / "data" / "yllas-sensor.json"
 KOLARI = 101913
 # day of winter (0 = 1 Oct) -> sensor minus Kolari, cm
-GAP = [(31, 0), (75, 5), (106, 11), (136, 11), (165, 26), (196, 55), (212, 55)]
+GAP = [(31, 0), (45, 2), (75, 5), (106, 12), (136, 17), (165, 28), (196, 48), (212, 48)]
 
 
 def gap(day):
