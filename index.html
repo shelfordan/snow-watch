@@ -1178,7 +1178,7 @@ async function renderArrive(data){
     SCENES[r.id]?.stop(); delete SCENES[r.id];
     box.innerHTML=`${head()}<div class="cmpl" style="margin-bottom:10px">${T.has?'That trip is over.':''} Add your dates to see the snow to expect and how it builds up.</div><button class="btn y" data-act="trips">✈ Add trip dates</button>`; return; }
   try{
-    const hist=await once('hist',()=>getJSON('history.json?v=3'));
+    const hist=await once('hist',()=>getJSON('history.json?v=4'));
     const S=await Promise.all(r.spots.map(sp=>loadSpot(data,sp,hist)));
     const dTo=dayGap(today,T.start), there=dTo<=0, near=T.start<=addDays(today,7), dm=d=>fmtDay(d,{day:'numeric',month:'short'});
     let outlook=null;
