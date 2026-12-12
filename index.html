@@ -237,6 +237,7 @@ svg.chart{width:100%;height:230px;display:block;overflow:visible}
 .camfoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;flex-wrap:wrap;font-family:var(--pix);font-size:11px}
 .camfoot a{color:var(--ink)}
 [hidden]{display:none!important}
+.shared-trips #tripBtn,.shared-trips [data-act=trips]{display:none}
 .camtabs button.live::before{content:'● ';color:#ff3344}
 .snowfx{display:flex;align-items:center;gap:8px}
 .snowfx input{accent-color:var(--pink);width:110px}
@@ -397,12 +398,15 @@ const cleanTrip=t=>{ if(!t||!DATE_RE.test(t.start||'')||!DATE_RE.test(t.end||'')
   const max=new Date(start+'T12:00:00'); max.setDate(max.getDate()+45); const mx=max.toISOString().slice(0,10); if(end>mx) end=mx;
   return {start,end,label:String(t.label||'').slice(0,40)}; };
 function saveTrips(){ store.set('snowwatch.trips',JSON.stringify(Object.fromEntries(RESORTS.map(r=>[r.id,r.trip])))); }
+// Same trips for every visitor. Set to null to go back to each visitor choosing their own dates (✈ Trip dates button, saved in their browser).
+const SHARED_TRIPS = {yllas:{start:'2027-01-11', end:'2027-01-17'}, nendaz:{start:'2027-01-23', end:'2027-01-30'}};
 let saved=null; try{saved=JSON.parse(store.get('snowwatch.trips')||'null');}catch(e){}
 if(saved) RESORTS.forEach(r=>{ if(saved[r.id]) r.trip=cleanTrip(saved[r.id]); });
 // shared link: ?trip=yllas:2030-02-01:2030-02-08:Cabin%20week&trip=nendaz:...
 { const qs=new URLSearchParams(location.search).getAll('trip'); let got=false;
   for(const q of qs){ const [id,start,end,...lbl]=q.split(':'); const r=RESORTS.find(x=>x.id===id); if(r){ r.trip=cleanTrip({start,end,label:lbl.join(':')}); got=true; } }
-  if(got){ saveTrips(); const u=new URL(location.href); u.searchParams.delete('trip'); history.replaceState(null,'',u); } }
+  if(got){ if(!SHARED_TRIPS) saveTrips(); const u=new URL(location.href); u.searchParams.delete('trip'); history.replaceState(null,'',u); } }
+if(SHARED_TRIPS){ RESORTS.forEach(r=>r.trip=cleanTrip(SHARED_TRIPS[r.id])); document.body.classList.add('shared-trips'); }
 let ELEV = store.get('snowwatch.level') || 'summit';
 const LIVE = ['localhost','127.0.0.1'].includes(location.hostname);
 const TODAY = ()=> iso(new Date());
@@ -780,7 +784,7 @@ function renderTrip(data, box){
     box.innerHTML=`<div class="tripnote">Add the dates of a trip — past or upcoming — to see how the snow compares.<br><button class="btn y" data-act="trips" style="margin-top:10px">✈ Add trip dates</button></div>`;
     return;
   }
-  const dTo = Math.ceil((new Date(T.start+'T12:00:00')-new Date(new Date().toDateString()))/864e5);
+  const dTo = dayGap(data.today, T.start);
   const ongoing = T.upcoming && dTo<=0;
   el.querySelector('[data-f="tripTitle"]').textContent = !T.upcoming?'📸 Your trip':ongoing?'⛷ You’re there now!':'🗓 Your next trip';
   const span = `${fmtDay(T.start,{day:'numeric',month:'short'})} – ${fmtDay(T.end,{day:'numeric',month:'short',year:'numeric'})}`;
@@ -1176,7 +1180,7 @@ async function renderArrive(data){
   delete ARR[r.id];
   if(!T.has || T.end<today){
     SCENES[r.id]?.stop(); delete SCENES[r.id];
-    box.innerHTML=`${head()}<div class="cmpl" style="margin-bottom:10px">${T.has?'That trip is over.':''} Add your dates to see the snow to expect and how it builds up.</div><button class="btn y" data-act="trips">✈ Add trip dates</button>`; return; }
+    box.innerHTML=`${head()}<div class="cmpl" style="margin-bottom:10px">${T.has?'That trip is over.':''}${SHARED_TRIPS?'':' Add your dates to see the snow to expect and how it builds up.'}</div><button class="btn y" data-act="trips">✈ Add trip dates</button>`; return; }
   try{
     const hist=await once('hist',()=>getJSON('history.json?v=5'));
     const S=await Promise.all(r.spots.map(sp=>loadSpot(data,sp,hist)));

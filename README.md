@@ -2,7 +2,7 @@
 
 A pixel-pop snow dashboard comparing Ylläs (Finnish Lapland) and Nendaz (Switzerland):
 live weather, measured snow depth, season snowfall against last season, an 8-day
-forecast, your own trip dates and live webcams.
+forecast, trip dates and live webcams.
 
 **Site:** served by GitHub Pages from `index.html`.
 
@@ -17,7 +17,8 @@ forecast, your own trip dates and live webcams.
 - **Trip outlook:** ECMWF long-range (46-day) ensemble via Open-Meteo's seasonal API, compared with the last 10 winters of ERA5.
 
 ## Trip dates
-Not stored in the code. Set them in the page (✈ Trip dates); they're saved in your browser.
+Currently the same for every visitor: `SHARED_TRIPS` in `index.html`. Set it to `null` to let each visitor
+pick their own dates in the page (✈ Trip dates), saved in their browser. In that mode,
 “Copy share link” makes a link such as `?trip=nendaz:2030-03-01:2030-03-08:Ski%20week` that sets them for whoever opens it.
 
 ## Run locally
