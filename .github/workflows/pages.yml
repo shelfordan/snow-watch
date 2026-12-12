@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 * * * *"   # hourly: refresh station data, resort reports and stream links
+    # GitHub delays or drops many scheduled runs, so ask four times an hour (off the busy :00)
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:

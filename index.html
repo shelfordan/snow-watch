@@ -43,7 +43,7 @@ h1 em{font-style:normal;color:var(--mint)}
 .sub{font-family:var(--pix);font-size:13px;margin-top:12px;display:inline-block;background:var(--cream);border:3px solid var(--ink);padding:6px 10px;border-radius:8px;box-shadow:4px 4px 0 var(--ink)}
 .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .seg{display:inline-flex;background:var(--cream);border:3px solid var(--ink);border-radius:12px;padding:3px;box-shadow:4px 4px 0 var(--ink);gap:3px}
-.seg button{all:unset;cursor:pointer;padding:6px 12px;border-radius:8px;font-family:var(--pix);font-size:12px;color:var(--muted);transition:transform .1s}
+.seg button{all:unset;cursor:pointer;padding:10px 12px;border-radius:8px;font-family:var(--pix);font-size:12px;color:var(--muted);transition:transform .1s}
 .seg button:hover{color:var(--ink)}
 .seg button.on{background:var(--yellow);color:var(--ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
 .btn{all:unset;cursor:pointer;padding:8px 14px;border-radius:12px;background:var(--pink);color:#fff;border:3px solid var(--ink);font-family:var(--pix);font-size:12px;box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s;text-shadow:1px 1px 0 var(--ink)}
@@ -57,7 +57,7 @@ h1 em{font-style:normal;color:var(--mint)}
 #r-nendaz .card h3{background:var(--pink)}
 #r-yllas .card h3{background:var(--violet)}
 .card h3 .seg{box-shadow:none;border-width:2px;padding:2px}
-.card h3 .seg button{padding:3px 8px;font-size:11px;text-shadow:none}
+.card h3 .seg button{padding:9px 10px;font-size:11px;text-shadow:none}
 
 #battle{margin-bottom:26px;padding:18px 22px;background:var(--cream2)}
 .cmp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
@@ -80,7 +80,9 @@ h1 em{font-style:normal;color:var(--mint)}
 .cmp-row[data-id=nendaz] .mb.cur i{background:var(--pink)}.cmp-row[data-id=nendaz] .mb.cur .mv{color:var(--pink)}
 .mb.ly i{background:repeating-linear-gradient(45deg,#cfc6e6 0 5px,#e6e0f3 5px 10px)}
 .mb.trip i{background:var(--yellow)}
-.mb .addtrip{grid-column:2/4;justify-self:start;padding:4px 10px;font-size:10.5px;box-shadow:3px 3px 0 var(--ink)}
+.mb .addtrip{grid-column:2/4;justify-self:start;padding:9px 12px;font-size:10.5px;box-shadow:3px 3px 0 var(--ink)}
+.age{white-space:nowrap}.age.old{color:var(--down);font-weight:800}
+.card h3 .age.old{background:var(--yellow);color:var(--ink);text-shadow:none;border:2px solid var(--ink);border-radius:6px;padding:1px 6px}
 .mb.cur .mt{height:22px}
 
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
@@ -235,6 +237,7 @@ footer a{color:var(--violet)}
   .cmp-rows{grid-template-columns:1fr}
   .mb{grid-template-columns:96px minmax(0,1fr) 58px;gap:6px}
   .mb.cur .mv{font-size:19px}
+  .card h3:has(.seg){flex-wrap:wrap;gap:8px}.card h3:has(.seg)>span:first-child{flex:1 0 100%}
 }
 </style>
 </head>
@@ -252,8 +255,8 @@ footer a{color:var(--violet)}
     </div>
     <div class="controls">
       <div class="seg" id="elevSeg" title="Which altitude to model">
-        <button data-elev="village" class="on">🏘 Village</button>
-        <button data-elev="summit">🏔 Up the mountain</button>
+        <button data-elev="village">🏘 Village</button>
+        <button data-elev="summit" class="on">🏔 Up the mountain</button>
       </div>
       <button class="btn alt" id="tripBtn">✈ Trip dates</button>
       <button class="btn y" id="refreshBtn" title="Refresh data">↻</button>
@@ -357,7 +360,7 @@ if(saved) RESORTS.forEach(r=>{ if(saved[r.id]) r.trip=cleanTrip(saved[r.id]); })
 { const qs=new URLSearchParams(location.search).getAll('trip'); let got=false;
   for(const q of qs){ const [id,start,end,...lbl]=q.split(':'); const r=RESORTS.find(x=>x.id===id); if(r){ r.trip=cleanTrip({start,end,label:lbl.join(':')}); got=true; } }
   if(got){ saveTrips(); const u=new URL(location.href); u.searchParams.delete('trip'); history.replaceState(null,'',u); } }
-let ELEV = store.get('snowwatch.elev') || 'village';
+let ELEV = store.get('snowwatch.level') || 'summit';
 const LIVE = ['localhost','127.0.0.1'].includes(location.hostname);
 const TODAY = ()=> iso(new Date());
 let BATTLE = 'depth';
@@ -391,6 +394,36 @@ async function getJSON(url){
   if(!res.ok) throw new Error(res.status+' '+url);
   return res.json();
 }
+const DAY_MS = 864e5;
+async function getArchive(url){
+  let box=null;
+  try{
+    box = await caches.open('snow-watch-archive');
+    const hit = await box.match(url);
+    if(hit && Date.now()-Number(hit.headers.get('x-saved')) < DAY_MS) return await hit.json();
+  }catch(e){}
+  const j = await getJSON(url);
+  try{ await box?.put(url, new Response(JSON.stringify(j),{headers:{'x-saved':String(Date.now())}})); }catch(e){}
+  return j;
+}
+async function pruneArchive(){
+  try{
+    const box = await caches.open('snow-watch-archive');
+    for(const k of await box.keys()){ const h=await box.match(k); if(!(Date.now()-Number(h?.headers.get('x-saved')) < DAY_MS)) await box.delete(k); }
+  }catch(e){}
+}
+/* how old a reading is, e.g. "25 min ago"; anything over 3 h counts as stale */
+const STALE_H = 3;
+const ageH = t => { const ms=Date.parse(t); return isNaN(ms)?null:Math.max(0,(Date.now()-ms)/36e5); };
+const ageText = h => h==null?'':h<1/30?'just now':h<1?`${Math.round(h*60)} min ago`:h<36?`${Math.round(h)} h ago`:`${Math.round(h/24)} days ago`;
+const ageTag = h => h==null?'':`<span class="age${h>STALE_H?' old':''}">${h>STALE_H?'⚠ ':''}${ageText(h)}</span>`;
+/* station readings: Nendaz has a timestamp; Ylläs is one reading a day, so it's only old once a day is missed */
+function stationAge(d){
+  const n=d.station?.now; if(!n) return null;
+  if(n.time){ const h=ageH(n.time); return {old:h>STALE_H, text:ageText(h)}; }
+  const days=Math.round((new Date(d.today+'T12:00:00')-new Date(n.date+'T12:00:00'))/DAY_MS);
+  return {old:days>1, text:days<=0?'today\'s reading':days===1?'yesterday\'s reading':`${days} days ago`};
+}
 
 /* ------------------------------------------------------------------ measured snow (stations) */
 function kmBetween(a,b,c,d){const R=6371,t=x=>x*Math.PI/180;const dl=t(c-a),dn=t(d-b);const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
@@ -413,7 +446,7 @@ async function loadStation(r, lastStart, lastEnd, thisStart, today){
     return {...s, dist:kmBetween(r.lat,r.lon,s.lat,s.lon), daily, now:last?{hs:b.get(last),date:last}:null};
   }
   if(s.type==='slf'){
-    const res=await fetch(LIVE?`/api/slf/${s.code}`:`data/slf-${s.code}.json`); if(!res.ok) throw new Error('SLF '+res.status);
+    const res=await fetch(LIVE?`/api/slf/${s.code}`:`data/slf-${s.code}.json`,{cache:'no-store'}); if(!res.ok) throw new Error('SLF '+res.status);
     const j=await res.json(); const st=j.station;
     return {...s, label:st.label, elev:st.elevation, lat:st.lat, lon:st.lon, dist:kmBetween(r.lat,r.lon,st.lat,st.lon),
       daily:new Map(Object.entries(j.daily)), now:j.now?{hs:j.now.hs,date:j.now.time.slice(0,10),time:j.now.time}:null};
@@ -442,8 +475,8 @@ async function loadResort(r){
   const stationP = loadStation(r, tripS, tripE, thisStart, today).catch(e=>{console.warn('station',r.id,e);return {error:String(e)};});
   const [fc, archThis, archLast] = await Promise.all([
     getJSON(`https://api.open-meteo.com/v1/forecast?${base}&current=temperature_2m,apparent_temperature,weather_code,snowfall,snow_depth,wind_speed_10m,wind_gusts_10m,cloud_cover,visibility,is_day,relative_humidity_2m&hourly=snow_depth,freezing_level_height&daily=${dailyV},sunrise,sunset,precipitation_probability_max&past_days=14&forecast_days=8`),
-    archEnd > thisStart ? getJSON(`https://archive-api.open-meteo.com/v1/archive?${base}&start_date=${thisStart}&end_date=${archEnd}&daily=${dailyV}&hourly=snow_depth`) : Promise.resolve(null),
-    getJSON(`https://archive-api.open-meteo.com/v1/archive?${base}&start_date=${tripS}&end_date=${tripE}&daily=${dailyV}&hourly=snow_depth`)
+    archEnd > thisStart ? getArchive(`https://archive-api.open-meteo.com/v1/archive?${base}&start_date=${thisStart}&end_date=${archEnd}&daily=${dailyV}&hourly=snow_depth`) : Promise.resolve(null),
+    getArchive(`https://archive-api.open-meteo.com/v1/archive?${base}&start_date=${tripS}&end_date=${tripE}&daily=${dailyV}&hourly=snow_depth`)
   ]);
 
   const toMap = (j)=>{
@@ -661,7 +694,7 @@ function render(data){
   f('depth').innerHTML = `${r0(dNow)}<small>cm</small>`;
   f('depthDelta').innerHTML = deltaHTML(dNow,dLast);
   f('depthLy').innerHTML = (dLast!=null?`${fmtDay(data.sameDayLast.date,{day:'numeric',month:'short',year:'numeric'})}: ${r0(dLast)} cm<br>`:'')
-    + (meas?`📍 <a href="${S.url}" target="_blank" rel="noopener">${S.srcShort} ${S.label}</a>, ${r0(S.dist)} km away${S.elev?` · ${r0(S.elev)} m`:''}<br>model here: ${r0(data.depthNow)} cm`
+    + (meas?`📍 <a href="${S.url}" target="_blank" rel="noopener">${S.srcShort} ${S.label}</a>, ${r0(S.dist)} km away${S.elev?` · ${r0(S.elev)} m`:''}<br>${(a=>a?`<span class="age${a.old?' old':''}">${a.old?'⚠ ':''}${a.text}</span> · `:'')(stationAge(data))}model here: ${r0(data.depthNow)} cm`
       : data.stationError?`⚠ station feed unavailable${data.r.station.type==='slf'?' (run server.py)':''}`:'');
   const gmax = Math.max(dNow, dLast||0, 60)*1.15;
   f('gauge').style.height = (dNow/gmax*100)+'%';
@@ -881,7 +914,7 @@ function startSnow(id, cv, getI, wind){
   tick();
 }
 
-/* ------------------------------------------------------------------ resort reports (written hourly by GitHub Actions) */
+/* ------------------------------------------------------------------ resort reports (written by GitHub Actions) */
 let REPORTS = null;
 function renderSlopes(r, box, upd){
   const d = REPORTS?.[r.id];
@@ -890,17 +923,24 @@ function renderSlopes(r, box, upd){
   const pips = (o,t)=>`<div class="pips">${Array.from({length:t},(_,i)=>`<i class="${i<o?'on':''}"></i>`).join('')}</div>`;
   const AV = {low:['#c9f2a8','1 · low'], moderate:['#fff07a','2 · moderate'], considerable:['#ffb35c','3 · considerable'], high:['#ff6b6b','4 · high'], 'very high':['#c0392b','5 · very high']};
   const avKey = d.avalanche && Object.keys(AV).reverse().find(k=>d.avalanche.toLowerCase().includes(k));
-  box.innerHTML = `<div class="slopes">
-      <div class="sbox"><div class="k">Lifts open</div><div class="v">${d.lifts.open}<small> / ${d.lifts.total}</small></div>${pips(d.lifts.open,d.lifts.total)}</div>
-      <div class="sbox"><div class="k">Slopes open</div><div class="v">${d.slopes.open}<small> / ${d.slopes.total}</small></div>${pips(d.slopes.open,Math.min(d.slopes.total,70))}</div>
+  // a report read after hours says 0 open; show the last daytime count instead, if there is one
+  const night = d.closedHours && !d.lifts.open, L = night ? d.lastOpen : d;
+  const shut = ageH(d.fetched) > STALE_H ? 'Closed when last checked' : 'Closed for the night';
+  const when = night && L ? new Date(L.at).toLocaleString('en-GB',{timeZone:r.tz,weekday:'short',hour:'2-digit',minute:'2-digit'}) : '';
+  const count = (label,o) => `<div class="sbox"><div class="k">${label}</div>${o
+      ? `<div class="v">${o.open}<small> / ${o.total}</small></div>${pips(o.open,Math.min(o.total,70))}${night?`<div class="ssub">count from ${when}</div>`:''}`
+      : `<div class="v">🌙</div><div class="ssub">${shut}</div>`}</div>`;
+  box.innerHTML = `${night&&L?'<div class="anote" style="margin:0 0 8px">🌙 '+shut+'</div>':''}<div class="slopes">
+      ${count('Lifts open', L?.lifts)}
+      ${count('Slopes open', L?.slopes)}
       ${d.depth?`<div class="sbox"><div class="k">Resort snow depth</div><div class="v">${r0(d.depth.cm)}<small> cm</small></div><div class="ssub">${esc(d.depth.where)}${d.depth.fresh?` · ${d.depth.fresh} cm fresh`:''}</div></div>`:''}
       ${d.top?`<div class="sbox"><div class="k">Up top</div><div class="v">${r0(d.top.cm)}<small> cm</small></div><div class="ssub">${esc(d.top.where)}</div></div>`:''}
       ${!d.top && d.lifts.names?.length?`<div class="sbox"><div class="k">Running today</div><div class="ssub" style="color:var(--ink)">${d.lifts.names.map(esc).join(' · ')}</div></div>`:''}
     </div>
     ${avKey?`<div class="anote">Avalanche danger (off-piste): <span class="aval" style="background:${AV[avKey][0]}">${AV[avKey][1]}</span></div>`:''}
-    ${d.top && d.lifts.names?.length?`<div class="anote"><b style="color:var(--ink)">Running today:</b> ${d.lifts.names.map(esc).join(' · ')}</div>`:''}
+    ${d.top && L?.lifts.names?.length?`<div class="anote"><b style="color:var(--ink)">${night?'Ran in the day':'Running today'}:</b> ${L.lifts.names.map(esc).join(' · ')}</div>`:''}
 `;
-  upd.textContent = d.updated ? `updated ${d.updated}` : '';
+  upd.innerHTML = d.fetched ? `checked ${ageTag(ageH(d.fetched))}` : '';
 }
 
 /* ------------------------------------------------------------------ long-range trip outlook */
@@ -920,7 +960,7 @@ async function renderOutlook(data, box){
     const q = (a,p) => { const b=[...a].sort((x,y)=>x-y); return b[Math.min(b.length-1, Math.floor(p*(b.length-1)+.5))]; };
     // normal for the same calendar dates: ERA5 over the last 10 winters
     const y0 = +T.start.slice(0,4), md = days.map(([t])=>t.slice(5));
-    const arch = await once(`clim|${r.id}|${T.start}|${T.end}`, () => getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${r.lat}&longitude=${r.lon}&start_date=${y0-11}-01-01&end_date=${[`${y0-1}-12-31`, addDays(today,-6)].sort()[0]}&daily=temperature_2m_mean,snowfall_sum&timezone=auto`));
+    const arch = await once(`clim|${r.id}|${T.start}|${T.end}`, () => getArchive(`https://archive-api.open-meteo.com/v1/archive?latitude=${r.lat}&longitude=${r.lon}&start_date=${y0-11}-01-01&end_date=${[`${y0-1}-12-31`, addDays(today,-6)].sort()[0]}&daily=temperature_2m_mean,snowfall_sum&timezone=auto`));
     const A = arch.daily, years = [...new Set(A.time.map(t=>t.slice(0,4)))];
     const per = years.map(y=>{ const idx = md.map(m=>A.time.indexOf(`${y}-${m}`)).filter(i=>i>=0); return idx.length===md.length?{t:mean(idx.map(i=>A.temperature_2m_mean[i])), s:sum(idx.map(i=>A.snowfall_sum[i]))}:null; }).filter(Boolean).slice(-10);
     const nT = mean(per.map(x=>x.t)), nS = mean(per.map(x=>x.s));
@@ -992,8 +1032,9 @@ function renderBattle(){
   const max = Math.max(1, ...rows.flatMap(x=>[x.a, x.l??0, x.t??0])) * 1.05;   // one shared scale for every bar
   const bar = (cls, label, v) => `<div class="mb ${cls}"><span class="ml">${label}</span><div class="mt"><i style="width:${v/max*100}%"></i></div><span class="mv">${r0(v)} cm</span></div>`;
   for(const {d,a,l,t} of rows){
+    const ag = BATTLE==='depth' && d.obsNow!=null ? stationAge(d) : null;
     const row = $(`.cmp-row[data-id="${d.r.id}"]`);
-    row.querySelector('.cmp-bars').innerHTML = bar('cur', nowLbl, a)
+    row.querySelector('.cmp-bars').innerHTML = bar('cur', ag?.old ? `On the ground <span class="age old">⚠ ${ag.text}</span>` : nowLbl, a)
       + (l!=null ? bar('ly', lyLbl, l) : '')
       + (t!=null ? bar('trip', d.trip.upcoming ? '✈ Your trip dates, last season' : '✈ During your trip', t)
          : BATTLE==='depth' ? `<div class="mb trip"><span class="ml">✈ Your trip dates, last season</span><button class="btn y addtrip" data-act="trips">Add trip dates</button></div>` : '');
@@ -1006,19 +1047,25 @@ function renderBattle(){
 }
 
 /* ------------------------------------------------------------------ boot */
+let lastLoad = 0;
+async function loadReports(){
+  try{ const j = await fetch(LIVE?'/data/resorts.json':'data/resorts.json',{cache:'no-store'}).then(x=>x.ok?x.json():null); if(j) REPORTS = j; }catch(e){}
+}
 async function loadAll(){
+  lastLoad = Date.now();
   $('#subline').textContent = `Loading live data at ${ELEV==='village'?'village':'mountain'} altitude…`;
+  await loadReports();
   const results = await Promise.allSettled(RESORTS.map(async r=>{
     const d = await loadResort(r); STATE[r.id]=d; render(d); return d;
   }));
   results.forEach((res,i)=>{ if(res.status==='rejected'){ console.error(res.reason); $('#r-'+RESORTS[i].id+' [data-f="cond"]').textContent='⚠ Could not load data — try ↻'; }});
   renderBattle();
-  $('#subline').textContent = `${`Updated ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`} · ${ELEV==='village'?'village level':'up the mountain'} · comparing ${seasonStartYear()}/${String(seasonStartYear()+1).slice(2)} with last season`;
+  $('#subline').textContent = `${`Weather updated ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`} · ${ELEV==='village'?'village level':'up the mountain'} · comparing ${seasonStartYear()}/${String(seasonStartYear()+1).slice(2)} with last season`;
 }
 
 document.querySelectorAll('#elevSeg button').forEach(b=>{
   b.classList.toggle('on',b.dataset.elev===ELEV);
-  b.onclick=()=>{ELEV=b.dataset.elev;store.set('snowwatch.elev',ELEV);document.querySelectorAll('#elevSeg button').forEach(x=>x.classList.toggle('on',x===b));loadAll();};
+  b.onclick=()=>{ELEV=b.dataset.elev;store.set('snowwatch.level',ELEV);document.querySelectorAll('#elevSeg button').forEach(x=>x.classList.toggle('on',x===b));loadAll();};
 });
 document.querySelectorAll('#battleSeg button').forEach(b=>b.onclick=()=>{BATTLE=b.dataset.m;document.querySelectorAll('#battleSeg button').forEach(x=>x.classList.toggle('on',x===b));renderBattle();});
 $('#refreshBtn').onclick=loadAll;
@@ -1166,10 +1213,12 @@ let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>Object
 (async()=>{
   try{ const cj = await fetch(LIVE?'/data/cams.json':'data/cams.json',{cache:'no-store'}).then(x=>x.ok?x.json():null);
     for(const r of RESORTS) for(const cm of r.cams.list) if(cm.key && cj?.[r.id]?.[cm.key]) cm.id = cj[r.id][cm.key]; }catch(e){}
-  try{ REPORTS = await fetch(LIVE?'/data/resorts.json':'data/resorts.json',{cache:'no-store'}).then(x=>x.ok?x.json():null); }catch(e){}
+  pruneArchive();
   RESORTS.forEach(r=>$('#grid').appendChild(shell(r)));
   loadAll();
   setInterval(loadAll, 15*60*1000);
+  // phones pause timers in the background: catch up when the page is opened again
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden && Date.now()-lastLoad > 15*60*1000) loadAll(); });
 })();
 </script>
 </body>

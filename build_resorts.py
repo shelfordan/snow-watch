@@ -13,10 +13,12 @@ import pathlib
 import re
 import sys
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
-UA = {"User-Agent": "Mozilla/5.0 (compatible; snow-watch dashboard; hourly)"}
+UA = {"User-Agent": "Mozilla/5.0 (compatible; snow-watch dashboard)"}
 OUT = pathlib.Path("data/resorts.json")
+ZONES = {"yllas": ("Europe/Helsinki", 2), "nendaz": ("Europe/Zurich", 1)}
 
 
 def get(url):
@@ -136,6 +138,34 @@ def nendaz():
     }
 
 
+def local_now(key):
+    name, winter_offset = ZONES[key]
+    try:
+        tz = ZoneInfo(name)
+    except Exception:   # Windows Python ships without a time zone database
+        tz = timezone(timedelta(hours=winter_offset))
+    return datetime.now(tz)
+
+
+def add_times(d, prev, local):
+    """Stamp when the report was read, and keep the last count taken while the lifts were running.
+
+    Nendaz marks every lift closed once they stop for the day, so a report read in the
+    evening says 0 open. `closedHours` + `lastOpen` let the page show the daytime count."""
+    mins = local.hour * 60 + local.minute
+    d["fetched"] = local.astimezone(timezone.utc).isoformat(timespec="minutes")
+    d["closedHours"] = not 9 * 60 <= mins < 15 * 60 + 30
+    if d["closedHours"]:
+        last = prev.get("lastOpen")
+    elif d["lifts"]["open"]:
+        last = {"at": d["fetched"], "lifts": d["lifts"], "slopes": d["slopes"]}
+    else:
+        last = None   # shut during the day: a genuine 0
+    if last:
+        d["lastOpen"] = last
+    return d
+
+
 def main():
     data = {}
     if OUT.exists():
@@ -145,7 +175,7 @@ def main():
             data = {}
     for key, fn in (("yllas", yllas), ("nendaz", nendaz)):
         try:
-            data[key] = fn()
+            data[key] = add_times(fn(), data.get(key, {}), local_now(key))
             d = data[key]
             print(f"{key}: lifts {d['lifts']['open']}/{d['lifts']['total']}, slopes {d['slopes']['open']}/{d['slopes']['total']}, depth {d['depth']}")
         except Exception as e:

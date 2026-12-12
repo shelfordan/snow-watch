@@ -9,9 +9,9 @@ forecast, your own trip dates and live webcams.
 ## Data sources
 - **Forecast, snowfall and history:** [Open-Meteo](https://open-meteo.com/) (weather models + ERA5 reanalysis). Modelled, fetched live in the browser.
 - **Measured snow depth, Ylläs:** [FMI open data](https://en.ilmatieteenlaitos.fi/open-data), station Kolari Kattilamaa. Fetched live in the browser.
-- **Measured snow depth, Nendaz:** [SLF](https://www.slf.ch/) IMIS station NEN3 Combatzeline (2,203 m). SLF can't be read from a browser, so `.github/workflows/pages.yml` runs `build_station_data.py` hourly and publishes `data/slf-NEN3.json` with the site.
-- **Webcams:** [Fintraffic Digitraffic](https://www.digitraffic.fi/en/road-traffic/) road-weather cameras (CC BY 4.0), Ylläs Ski Resort's YouTube live streams and slope cams, and Nendaz [Roundshot](https://nendaz.roundshot.com/) 360° cameras. `build_cams.py` refreshes the live-stream links hourly into `data/cams.json`.
-- **Resort reports (lifts/slopes open, resort snow depth, avalanche level):** Ylläs from yllas.fi and its official slope map; Nendaz from the public [Infosnow](https://www.infosnow.ch/~apgmontagne/?lang=en&pid=36&tab=web-wi) report. `build_resorts.py` collects them hourly into `data/resorts.json`.
+- **Measured snow depth, Nendaz:** [SLF](https://www.slf.ch/) IMIS station NEN3 Combatzeline (2,203 m). SLF can't be read from a browser, so `.github/workflows/pages.yml` runs `build_station_data.py` (scheduled every 15 minutes, though GitHub often delays or skips runs) and publishes `data/slf-NEN3.json` with the site.
+- **Webcams:** [Fintraffic Digitraffic](https://www.digitraffic.fi/en/road-traffic/) road-weather cameras (CC BY 4.0), Ylläs Ski Resort's YouTube live streams and slope cams, and Nendaz [Roundshot](https://nendaz.roundshot.com/) 360° cameras. `build_cams.py` refreshes the live-stream links into `data/cams.json`.
+- **Resort reports (lifts/slopes open, resort snow depth, avalanche level):** Ylläs from yllas.fi and its official slope map; Nendaz from the public [Infosnow](https://www.infosnow.ch/~apgmontagne/?lang=en&pid=36&tab=web-wi) report. `build_resorts.py` collects them into `data/resorts.json`.
 - **Aurora outlook:** [NOAA SWPC](https://www.swpc.noaa.gov/) Kp forecast plus Open-Meteo night-time cloud cover, fetched in the browser.
 - **Trip outlook:** ECMWF long-range (46-day) ensemble via Open-Meteo's seasonal API, compared with the last 10 winters of ERA5.
 

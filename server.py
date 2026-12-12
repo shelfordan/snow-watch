@@ -7,7 +7,7 @@ directly from a browser (no CORS, 24 MB archive), so this condenses it:
   * archive  https://measurement-data.slf.ch/imis/data/by_station/<CODE>.csv
              (30-min data since install; refreshed at most every 6 hours)
   * live     https://measurement-api.slf.ch/public/api/imis/station/<CODE>/measurements
-             (last 24 h; refreshed at most every 15 minutes)
+             (last 7 days; refreshed at most every 10 minutes)
 
 Run:  python server.py   ->  http://localhost:8765
 """
@@ -22,7 +22,7 @@ CACHE = ROOT / ".cache"
 CACHE.mkdir(exist_ok=True)
 KEEP_FROM = "2024-09-01"          # trim history to the seasons the page compares
 ARCHIVE_TTL = 6 * 3600
-LIVE_TTL = 15 * 60
+LIVE_TTL = 10 * 60
 STATIONS = {}                      # filled lazily from the SLF station list
 UA = {"User-Agent": "snow-watch-local/1.0"}
 
@@ -66,12 +66,19 @@ def daily_from_archive(code):
 
 
 def live(code):
-    path = CACHE / f"{code}_live.json"
+    """Latest reading, plus a noon depth for each recent day (the archive lags by a few days)."""
+    path = CACHE / f"{code}_live7.json"
     if path.exists() and time.time() - path.stat().st_mtime < LIVE_TTL:
         return json.loads(path.read_text())
-    rows = json.loads(fetch(f"https://measurement-api.slf.ch/public/api/imis/station/{code}/measurements?period_in_days=1"))
-    rows = [r for r in rows if r.get("HS") is not None]
-    data = rows[-1] if rows else None
+    rows = json.loads(fetch(f"https://measurement-api.slf.ch/public/api/imis/station/{code}/measurements?period_in_days=7"))
+    rows = sorted((r for r in rows if r.get("HS") is not None and 0 <= r["HS"] <= 1500), key=lambda r: r["measure_date"])
+    best = {}
+    for r in rows:
+        ts = r["measure_date"]
+        mins = abs(int(ts[11:13]) * 60 + int(ts[14:16]) - 12 * 60)
+        if mins <= 180 and (ts[:10] not in best or mins < best[ts[:10]][0]):
+            best[ts[:10]] = (mins, round(r["HS"], 1))
+    data = {"now": rows[-1] if rows else None, "daily": {d: v[1] for d, v in best.items()}}
     path.write_text(json.dumps(data))
     return data
 
@@ -82,9 +89,12 @@ def slf_payload(code):
     if not meta:
         return None
     daily = daily_from_archive(code)
-    now = live(code)
+    recent = live(code)
+    now = recent["now"]
+    daily.update(recent["daily"])
     if now:  # today's latest reading overrides the archive for today
         daily[now["measure_date"][:10]] = round(now["HS"], 1)
+    daily = dict(sorted(daily.items()))
     return {
         "source": "SLF IMIS (WSL Institute for Snow and Avalanche Research)",
         "station": meta,
