@@ -16,6 +16,8 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+import yllas_sensor
+
 UA = {"User-Agent": "Mozilla/5.0 (compatible; snow-watch dashboard)"}
 OUT = pathlib.Path("data/resorts.json")
 ZONES = {"yllas": ("Europe/Helsinki", 2), "nendaz": ("Europe/Zurich", 1)}
@@ -180,6 +182,11 @@ def main():
             print(f"{key}: lifts {d['lifts']['open']}/{d['lifts']['total']}, slopes {d['slopes']['open']}/{d['slopes']['total']}, depth {d['depth']}")
         except Exception as e:
             print(f"{key} failed: {e!r}")
+    try:
+        dep = data.get("yllas", {}).get("depth") or {}
+        yllas_sensor.log(dep.get("cm"), dep.get("time"))
+    except Exception as e:
+        print(f"Ylläs sensor log failed: {e!r}")
     data["generated"] = datetime.now(timezone.utc).isoformat(timespec="minutes")
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")

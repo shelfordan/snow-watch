@@ -32,6 +32,7 @@ jobs:
             .cache
             data/cams.json
             data/resorts.json
+            data/yllas-sensor.json
           key: slf-${{ github.run_id }}
           restore-keys: slf-
       - run: python build_station_data.py

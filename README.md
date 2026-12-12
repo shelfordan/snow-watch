@@ -8,8 +8,9 @@ forecast, your own trip dates and live webcams.
 
 ## Data sources
 - **Forecast, snowfall and history:** [Open-Meteo](https://open-meteo.com/) (weather models + ERA5 reanalysis). Modelled, fetched live in the browser.
-- **Measured snow depth, Ylläs:** [FMI open data](https://en.ilmatieteenlaitos.fi/open-data), station Kolari Kattilamaa. Fetched live in the browser.
-- **Measured snow depth, Nendaz:** [SLF](https://www.slf.ch/) IMIS station NEN3 Combatzeline (2,203 m). SLF can't be read from a browser, so `.github/workflows/pages.yml` runs `build_station_data.py` (scheduled every 15 minutes, though GitHub often delays or skips runs) and publishes `data/slf-NEN3.json` with the site.
+- **Measured snow depth, Ylläs:** the resort's own sensor (north side of the fell, 400 m), read from yllas.fi by `build_resorts.py`. The resort only publishes the current reading, so `yllas_sensor.py` keeps a daily log in `data/yllas-sensor.json`, starts it from readings in archived copies of the page (`yllas-sensor.json`), and fills gaps and past winters from [FMI](https://en.ilmatieteenlaitos.fi/open-data)'s Kolari gauge adjusted to match.
+- **Measured snow depth, Nendaz village:** [MeteoSwiss open data](https://data.geo.admin.ch/), daily hand reading in Hérémence (1,218 m, 8 km east). Fetched live in the browser.
+- **Measured snow depth, Nendaz slopes:** [SLF](https://www.slf.ch/) IMIS station NEN3 Combatzeline (2,203 m). SLF can't be read from a browser, so `.github/workflows/pages.yml` runs `build_station_data.py` (scheduled every 15 minutes, though GitHub often delays or skips runs) and publishes `data/slf-NEN3.json` with the site.
 - **Webcams:** [Fintraffic Digitraffic](https://www.digitraffic.fi/en/road-traffic/) road-weather cameras (CC BY 4.0), Ylläs Ski Resort's YouTube live streams and slope cams, and Nendaz [Roundshot](https://nendaz.roundshot.com/) 360° cameras. `build_cams.py` refreshes the live-stream links into `data/cams.json`.
 - **Resort reports (lifts/slopes open, resort snow depth, avalanche level):** Ylläs from yllas.fi and its official slope map; Nendaz from the public [Infosnow](https://www.infosnow.ch/~apgmontagne/?lang=en&pid=36&tab=web-wi) report. `build_resorts.py` collects them into `data/resorts.json`.
 - **Aurora outlook:** [NOAA SWPC](https://www.swpc.noaa.gov/) Kp forecast plus Open-Meteo night-time cloud cover, fetched in the browser.
@@ -29,6 +30,6 @@ then open http://localhost:8765 (serves the page and the SLF data live).
 
 ## Trip estimate ("When you get there")
 
-`history.json` holds past winters' daily measured depth at the two stations. The page combines it with
+`history.json` holds past winters' daily measured depth at the stations. The page combines it with
 today's reading and the 7-day snowfall forecast to estimate the depth on the trip dates.
-Past winters don't change, so refresh it by hand once a year, after April: `python build_history.py`.
+Past winters don't change, so refresh it by hand once a year, after April (first copy the season's readings from the live `data/yllas-sensor.json` into `yllas-sensor.json`): `python build_history.py`.

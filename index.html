@@ -98,12 +98,18 @@ h1 em{font-style:normal;color:var(--mint)}
 .scrub .btn{min-width:74px;text-align:center;box-sizing:border-box;box-shadow:3px 3px 0 var(--ink)}
 .scrub input{width:100%;height:32px;margin:0;accent-color:var(--violet);cursor:pointer}
 .arr[data-id=nendaz] .scrub input{accent-color:var(--pink)}
+.spots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.spots button{all:unset;cursor:pointer;box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 8px;padding:8px 10px;min-height:44px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-family:var(--pix);font-size:11px;color:var(--muted)}
+.spots button b{font-family:var(--fat);font-weight:400;font-size:19px;color:var(--ink);white-space:nowrap}
+.spots button.on{background:var(--yellow);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.spots button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .arr-main{display:flex;gap:6px 18px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
 .arr .when{font-family:var(--pix);font-size:11px}
 .arr .big{font-family:var(--fat);font-size:54px;line-height:1;margin:4px 0 2px}
 .arr .big small{font-size:22px}
 .arr[data-id=yllas] .big{color:var(--violet)}.arr[data-id=nendaz] .big{color:var(--pink)}
 .arr .rng{font-size:14px;font-weight:800}
+.arr .cmpl a{color:var(--ink)}
 .arr .cmpl{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:4px}
 .arr-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .arr-tiles>div{border:2px solid var(--ink);border-radius:10px;padding:7px 9px;background:#e0f4ff;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.3}
@@ -310,16 +316,16 @@ footer a{color:var(--violet)}
   <div class="grid" id="grid"></div>
 
   <footer>
-    <b>Measured snow depth:</b> Ylläs — <a href="https://en.ilmatieteenlaitos.fi/open-data" target="_blank" rel="noopener">Finnish Meteorological Institute</a> station Kolari Kattilamaa (≈25 km SW, nearest FMI snow gauge); Nendaz — <a href="https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/measured-values/" target="_blank" rel="noopener">SLF</a> IMIS station NEN3 Combatzeline (2,203 m, on the Nendaz ski area).<br>
+    <b>Measured snow depth:</b> Ylläs — <a href="https://yllas.fi/en/weather/" target="_blank" rel="noopener">Ylläs Ski Resort</a>'s own sensor on the north side of the fell (400 m, open forest, ±1 cm), with past winters and gaps filled from the <a href="https://en.ilmatieteenlaitos.fi/open-data" target="_blank" rel="noopener">Finnish Meteorological Institute</a> gauge at Kolari, adjusted to match the sensor; Nendaz — <a href="https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/measured-values/" target="_blank" rel="noopener">SLF</a> IMIS station NEN3 Combatzeline (2,203 m, on the Nendaz ski area) and, for the village, <a href="https://www.meteoswiss.admin.ch/" target="_blank" rel="noopener">MeteoSwiss</a> in Hérémence.<br>
     <b>Forecast, snowfall &amp; history:</b> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (weather models + ERA5 reanalysis — modelled for the grid cell).
     Ylläs cameras: <a href="https://www.digitraffic.fi/en/road-traffic/" target="_blank" rel="noopener">Fintraffic Digitraffic</a> road-weather cams (CC 4.0 BY) and <a href="https://www.youtube.com/@yllasskisouth/streams" target="_blank" rel="noopener">Ylläs Ski Resort</a> live streams &amp; slope cams.
     Nendaz cameras: <a href="https://nendaz.roundshot.com/" target="_blank" rel="noopener">Roundshot</a>.<br>
     <b>Resort reports:</b> Ylläs — <a href="https://ski.yllas.fi/en/" target="_blank" rel="noopener">Ylläs Ski Resort</a> (yllas.fi + slope map); Nendaz — <a href="https://www.infosnow.ch/~apgmontagne/?lang=en&amp;pid=36&amp;tab=web-wi" target="_blank" rel="noopener">Infosnow / APGSGA</a>. <b>Aurora:</b> <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a> Kp forecast. <b>Trip outlook:</b> ECMWF long-range forecast via Open-Meteo.<br>
     Snow overlay on the cameras is an effect driven by the live snowfall rate — the feeds themselves are real.<br>
-    <b>Reading the numbers:</b> measured depths come from one station per resort and they differ (Nendaz's is on the pistes at 2,203 m, Ylläs's 25 km away near Kolari), so compare each resort with its own last season.
+    <b>Reading the numbers:</b> measured depths sit at different heights (Ylläs 400 m, Nendaz slopes 2,203 m), so compare each place with its own last season. Nendaz village uses the daily hand reading in Hérémence, a village 8 km east at 1,218 m, because Haute-Nendaz has no public daily record that we could find.
     Lifts and slopes are from each resort's own daily report; early in the season only a few are open while the base builds.
     The northern-lights outlook combines NOAA's Kp activity forecast with night-time cloud: at 67.6°N even Kp 1–2 can show if the sky is clear, so cloud matters most; best 21:00–01:00 away from village lights.
-    “When you get there” is drawn to scale: one pixel is 4 cm, the skier is 175 cm, speckled snow is the top of the likely range and the flag is last season. It starts from today's measured depth, adds the 7-day snow forecast, then follows what the same station did in past winters (26 for Ylläs, 15 for Nendaz). Tested on those winters, the real depth landed inside the likely range about 3 times in 4; it narrows as the trip gets closer.
+    “When you get there” is drawn to scale: one pixel is 4 cm, the skier is 175 cm, speckled snow is the top of the likely range and the flag is last season. It starts from today's measured depth, adds the 7-day snow forecast, then follows what the same station did in past winters (26 for Ylläs, 15 for the Nendaz slopes, 17 for the village). Tested on those winters, the real depth landed inside the likely range about 3 times in 4; it narrows as the trip gets closer.
     Temperature and fresh snow for the trip use the normal forecast within a week, and before that 50 runs of the ECMWF long-range forecast (village level, coarse grid) against the last 10 winters; beyond two weeks it's a nudge, not a forecast.
   </footer>
 </main>
@@ -347,7 +353,8 @@ const RESORTS = [
     accent:'#8a5cff', accent2:'#3ee6a8',
     trip:{start:'', end:'', label:''},
     settle:{a:-1.1, b:.82, sd:5},   // 7-day depth change = a + b x modelled snowfall, +/- sd (fitted on past winters)
-    station:{type:'fmi', fmisid:101913, label:'Kolari Kattilamaa', lat:67.38423, lon:24.01188, src:'Finnish Meteorological Institute', srcShort:'FMI', url:'https://en.ilmatieteenlaitos.fi/open-data'},
+    station:{type:'log', file:'yllas-sensor.json', label:'resort snow sensor', elev:400, lat:67.581, lon:24.209, src:'Ylläs Ski Resort', srcShort:'Ylläs', url:'https://yllas.fi/en/weather/'},
+    spots:[{hist:'yllas', name:'⛷ Ski resort'}],
     cams:{list:[
       {kind:'dt', id:'C1450101', name:'VILLAGE ROAD', label:'Road 940 through Äkäslompolo (Fintraffic)'},
       {kind:'yt', key:'summit', id:'5Oda5wfGpvw', name:'SUMMIT LIVE', label:'Ylläs summit — live video'},
@@ -368,6 +375,10 @@ const RESORTS = [
     trip:{start:'', end:'', label:''},
     settle:{a:-5.4, b:.60, sd:10},
     station:{type:'slf', code:'NEN3', src:'SLF avalanche institute (IMIS)', srcShort:'SLF', url:'https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/measured-values/'},
+    // the village across the valley, read by hand every morning; leanFrom/leanTo: days out over which today's depth starts to count
+    spots:[{hist:'nendaz', name:'⛷ On the slopes'},
+      {hist:'nendaz-village', name:'🏡 In the village', elev:1300, settle:{a:-5.4, b:.43, sd:7.7, leanFrom:21, leanTo:7},
+       station:{type:'meteoswiss', code:'her', label:'Hérémence', elev:1218, lat:46.1783, lon:7.4044, src:'MeteoSwiss', srcShort:'MeteoSwiss', url:'https://www.meteoswiss.admin.ch/services-and-publications/applications/measurement-values-and-measuring-networks.html#param=messnetz-manuell&station=HER'}}],
     cams:{list:[
       {kind:'rs', host:'nendaz', path:'plandufou', name:'PLAN DU FOU', label:'Plan du Fou, 2,430 m'},
       {kind:'rs', host:'nendaz', path:'arriveetracouet', name:'TRACOUET', label:'Tracouet top station, 2,200 m'},
@@ -449,7 +460,7 @@ const STALE_H = 3;
 const ageH = t => { const ms=Date.parse(t); return isNaN(ms)?null:Math.max(0,(Date.now()-ms)/36e5); };
 const ageText = h => h==null?'':h<1/30?'just now':h<1?`${Math.round(h*60)} min ago`:h<36?`${Math.round(h)} h ago`:`${Math.round(h/24)} days ago`;
 const ageTag = h => h==null?'':`<span class="age${h>STALE_H?' old':''}">${h>STALE_H?'⚠ ':''}${ageText(h)}</span>`;
-/* station readings: Nendaz has a timestamp; Ylläs is one reading a day, so it's only old once a day is missed */
+/* station readings: most have a timestamp; the village is one reading a day, so it's only old once a day is missed */
 function stationAge(d){
   const n=d.station?.now; if(!n) return null;
   if(n.time){ const h=ageH(n.time); return {old:h>STALE_H, text:ageText(h)}; }
@@ -459,23 +470,23 @@ function stationAge(d){
 
 /* ------------------------------------------------------------------ measured snow (stations) */
 function kmBetween(a,b,c,d){const R=6371,t=x=>x*Math.PI/180;const dl=t(c-a),dn=t(d-b);const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
-async function fmiDaily(fmisid,start,end){
-  const url=`https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::observations::weather::daily::simple&fmisid=${fmisid}&parameters=snow&starttime=${start}T00:00:00Z&endtime=${end}T00:00:00Z`;
-  const res=await fetch(url); if(!res.ok) throw new Error('FMI '+res.status);
-  const xml=new DOMParser().parseFromString(await res.text(),'application/xml');
-  const m=new Map();
-  for(const el of xml.getElementsByTagNameNS('*','BsWfsElement')){
-    const t=el.getElementsByTagNameNS('*','Time')[0]?.textContent, v=parseFloat(el.getElementsByTagNameNS('*','ParameterValue')[0]?.textContent);
-    if(t && !isNaN(v) && v>=0) m.set(t.slice(0,10),v);
-  }
-  return m;
+// MeteoSwiss open data, one file per part: "historical" to the end of last year, "recent" since; only the recent one is needed here
+async function meteoSwissDaily(code){
+  const res=await fetch(`https://data.geo.admin.ch/ch.meteoschweiz.ogd-nime/${code}/ogd-nime_${code}_d_recent.csv`); if(!res.ok) throw new Error('MeteoSwiss '+res.status);
+  const [h,...rows]=(await res.text()).trim().split(/\r?\n/).map(l=>l.split(';')), c=h.indexOf('hto000d0');
+  return new Map(rows.filter(r=>r[c]!==''&&r[c]!=null).map(r=>[r[1].slice(0,10).split('.').reverse().join('-'),+r[c]]));
 }
-async function loadStation(r, lastStart, lastEnd, thisStart, today){
+async function loadStation(r){
   const s=r.station; if(!s) return null;
-  if(s.type==='fmi'){
-    const [a,b]=await Promise.all([fmiDaily(s.fmisid,lastStart,lastEnd),fmiDaily(s.fmisid,thisStart,today)]);
-    const daily=new Map([...a,...b]); const last=[...b.keys()].sort().at(-1);
-    return {...s, dist:kmBetween(r.lat,r.lon,s.lat,s.lon), daily, now:last?{hs:b.get(last),date:last}:null};
+  const dist=s.lat!=null?kmBetween(r.lat,r.lon,s.lat,s.lon):null;
+  if(s.type==='log'){
+    const res=await fetch(`data/${s.file}`,{cache:'no-store'}); if(!res.ok) throw new Error(s.file+' '+res.status);
+    const j=await res.json();
+    return {...s, dist, daily:new Map(Object.entries(j.daily)), now:j.now?{hs:j.now.hs,date:j.now.time.slice(0,10),time:j.now.time}:null};
+  }
+  if(s.type==='meteoswiss'){
+    const daily=await meteoSwissDaily(s.code), last=[...daily.keys()].sort().at(-1);
+    return {...s, dist, daily, now:last?{hs:daily.get(last),date:last}:null};
   }
   if(s.type==='slf'){
     const res=await fetch(LIVE?`/api/slf/${s.code}`:`data/slf-${s.code}.json`,{cache:'no-store'}); if(!res.ok) throw new Error('SLF '+res.status);
@@ -504,7 +515,7 @@ async function loadResort(r){
   const tripS = ref && ref.start < lastStart ? ref.start : lastStart;
   const tripE = ref && ref.end > lastEnd ? ref.end : lastEnd;
 
-  const stationP = loadStation(r, tripS, tripE, thisStart, today).catch(e=>{console.warn('station',r.id,e);return {error:String(e)};});
+  const stationP = loadStation(r).catch(e=>{console.warn('station',r.id,e);return {error:String(e)};});
   const [fc, archThis, archLast] = await Promise.all([
     getJSON(`https://api.open-meteo.com/v1/forecast?${base}&current=temperature_2m,apparent_temperature,weather_code,snowfall,snow_depth,wind_speed_10m,wind_gusts_10m,cloud_cover,visibility,is_day,relative_humidity_2m&hourly=snow_depth,freezing_level_height&daily=${dailyV},sunrise,sunset,precipitation_probability_max&past_days=14&forecast_days=8`),
     archEnd > thisStart ? getArchive(`https://archive-api.open-meteo.com/v1/archive?${base}&start_date=${thisStart}&end_date=${archEnd}&daily=${dailyV}&hourly=snow_depth`) : Promise.resolve(null),
@@ -1010,7 +1021,7 @@ const quant = (a,p)=>{const b=[...a].sort((x,y)=>x-y),k=p*(b.length-1),i=Math.fl
 /* Expected depth at the station on a date: today's reading + 7-day forecast, then how past winters moved on from there.
    Far out, today's reading counts for less (0.5 tested best at 4+ weeks), and after ~10 weeks not at all. */
 function depthModel(data, winters, sf){
-  const c=data.r.settle, now=data.obsNow, sy=d=>seasonStartYear(new Date(d+'T12:00:00'));
+  const c=data.settle, now=data.obsNow, sy=d=>seasonStartYear(new Date(d+'T12:00:00'));
   return date=>{
     const t=slot(date), lead=dayGap(data.today,date); if(t==null) return null;
     let v;
@@ -1018,13 +1029,13 @@ function depthModel(data, winters, sf){
     else{
       const h=Math.min(7,lead), rest=lead-h; let fell=0; for(let k=1;k<=h;k++) fell+=sf.get(addDays(data.today,k))||0;
       const mid=now+c.a*h/7+c.b*fell, sd=c.sd*Math.sqrt(h/7), n=slot(addDays(data.today,h));
-      const w8=rest<=14?1:rest<=28?1-(rest-14)/28:rest<=45?.5:Math.max(0,.5*(1-(rest-45)/30));
+      const w8=c.leanFrom?Math.min(1,Math.max(0,(c.leanFrom-rest)/(c.leanFrom-c.leanTo))):rest<=14?1:rest<=28?1-(rest-14)/28:rest<=45?.5:Math.max(0,.5*(1-(rest-45)/30));
       v=winters.filter(w=>w[t]!=null&&w[n]!=null).flatMap(w=>[-1.2,0,1.2].map(z=>Math.max(0,w[t]+w8*(Math.max(0,mid+z*sd)-w[n]))));
     }
     return v.length?{lo:quant(v,.1),mid:quant(v,.5),hi:quant(v,.9)}:null;
   };
 }
-const deep = cm=>cm<3?'barely any snow':cm<=12?'ankle-deep':cm<=35?'shin-deep':cm<=55?'knee-deep':cm<=80?'thigh-deep':cm<=105?'waist-deep':cm<=135?'chest-deep':'over your shoulders';
+const deep = cm=>cm<3?'little or no snow':cm<=12?'ankle-deep':cm<=35?'shin-deep':cm<=55?'knee-deep':cm<=80?'thigh-deep':cm<=105?'waist-deep':cm<=135?'chest-deep':'over your shoulders';
 /* The pixel gauge: a snow stake, a 175 cm skier and a cat. 1 pixel = 4 cm, so the snow is to scale.
    D is the run-up, one entry per day; the slider and ▶ move through it. Speckled snow = the top of the likely range. */
 const SCENES={};
@@ -1097,9 +1108,9 @@ function startScene(data, box, D, end, onDay){
   function play(on){ playing=on; btn.textContent=on?'❚❚ Pause':'▶ Play'; if(on&&pos>=end) pos=0; kick(); }
   const set=i=>{ play(false); pos=i; shown=-1; last=0; kick(); };
   btn.onclick=()=>{ if(calm) set(pos>=end?0:end); else play(!playing); }; sl.oninput=()=>set(+sl.value);
-  const io=new IntersectionObserver(es=>{ vis=es.at(-1).isIntersecting; if(vis){ kick(); if(pos===0&&!old&&!calm&&!playing) play(true); } },{threshold:.2}); io.observe(cv);
+  const io=new IntersectionObserver(es=>{ vis=es.at(-1).isIntersecting; if(vis){ kick(); if(pos===0&&!old?.played&&!calm&&!playing){ SCENES[id].played=true; play(true); } } },{threshold:.2}); io.observe(cv);
   label(); draw(0);
-  SCENES[id]={key:D[end].date, pos:()=>playing?end:pos, stop(){io.disconnect();cancelAnimationFrame(raf);vis=false;playing=false;}};
+  SCENES[id]={key:D[end].date, played:!!old?.played, pos:()=>playing?end:pos, stop(){io.disconnect();cancelAnimationFrame(raf);vis=false;playing=false;}};
 }
 // six weeks before the trip, or two weeks ago if that's earlier; next winter's trips start at the six weeks
 function runStart(T,today){ const a=addDays(T.start,-42), b=addDays(today,-14); return b<a && dayGap(today,T.start)<=180 ? b : a; }
@@ -1122,7 +1133,7 @@ function runChart(data, wrap, D){
   const fan=F.length>1?'M'+F.map(([d,i])=>`${x(i).toFixed(1)} ${y(d.e.hi).toFixed(1)}`).join('L')+'L'+[...F].reverse().map(([d,i])=>`${x(i).toFixed(1)} ${y(d.e.lo).toFixed(1)}`).join('L')+'Z':'';
   const tx=(X,Y,s,an='start',o='')=>`<text x="${X}" y="${Y}" font-size="10" font-family="Silkscreen,monospace" fill="#5b4f80" text-anchor="${an}" ${o}>${s}</text>`;
   const i0=dayGap(a,T.start), iT=dayGap(a,today), x0=L+i0*bw;
-  const step=n>70?14:7; let dates=''; for(let i=0;i<n;i+=step) if(x(i)<W-30) dates+=tx(x(i),H-6,fmtDay(D[i].date,{day:'numeric',month:'short'}),i?'middle':'start');
+  const step=7*Math.max(1,Math.ceil(68/(7*bw))); let dates=''; for(let i=0;i<n;i+=step) if(x(i)<W-30) dates+=tx(x(i),H-6,fmtDay(D[i].date,{day:'numeric',month:'short'}),i?'middle':'start');
   svg.innerHTML=`<rect x="${x0}" y="${t1-12}" width="${W-Rr-x0}" height="${b2-t1+12}" fill="rgba(255,210,63,.4)"/>${tx(W-Rr-2,t1-3,'✈ trip','end',`style="fill:${ink}"`)}
     ${[0,.5,1].map(k=>`<line x1="${L}" x2="${W-Rr}" y1="${y(yM*k)}" y2="${y(yM*k)}" stroke="rgba(27,19,64,.12)"/>${tx(L-5,y(yM*k)+3,yM*k,'end')}`).join('')}
     <line x1="${L}" x2="${W-Rr}" y1="${b2}" y2="${b2}" stroke="rgba(27,19,64,.4)"/>${tx(L-5,ys(sM)+6,sM,'end')}${tx(L-5,b2+1,0,'end')}
@@ -1146,7 +1157,19 @@ function runChart(data, wrap, D){
   };
   svg.onpointerleave=()=>{hv.style.display='none';tip.style.opacity=0;};
 }
-const ARR={};
+const ARR={}, SPOT={};
+/* A resort can have several measured spots (Nendaz: slopes and village). Each gets its own reading, forecast height and past winters. */
+async function loadSpot(data, sp, hist){
+  const r=data.r, main=!sp.station, today=data.today, T=data.trip;
+  const [fc,st]=await Promise.all([
+    getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lon}&elevation=${sp.elev||r.elev.summit}&timezone=${encodeURIComponent(r.tz)}&daily=snowfall_sum,temperature_2m_max,temperature_2m_min&past_days=60&forecast_days=16`),
+    main?data.station:loadStation({...r,station:sp.station}).catch(e=>{console.warn('spot',sp.hist,e);return null;}) ]);
+  const F=fc.daily, sf=new Map(F.time.map((t,i)=>[t,F.snowfall_sum[i]]));
+  const v={...data, station:st, obsNow:main?data.obsNow:st?.now?.hs??null, settle:sp.settle||r.settle};
+  const day=T.start>today?T.start:today, W=hist[sp.hist], winters=Object.values(W), est=depthModel(v,winters,sf), k=slot(day);
+  const lastW=W[seasonStartYear(new Date(day+'T12:00:00'))-1], D=runDays(v,est,sf,lastW);
+  return {sp, v, F, sf, day, est, e:est(day), D, end:dayGap(D[0].date,day), ly:lastW?.[k], usual:k==null?null:quant(winters.map(w=>w[k]).filter(x=>x!=null),.5)};
+}
 async function renderArrive(data){
   const r=data.r, T=data.trip, today=data.today, box=$(`.arr[data-id="${r.id}"]`);
   const head=x=>`<div class="arr-top"><span class="cmp-name">${r.flag} ${r.name}</span>${x||''}</div>`;
@@ -1155,42 +1178,39 @@ async function renderArrive(data){
     SCENES[r.id]?.stop(); delete SCENES[r.id];
     box.innerHTML=`${head()}<div class="cmpl" style="margin-bottom:10px">${T.has?'That trip is over.':''} Add your dates to see the snow to expect and how it builds up.</div><button class="btn y" data-act="trips">✈ Add trip dates</button>`; return; }
   try{
-    // always mountain level: the snow-to-depth link was fitted there
-    const [hist,fc]=await Promise.all([ once('hist',()=>getJSON('history.json')),
-      getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lon}&elevation=${r.elev.summit}&timezone=${encodeURIComponent(r.tz)}&daily=snowfall_sum,temperature_2m_max,temperature_2m_min&past_days=60&forecast_days=16`) ]);
-    const F=fc.daily, sf=new Map(F.time.map((t,i)=>[t,F.snowfall_sum[i]]));
-    const day=T.start>today?T.start:today, dTo=dayGap(today,T.start), there=dTo<=0;
-    const winters=Object.values(hist[r.id]), est=depthModel(data,winters,sf), e=est(day);
-    const sy=seasonStartYear(new Date(day+'T12:00:00')), lastW=hist[r.id][sy-1], k=slot(day), ly=lastW?.[k];
-    const usual=k==null?null:quant(winters.map(w=>w[k]).filter(v=>v!=null),.5);
-    const D=runDays(data,est,sf,lastW), end=dayGap(D[0].date,day);
-    const near=T.start<=addDays(today,7);
-    const tripF=F.time.map((t,i)=>i).filter(i=>F.time[i]>=day&&F.time[i]<=T.end&&F.time[i]<=addDays(today,9)&&F.temperature_2m_max[i]!=null);
-    const left=dayGap(day,T.end)+1, from=runStart(T,today);
-    const fell=sum(F.time.map((t,i)=>t>=from&&t<=today?F.snowfall_sum[i]:0)), soon=sum(F.time.map((t,i)=>t>today&&t<=addDays(today,7)?F.snowfall_sum[i]:0));
-    const tiles=(o)=>{
-      const build=from>today?'':`<div><div class="k">Run-up so far</div><b>${r0(fell)} cm</b>fell since ${fmtDay(from,{day:'numeric',month:'short'})} · ${r0(soon)} cm more in 7 days</div>`;
-      if(near&&tripF.length) return build+`<div><div class="k">Temperature</div><b>${r0(mean(tripF.map(i=>F.temperature_2m_max[i])))}° / ${r0(mean(tripF.map(i=>F.temperature_2m_min[i])))}°</b>high / low up the mountain</div>
-        <div><div class="k">Fresh snow there</div><b>${r0(sum(tripF.map(i=>F.snowfall_sum[i])))} cm</b>${tripF.length<left?`first ${tripF.length} of ${left} days`:'over your trip'}</div>`;
-      if(o) return build+`<div><div class="k">Temperature</div><b>${r0(o.t)}°</b>in the village · normal ${r0(o.tn)}°</div><div><div class="k">Fresh snow there</div><b>${r0(o.s)} cm</b>likely ${r0(o.lo)}–${r0(o.hi)} · normal ${r0(o.sn)}</div>`;
-      return build;
+    const hist=await once('hist',()=>getJSON('history.json?v=3'));
+    const S=await Promise.all(r.spots.map(sp=>loadSpot(data,sp,hist)));
+    const dTo=dayGap(today,T.start), there=dTo<=0, near=T.start<=addDays(today,7), dm=d=>fmtDay(d,{day:'numeric',month:'short'});
+    let outlook=null;
+    const tiles=({F,sp,day})=>{
+      const from=runStart(T,today), idx=f=>F.time.map((t,i)=>i).filter(i=>f(F.time[i])), tot=ix=>sum(ix.map(i=>F.snowfall_sum[i])), o=outlook;
+      const build=from>today?'':`<div><div class="k">Run-up so far</div><b>${r0(tot(idx(t=>t>=from&&t<=today)))} cm</b>fell since ${dm(from)} · ${r0(tot(idx(t=>t>today&&t<=addDays(today,7))))} cm more in 7 days</div>`;
+      const tr=idx(t=>t>=day&&t<=T.end&&t<=addDays(today,9)).filter(i=>F.temperature_2m_max[i]!=null), left=dayGap(day,T.end)+1;
+      if(near&&tr.length) return build+`<div><div class="k">Temperature</div><b>${r0(mean(tr.map(i=>F.temperature_2m_max[i])))}° / ${r0(mean(tr.map(i=>F.temperature_2m_min[i])))}°</b>high / low ${sp.elev?'in the village':'up the mountain'}</div>
+        <div><div class="k">Fresh snow there</div><b>${r0(tot(tr))} cm</b>${tr.length<left?`first ${tr.length} of ${left} days`:'over your trip'}</div>`;
+      return build+(o?`<div><div class="k">Temperature</div><b>${r0(o.t)}°</b>in the village · normal ${r0(o.tn)}°</div><div><div class="k">Fresh snow there</div><b>${r0(o.s)} cm</b>likely ${r0(o.lo)}–${r0(o.hi)} · normal ${r0(o.sn)}</div>`:'');
     };
-    const span=`${fmtDay(T.start,{day:'numeric',month:'short'})} – ${fmtDay(T.end,{day:'numeric',month:'short'})}`;
-    const where=data.station?`${data.station.label}${data.station.elev?`, ${r0(data.station.elev)} m`:', 25 km away'}`:'';
-    box.innerHTML=`${head(`<span class="countdown">${there?'happening now':dTo===1?'tomorrow!':`${dTo} days to go`}</span>`)}
+    const show=i=>{
+      SPOT[r.id]=i; const x=S[i], {e,v,day,D,end,ly,usual}=x, st=v.station, about=there?'':'~';
+      const a=st&&stationAge(v);
+      const tabs=S.length>1&&e?`<div class="spots">${S.map((y,j)=>`<button data-spot="${j}" class="${j===i?'on':''}" aria-pressed="${j===i}"><span>${y.sp.name}</span><b>${about}${r0(y.e.mid)} cm</b></button>`).join('')}</div>`:'';
+      box.innerHTML=`${head(`<span class="countdown">${there?'happening now':dTo===1?'tomorrow!':`${dTo} days to go`}</span>`)}${tabs}
       ${e?`<div class="scene"><canvas role="img" aria-label="Pixel skier and snow stake: snow building up to about ${r0(e.mid)} cm"></canvas><div class="hud l"></div><div class="hud r"></div></div>
       <div class="scrub"><button class="btn y">▶ Play</button><input type="range" min="0" max="${end}" step="1" aria-label="Day in the run-up"></div>
       <div class="arr-main"><div>
         <div class="when">${there?'On the ground today':`Snow on ${fmtDay(day,{weekday:'short',day:'numeric',month:'short'})}`}</div>
-        <div class="big">${there?'':'~'}${r0(e.mid)}<small> cm</small></div>
+        <div class="big">${about}${r0(e.mid)}<small> cm</small></div>
         <div class="rng">${deep(e.mid)}${there?'':` · likely ${r0(e.lo)}–${r0(e.hi)} cm`}</div></div>
-        <div class="cmpl">${ly!=null?`🚩 Last year that day: ${r0(ly)} cm<br>`:''}Usual: ${r0(usual)} cm${where?`<br>📍 ${where}`:''}</div></div>`
-       :`<div class="cmpl">${span}: outside the October–April snow season, so there's no depth estimate.</div>`}
-      ${e?`<div class="arr-tiles" data-f="tiles">${tiles(null)}</div>`:''}
-      ${e?`<h4>Build-up to your trip · snow depth, cm</h4><div class="runwrap"><svg class="run"></svg><div class="tip"></div></div>
-      <div class="legend"><span><i style="background:${r.accent}"></i>measured</span><span><i style="background:${r.accent}55"></i>likely range</span><span><i style="background:#fff;border-style:dashed"></i>last season</span><span><i style="background:#29c4ff"></i>fell</span><span><i style="background:#fff;border-color:#1598cc"></i>forecast</span></div>`:''}`;
-    if(e){ const w=box.querySelector('.runwrap'); ARR[r.id]=()=>runChart(data,w,D); ARR[r.id](); startScene(data,box,D,end,i=>w.mark(i)); }
-    if(!near&&e){ const el=box.querySelector('[data-f="tiles"]'), o=await tripOutlook(data); if(o&&el.isConnected) el.innerHTML=tiles(o); }
+        <div class="cmpl">${v.obsNow!=null&&!there?`Now: ${r0(v.obsNow)} cm${a?` <span class="age${a.old?' old':''}">(${a.text})</span>`:''}<br>`:''}${ly!=null?`🚩 Last year that day: ${r0(ly)} cm<br>`:''}Usual: ${r0(usual)} cm${st?`<br>📍 <a href="${st.url}" target="_blank" rel="noopener">${st.label}</a>, ${r0(st.elev)} m · ${r0(st.dist)} km away`:''}</div></div>
+      <div class="arr-tiles" data-f="tiles">${tiles(x)}</div>
+      <h4>Build-up to your trip · snow depth, cm</h4><div class="runwrap"><svg class="run"></svg><div class="tip"></div></div>
+      <div class="legend"><span><i style="background:${r.accent}"></i>measured</span><span><i style="background:${r.accent}55"></i>likely range</span><span><i style="background:#fff;border-style:dashed"></i>last season</span><span><i style="background:#29c4ff"></i>fell</span><span><i style="background:#fff;border-color:#1598cc"></i>forecast</span></div>`
+       :`<div class="cmpl">${dm(T.start)} – ${dm(T.end)}: outside the October–April snow season, so there's no depth estimate.</div>`}`;
+      box.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{ const j=+b.dataset.spot; show(j); box.querySelector(`[data-spot="${j}"]`).focus(); });
+      if(e){ const w=box.querySelector('.runwrap'); ARR[r.id]=()=>runChart(v,w,D); ARR[r.id](); startScene(v,box,D,end,k=>w.mark(k)); }
+    };
+    show(Math.min(SPOT[r.id]||0,S.length-1));
+    if(!near&&S[0].e){ outlook=await tripOutlook(data); const el=box.querySelector('[data-f="tiles"]'); if(outlook&&el) el.innerHTML=tiles(S[SPOT[r.id]]); }
   }catch(err){ console.warn('arrive',r.id,err); box.innerHTML=`${head()}<div class="cmpl">⚠ Couldn't work out the trip estimate — try ↻</div>`; }
 }
 
