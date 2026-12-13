@@ -59,6 +59,16 @@ h1 em{font-style:normal;color:var(--mint)}
 .card h3 .seg{box-shadow:none;border-width:2px;padding:2px}
 .card h3 .seg button{padding:9px 10px;font-size:11px;text-shadow:none}
 
+#sun{margin-bottom:26px;padding:18px 22px;background:var(--cream2)}
+#sun .cmp-head{margin-bottom:12px}
+.sunbar{position:relative;height:16px;border:3px solid var(--ink);border-top:0;border-radius:0 0 10px 10px;overflow:hidden}
+#sun .scene{border-radius:10px 10px 0 0}
+.sunbar i{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px var(--ink)}
+.sunhrs{display:flex;justify-content:space-between;font-family:var(--pix);font-size:10px;color:var(--muted);margin:3px 1px 8px}
+.sunsum{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between;align-items:flex-end}
+.sunsum .big{font-size:38px}
+#sun .scrub{margin:14px 0 4px}
+#sun .scrub input{accent-color:#ff9a3d}
 #battle{margin-bottom:26px;padding:18px 22px;background:var(--cream2)}
 .cmp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .cmp-head h2{margin:0;font-family:var(--pix);font-size:13px;font-weight:400;letter-spacing:.06em;text-transform:uppercase}
@@ -122,6 +132,7 @@ h1 em{font-style:normal;color:var(--mint)}
 .arr .legend{font-size:10px;gap:6px 12px;margin-top:4px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-bottom:26px}
 @media (max-width:1020px){.grid,.arr-cols{grid-template-columns:1fr}}
+@media (min-width:640px) and (max-width:1020px){#sun .arr-cols{grid-template-columns:1fr 1fr}}
 .resort{display:flex;flex-direction:column;gap:18px;min-width:0}
 .resort>*{min-width:0}
 .hero{padding:18px;min-height:300px;display:flex;flex-direction:column;justify-content:space-between}
@@ -275,7 +286,7 @@ footer a{color:var(--violet)}
   .osd.tr,.osd.br{display:none}
   .fc{gap:3px}.fcd .i{font-size:18px}
   .cmp-rows{grid-template-columns:1fr}
-  #arrive{padding:14px 12px}.arr-tiles{grid-template-columns:1fr 1fr}.arr-tiles>div:first-child{grid-column:1/-1}.arr .big{font-size:44px}
+  #arrive,#sun{padding:14px 12px}.arr-tiles{grid-template-columns:1fr 1fr}.arr-tiles>div:first-child{grid-column:1/-1}.arr .big{font-size:44px}
   .mb{grid-template-columns:96px minmax(0,1fr) 58px;gap:6px}
   .mb.cur .mv{font-size:19px}
   .card h3:has(.seg){flex-wrap:wrap;gap:8px}.card h3:has(.seg)>span:first-child{flex:1 0 100%}
@@ -311,6 +322,16 @@ footer a{color:var(--violet)}
     <div class="arr-cols"><div class="arr" data-id="yllas"><span class="when">🇫🇮 Ylläs · working it out…</span></div><div class="arr" data-id="nendaz"><span class="when">🇨🇭 Nendaz · working it out…</span></div></div>
   </section>
 
+  <section class="card" id="sun" aria-labelledby="sunTitle">
+    <div class="cmp-head"><h2 id="sunTitle">☀ Daylight</h2>
+      <div class="seg" id="sunSeg"><button data-s="trip">When you get there</button><button data-s="today">Today</button></div></div>
+    <div class="arr-cols">
+      <div class="arr" data-id="yllas"></div><div class="arr" data-id="nendaz"></div>
+    </div>
+    <div class="scrub"><button class="btn y" id="sunPlay">▶ Play</button><input type="range" id="sunTime" min="0" max="1439" step="1" value="735" aria-label="Time of day"></div>
+    <div class="legend"><span><i style="background:#ffd23f"></i>sun up</span><span><i style="background:#8d7fd0"></i>twilight, still light outside</span><span><i style="background:#1a1240"></i>dark</span></div>
+  </section>
+
   <section class="card" id="battle" aria-labelledby="cmpTitle">
     <div class="cmp-head">
       <h2 id="cmpTitle">Side by side</h2>
@@ -339,6 +360,7 @@ footer a{color:var(--violet)}
     Lifts and slopes are from each resort's own daily report; early in the season only a few are open while the base builds.
     The northern-lights outlook combines NOAA's Kp activity forecast with night-time cloud: at 67.6°N even Kp 1–2 can show if the sky is clear, so cloud matters most; best 21:00–01:00 away from village lights.
     “When you get there” is drawn to scale: one pixel is 4 cm, the skier is 175 cm, speckled snow is the top of the likely range and the flag is last season. It starts from today's measured depth, adds the 7-day snow forecast, then follows what the same station did in past winters (26 for Ylläs, 15 for the Nendaz slopes, 17 for the village). Tested on those winters, the real depth landed inside the likely range about 3 times in 4; it narrows as the trip gets closer.
+    Daylight is calculated from the sun's position for a flat horizon, so mountains will hide a low sun for longer. Both skies use the same height scale. Twilight means the sun is less than 6° below the horizon: usually light enough to see without a lamp.
     Temperature and fresh snow for the trip use the normal forecast within a week, and before that 50 runs of the ECMWF long-range forecast (village level, coarse grid) against the last 10 winters; beyond two weeks it's a nudge, not a forecast.
   </footer>
 </main>
@@ -1195,7 +1217,7 @@ async function loadSpot(data, sp, hist){
   return {sp, v, F, sf, day, est, e:est(day), D, end:dayGap(D[0].date,day), ly:lastW?.[k], usual:k==null?null:quant(winters.map(w=>w[k]).filter(x=>x!=null),.5)};
 }
 async function renderArrive(data){
-  const r=data.r, T=data.trip, today=data.today, box=$(`.arr[data-id="${r.id}"]`);
+  const r=data.r, T=data.trip, today=data.today, box=$(`#arrive .arr[data-id="${r.id}"]`);
   const head=x=>`<div class="arr-top"><span class="cmp-name">${r.flag} ${r.name}</span>${x||''}</div>`;
   delete ARR[r.id];
   if(!T.has || T.end<today){
@@ -1313,12 +1335,13 @@ async function loadReports(){
 }
 async function loadAll(){
   lastLoad = Date.now();
+  renderSun();
   $('#subline').textContent = `Loading live data at ${ELEV==='village'?'village':'mountain'} altitude…`;
   await loadReports();
   const results = await Promise.allSettled(RESORTS.map(async r=>{
     const d = await loadResort(r); STATE[r.id]=d; render(d); renderArrive(d); return d;
   }));
-  results.forEach((res,i)=>{ if(res.status==='rejected'){ console.error(res.reason); $('#r-'+RESORTS[i].id+' [data-f="cond"]').textContent='⚠ Could not load data — try ↻'; if(!STATE[RESORTS[i].id]) $(`.arr[data-id="${RESORTS[i].id}"]`).textContent='⚠ Could not load data — try ↻'; }});
+  results.forEach((res,i)=>{ if(res.status==='rejected'){ console.error(res.reason); $('#r-'+RESORTS[i].id+' [data-f="cond"]').textContent='⚠ Could not load data — try ↻'; if(!STATE[RESORTS[i].id]) $(`#arrive .arr[data-id="${RESORTS[i].id}"]`).textContent='⚠ Could not load data — try ↻'; }});
   renderBattle();
   $('#subline').textContent = `${`Weather updated ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`} · ${ELEV==='village'?'village level':'up the mountain'} · comparing ${seasonStartYear()}/${String(seasonStartYear()+1).slice(2)} with last season`;
 }
@@ -1343,9 +1366,92 @@ $('#tShare').onclick=async()=>{readDlg();const u=new URL(location.href);u.search
   try{ await navigator.clipboard.writeText(link); $('#tMsg').textContent='✓ Link copied — anyone opening it gets these dates.'; }
   catch(e){ $('#tMsg').innerHTML=''; const i=document.createElement('input'); i.value=link; i.readOnly=true; i.onfocus=()=>i.select(); $('#tMsg').append('Copy this link: ',i); i.focus(); }
 };
+/* ------------------------------------------------------------------ daylight */
+const RAD=Math.PI/180;
+// height of the sun in degrees (low-precision almanac formula, good to about 0.01°)
+function sunAlt(ms, lat, lon){
+  const n=ms/DAY_MS-10957.5, g=(357.528+.9856003*n)*RAD, L=(280.46+.9856474*n+1.915*Math.sin(g)+.02*Math.sin(2*g))*RAD, e=(23.439-4e-7*n)*RAD;
+  const ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)), dec=Math.asin(Math.sin(e)*Math.sin(L)), H=((18.697374558+24.06570982441908*n)*15+lon)*RAD-ra;
+  return Math.asin(Math.sin(lat*RAD)*Math.sin(dec)+Math.cos(lat*RAD)*Math.cos(dec)*Math.cos(H))/RAD;
+}
+// start of a local day in UTC ms
+function dayStart(date, tz){
+  const noon=Date.parse(date+'T12:00:00Z'), h=new Date(noon).toLocaleString('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).split(':').map(Number);
+  return noon-(h[0]*60+h[1])*6e4;
+}
+const SUNRISE=-.833, CIVIL=-6;
+function sunDay(r, date){
+  const t0=dayStart(date,r.tz), alt=Array.from({length:1440},(_,m)=>sunAlt(t0+m*6e4,r.lat,r.lon));
+  const span=lim=>{ const a=alt.findIndex(v=>v>lim), b=alt.findLastIndex(v=>v>lim); return a<0?null:{a,b:b+1,len:alt.filter(v=>v>lim).length}; };
+  return {date, alt, sun:span(SUNRISE), light:span(CIVIL)};
+}
+const hm=m=>`${pad(Math.floor(m/60)%24)}:${pad(Math.floor(m%60))}`, dur=n=>n<60?`${n} min`:`${Math.floor(n/60)} h${n%60?` ${n%60} min`:''}`;
+const mixHex=(a,b,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-f)+parseInt(b.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
+// sky colour at the top and the horizon, and how lit the snow is, by sun height
+const SKY=[[-18,'#0b0824','#171038','#3b3566'],[-9,'#151040','#33246b','#4d4580'],[-5,'#2a2a78','#a0559a','#8279b8'],[-1,'#4a5cb0','#ff9a6b','#c9aed6'],[3,'#5f9ede','#ffd9a0','#ffe9dc'],[12,'#58b7ee','#c9edfd','#ffffff']];
+function skyAt(h){ let i=SKY.findIndex(x=>x[0]>=h); if(i===0) return SKY[0].slice(1); if(i<0) return SKY.at(-1).slice(1);
+  const a=SKY[i-1], b=SKY[i], f=(h-a[0])/(b[0]-a[0]); return [1,2,3].map(k=>mixHex(a[k],b[k],f)); }
+function drawSun(cv, r, day, m, k, t){
+  const g=cv.getContext('2d'), W=cv.width, H=cv.height, HZ=56, ink='#1b1340', yl=r.id==='yllas', h=day.alt[Math.min(1439,Math.floor(m))], [top,low,snow]=skyAt(h);
+  const px=(x,y,w,hh,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,hh);}, dark=Math.max(0,Math.min(1,(-h-4)/6)), shade=c=>mixHex(c,'#1a1240',dark*.65);
+  for(let y=0;y<HZ;y+=4) px(0,y,W,4,mixHex(top,low,Math.pow(y/(HZ-4),1.6)));
+  if(dark>0){ g.globalAlpha=dark; for(let i=0;i<46;i++) if((i+Math.floor(t*2))%9) px((i*53+9)%W,(i*29)%44,1,1,'#fff');
+    if(yl) for(let x=0;x<W;x++){ const y=14+Math.sin(x*.07+t*.6)*4+Math.sin(x*.19-t*.3)*2, hh=6+Math.sin(x*.31+t)*3; g.globalAlpha=dark*.45; px(x,y,1,hh,'#3ee6a8'); g.globalAlpha=dark*.22; px(x,y+hh,1,4,'#8a5cff'); }
+    g.globalAlpha=1; }
+  // the sun's real path today, on the same scale for both resorts, then the sun itself
+  const Y=a=>HZ-a*k;
+  for(let x=1;x<W;x+=3){ const a=day.alt[Math.floor((x+.5)/W*1440)]; if(a>0) px(x,Y(a),1,1,dark>.5?'#6a5fa0':'#fff'); }
+  const sx=m/1440*W, sy=Y(h); if(sy<HZ+6){ for(const [w,hh] of [[5,9],[9,5],[7,7]]) px(sx-w/2,sy-hh/2,w,hh,h<4?'#ff8a3d':'#ffd23f'); px(sx-2.5,sy-2.5,5,5,h<4?'#ffc04d':'#fff3b0');
+    if(h>2&&Math.floor(t*3)%2) [[0,-8],[0,7],[-8,0],[7,0]].forEach(([a,b])=>px(sx+a,sy+b,1,2,'#ffd23f')); }
+  // ground: the horizon is level, the hills stand at the sides so they don't hide the sun's path
+  if(yl){ for(let x=0;x<W;x++){ const d=Math.min(x,W-1-x), hh=Math.max(0,11-d*.3+Math.sin(x*.4)*.6); if(hh>0) px(x,HZ-hh,1,hh+1,shade(mixHex('#7a6cb0',snow,.35))); } }
+  else [[4,24,1],[19,15,1],[W-6,27,1],[W-23,16,1]].forEach(([c,hh,q])=>{ for(let x=Math.max(0,c-30);x<Math.min(W,c+30);x++){ const y=HZ-hh+Math.abs(x-c)*q+((x*7)%3); if(y<HZ){ px(x,y,1,HZ-y+1,shade('#6d8fc4')); if(y<HZ-hh+11) px(x,y,1,Math.max(1,Math.min(7,HZ-hh+12-y)),snow); } } });
+  px(0,HZ,W,H-HZ,snow); for(let x=0;x<W;x+=5) px(x+(x*7)%4,HZ+3+(x*3)%11,2,1,mixHex(snow,'#8fb8e6',.35));
+  const tree=(x,hh)=>{ for(let i=0;i<hh;i++){ const w=1+2*Math.floor(i%4+i/5); px(x-w/2,HZ+3-hh+i,w,1,shade(i%4?'#1f6b4f':'#e8f4ff')); } px(x-1,HZ+3,2,2,shade('#5d3a22')); };
+  tree(26,11);tree(33,8);tree(W-18,10);   // the middle stays clear: that's where a low winter sun shows
+  // hut: lamp on once the light goes
+  const hx=103; px(hx,HZ-3,16,8,shade('#a85f32')); for(let i=0;i<5;i++) px(hx-2+i*2,HZ-4-i,20-i*4,1,i>2?snow:shade('#5d3a22')); px(hx+3,HZ-1,4,4,dark>.15?'#ffd23f':'#7fb6d9'); px(hx+10,HZ,3,5,shade('#5d3a22'));
+  if(dark>.15){ g.globalAlpha=.25*dark; px(hx-2,HZ+5,14,3,'#ffd23f'); g.globalAlpha=1; }
+  // skier with a head torch, and the cat
+  const X=44, B=HZ+9; if(dark>.3){ g.globalAlpha=.3*dark; for(let i=0;i<16;i++) px(X+6+i,B-12+i*.35-i*.15,1,1+i*.4,'#fff3b0'); g.globalAlpha=1; }
+  px(X-3,B,13,1,shade('#e83f6f')); px(X+1,B-4,2,4,shade('#2b1652'));px(X+4,B-4,2,4,shade('#2b1652')); px(X,B-9,7,5,shade(r.accent)); px(X+1,B-12,5,3,shade('#ffd2ae')); px(X+1,B-14,5,2,shade('#e83f6f')); px(X+5,B-12,2,1,dark>.3?'#fff3b0':ink);
+  const cx=94,cy=B; px(cx,cy-4,6,4,ink);px(cx-1,cy-7,5,4,ink);px(cx-1,cy-8,1,1,ink);px(cx+3,cy-8,1,1,ink);px(cx,cy-6,1,1,dark>.3?'#ffe14d':'#3ee6a8');px(cx+2,cy-6,1,1,dark>.3?'#ffe14d':'#3ee6a8');px(cx+6,cy-4-(Math.floor(t*2)%2),1,3,ink);
+}
+const renderSun=(function(){
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, btn=$('#sunPlay'), sl=$('#sunTime'), NOON=735;
+  let mode='trip', m=calm?NOON:0, playing=false, vis=false, raf=0, last=0, started=false, V=[], k=1;
+  const bar=d=>{ const c=a=>a>SUNRISE?'#ffd23f':a>CIVIL?'#8d7fd0':'#1a1240'; let out=[], i=0; while(i<1440){ let j=i; const x=c(d.alt[i]); while(j<1440&&c(d.alt[j])===x) j++; out.push(`${x} ${i/14.4}% ${j/14.4}%`); i=j; } return `linear-gradient(90deg,${out.join()})`; };
+  function paint(t=0){ const i=Math.min(1439,Math.floor(m));
+    for(const v of V){ drawSun(v.cv,v.r,v.d,m,k,t); const a=v.d.alt[i], st=a>SUNRISE?'☀ sun up':a>CIVIL?'twilight':'dark';
+      if(v.st!==st+i){ v.st=st+i; v.l.textContent=hm(i); v.q.textContent=st; v.mk.style.left=i/14.4+'%'; } }
+    sl.value=i; sl.setAttribute('aria-valuetext',hm(i)); }
+  function loop(ts){ raf=0; const dt=(ts-last)/1000; if(dt>=.045){ last=ts; if(playing){ m+=Math.min(.1,dt)*1440/12; if(m>=1439){ m=NOON; play(false); } } paint(ts/1000); } if(vis&&!calm) raf=requestAnimationFrame(loop); }
+  const kick=()=>{ if(!raf) raf=requestAnimationFrame(loop); };
+  function play(on){ playing=on; btn.textContent=on?'❚❚ Pause':'▶ Play'; if(on) kick(); }
+  btn.onclick=()=>{ if(calm){ m=(m+120)%1440; paint(); return; } if(!playing&&Math.floor(m)===NOON) m=0; play(!playing); };
+  sl.oninput=()=>{ play(false); m=+sl.value; paint(last/1000); };
+  document.querySelectorAll('#sunSeg button').forEach(b=>b.onclick=()=>{ mode=b.dataset.s; render(); });
+  new IntersectionObserver(es=>{ vis=es.at(-1).isIntersecting; if(vis){ kick(); if(!started&&!calm){ started=true; play(true); } } },{threshold:.2}).observe($('#sun .arr-cols'));
+  function render(){
+    const today=TODAY(), ok=RESORTS.some(r=>r.trip.start&&r.trip.end>=today), use=ok?mode:'today';
+    $('#sunSeg').hidden=!ok; document.querySelectorAll('#sunSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===use));
+    V=RESORTS.map(r=>{ const on=r.trip.start&&r.trip.end>=today, date=use==='trip'&&on&&r.trip.start>today?r.trip.start:today, d=sunDay(r,date), box=$(`#sun .arr[data-id="${r.id}"]`);
+      const end=use==='trip'&&on&&r.trip.end>date?sunDay(r,r.trip.end):null, len=x=>x.sun?x.sun.len:0;
+      box.innerHTML=`<div class="arr-top"><span class="cmp-name">${r.flag} ${r.name}</span><span class="when">${fmtDay(date,{weekday:'short',day:'numeric',month:'short'})}</span></div>
+        <div class="scene"><canvas width="144" height="72" role="img" aria-label="${r.name}: the sun is up for ${dur(len(d))}"></canvas><div class="hud l"></div><div class="hud r"></div></div>
+        <div class="sunbar" style="background:${bar(d)}"><i></i></div><div class="sunhrs"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+        <div class="sunsum"><div><div class="big">${d.sun?dur(d.sun.len):'No sun'}</div><div class="rng">${d.sun?(d.sun.len===1440?'midnight sun':`sun up ${hm(d.sun.a)}–${hm(d.sun.b)}`):'polar night'}</div></div>
+        <div class="cmpl">${d.light?`Light outside ${hm(d.light.a)}–${hm(d.light.b)}<br>(${dur(d.light.len)} with twilight)`:''}${end?`<br>${dur(len(end))} of sun by ${fmtDay(r.trip.end,{day:'numeric',month:'short'})}`:''}</div></div>`;
+      return {r,d,cv:box.querySelector('canvas'),l:box.querySelector('.hud.l'),q:box.querySelector('.hud.r'),mk:box.querySelector('.sunbar i')}; });
+    k=40/Math.max(26,...V.map(v=>Math.max(...v.d.alt)));
+    paint(last/1000);
+  }
+  return render;
+})();
+
 /* ------------------------------------------------------------------ arrange the page */
 const LAYOUT = {
-  page:  [['arrive','🎿 When you get there'],['battle','⚖ Side by side'],['grid','🏔 Resort panels']],
+  page:  [['arrive','🎿 When you get there'],['sun','☀ Daylight'],['battle','⚖ Side by side'],['grid','🏔 Resort panels']],
   panels:[['now','🌡 Weather now'],['forecast','🌨 Next 8 days'],['season','📈 Season so far vs last'],['stats','📏 Depth and snowfall'],['slopes','⛷ On the slopes'],['aurora','🌌 Northern lights (Ylläs)'],['trip','🗓 Same dates last season'],['cams','📹 Live cams']]
 };
 const defOrder = g => LAYOUT[g].map(x=>x[0]);
