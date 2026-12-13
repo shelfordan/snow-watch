@@ -74,13 +74,35 @@ def fetch(url, data=None):
     return urllib.request.urlopen(urllib.request.Request(url, data=data, headers=UA), timeout=180).read()
 
 
+def slim(j):
+    """Forests and lakes come with far more detail than a map pixel shows; keeping all of it needs over 1 GB."""
+    def thin(g):
+        out = [g[0]]
+        for p in g[1:-1]:
+            if abs(p["lat"] - out[-1]["lat"]) + abs(p["lon"] - out[-1]["lon"]) > .00022:
+                out.append(p)
+        return out + g[-1:]
+    for e in j["elements"]:
+        if "building" in e.get("tags", {}) and e.get("geometry"):   # only a dot on the map
+            e["geometry"], e["tags"] = e["geometry"][:1], {"building": "yes"}
+        elif e.get("geometry"):
+            e["geometry"] = thin(e["geometry"])
+        for m in e.get("members", []):
+            if m.get("geometry"):
+                m["geometry"] = thin(m["geometry"])
+        e.pop("nodes", None)
+    return j
+
+
 def overpass(path, body):
     if path.exists():
-        return json.loads(path.read_text())
+        return json.loads(path.read_bytes())
     for t in range(8):
         host = ("https://overpass-api.de", "https://overpass.kumi.systems")[t % 2]
         try:
             j = json.loads(fetch(host + "/api/interpreter", urllib.parse.urlencode({"data": f"[out:json][timeout:170];({body});out geom;"}).encode()))
+            if path.stem.endswith("_land"):
+                slim(j)
             path.write_text(json.dumps(j))
             return j
         except Exception as e:
@@ -211,8 +233,8 @@ def build(name, M):
     xi, yi = dx.astype(int), dy.astype(int)
     F, Q, G = forest[yi, xi], water[yi, xi], ice[yi, xi]
     bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - .47
-    SNOW = np.array([[92, 99, 173], [128, 140, 205], [165, 182, 228], [203, 216, 244], [234, 242, 255], [255, 255, 255]])
-    WOOD = np.array([[38, 74, 92], [49, 96, 104], [66, 120, 116], [96, 146, 138], [128, 172, 160], [160, 196, 184]])
+    SNOW = np.array([[158, 170, 219], [180, 193, 231], [202, 213, 241], [222, 231, 249], [240, 245, 255], [255, 255, 255]])
+    WOOD = np.array([[112, 154, 160], [124, 167, 168], [138, 180, 177], [154, 193, 187], [172, 206, 199], [190, 218, 210]])
     img = np.zeros((H, W, 4), np.uint8)
     depth = np.full((H, W), 1e9)
     for x in range(W):
@@ -224,7 +246,7 @@ def build(name, M):
             if y >= yb:
                 continue
             for yy in range(max(y, 0), yb):
-                lv = int(np.clip(lit[j, x] * 6.4 - .55 + bayer[yy % 4, x % 4] * .9, 0, 5))
+                lv = int(np.clip(lit[j, x] * 6.4 - .55 + bayer[yy % 4, x % 4] * .6, 0, 5))
                 c = (WOOD if F[j, x] else SNOW)[lv]
                 if Q[j, x]:
                     c = (178, 214, 240) if (x + yy * 2) % 7 else (214, 236, 252)
@@ -387,13 +409,13 @@ def build(name, M):
             uu, vv = u + rng.uniform(-2, 2) * mpp, v + rng.uniform(-2, 2) * mpp
             la1, lo1 = to_ll(uu, vv)
             x, y = dem_px([la1], [lo1])
-            if forest[int(y[0]), int(x[0])] and rng.random() < .5:
+            if forest[int(y[0]), int(x[0])] and rng.random() < .3:
                 h = float(height([la1], [lo1])[0])
                 sx, sy = screen(uu, vv, h)
                 if visible(sx, sy, vv) and not near_piste[int(sy), int(sx)]:
                     things.append((vv, int(sx), int(sy), "tree", rng.integers(0, 3)))
     cells = defaultdict(int)
-    gx, gy, least = (8, 7, 2) if name == "yllas" else (13, 11, 9)
+    gx, gy, least = (9, 8, 2) if name == "yllas" else (20, 16, 16)
     for e in land:
         if "building" in e.get("tags", {}) and e["type"] == "way":
             p = e["geometry"][0]
@@ -411,7 +433,7 @@ def build(name, M):
 
     for _, x, y, what, i in sorted(things, key=lambda t: -t[0]):
         if what == "tree":
-            g = [(24, 92, 78), (31, 107, 79), (40, 120, 92)][i]
+            g = [(84, 140, 134), (92, 150, 140), (102, 160, 148)][i]
             for dy_, w in ((-5, 0), (-4, 0), (-3, 1), (-2, 1), (-1, 2)):
                 for d in range(-w, w + 1):
                     dot(x + d, y + dy_, (196, 222, 226) if dy_ == -5 and i else g if d < 1 else tuple(int(c * .75) for c in g))
