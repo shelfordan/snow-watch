@@ -1,9 +1,9 @@
-"""Draw the pixel ski maps: skimap-yllas.png, skimap-nendaz.png and skimap.json (runs, lifts, places).
+"""Draw the pixel ski maps: skimap-yllas.png, skimap-nendaz.png, skimap-verbier.png and skimap.json (runs, lifts, places, stops).
 
 Run by hand when the resorts build something new; the results are committed.
 Needs: pip install numpy pillow
 
-Runs, lifts, forest, lakes and buildings: OpenStreetMap (ODbL), through the Overpass API.
+Runs, lifts, cafés, huts, fire pits, forest, lakes and buildings: OpenStreetMap (ODbL), through the Overpass API.
 Terrain: Terrain Tiles on AWS (Mapzen/Tilezen, from public elevation surveys).
 Downloads are kept in .cache/skimap; delete that folder to fetch them again.
 """
@@ -23,6 +23,8 @@ MAPS = {
     # bbox s,w,n,e · centre · metres per pixel · bearing that points up · tilt · height exaggeration · y of the centre at height h0
     "yllas": dict(bbox=(67.525, 24.11, 67.615, 24.35), c=(67.5640, 24.2235), mpp=10.1, up=42, tilt=.74, k=1.75, cy=206, h0=420, H=372),
     "nendaz": dict(bbox=(46.065, 7.21, 46.215, 7.43), c=(46.1405, 7.3270), mpp=25.2, up=180, tilt=.62, k=.95, cy=232, h0=1900, H=420),
+    # the other half of the 4 Vallées: its runs face away from Nendaz, so it is drawn from the Verbier side
+    "verbier": dict(bbox=(46.065, 7.16, 46.155, 7.35), c=(46.1030, 7.2610), mpp=23.5, up=18, tilt=.82, k=.72, cy=205, h0=1900, H=388, live="nendaz"),
 }
 LEVEL = {"novice": 0, "easy": 1, "intermediate": 2, "advanced": 3, "extreme": 3, "expert": 3, "freeride": 4}
 LIFT = {"gondola": "gondola", "cable_car": "cable car", "chair_lift": "chairlift", "t-bar": "T-bar", "platter": "button lift",
@@ -47,7 +49,17 @@ LIFTS = {
                "Inalpe": "veysonnaz/inalpe", "Drus": "veysonnaz/drus", "Cheminée": "veysonnaz/cheminee", "Tsa": "veysonnaz/tsa",
                "TSD6 - Les Chottes - La Meina - Greppon Blanc (en projet)": "veysonnaz/les-chottes-la-meina-greppon-blanc"},
 }
+LIFTS["verbier"] = {**LIFTS["nendaz"], "Jumbo": "mont-fort/la-chaux-col-des-gentianes-jumbo", "Mont-Fort": "mont-fort/col-des-gentianes-mont-fort-mont-fort-2", "Gentianes": "mont-fort/gentianes",
+                    "Châble - Verbier": "verbier/le-chable-verbier", "Médran 4": "verbier/barnes-line-medran-4", "Médran 2": "verbier/medran-2", "Mayentzet": "verbier/mayentzet",
+                    "Chaux Express": "verbier/chaux-express", "Chaux-Express": "verbier/chaux-express", "Chaux 2": "verbier/chaux-2", "Esserts": "verbier/esserts", "Moulins": "verbier/moulins",
+                    "Rouge": "verbier/rouge", "TMX Savoleyres": "savoleyres/piguet-galland-tmx-savoleyres", "Tzoumaz": "savoleyres/la-tzoumaz-savoleyres", "Les Etablons": "savoleyres/etablons",
+                    "Taillay": "savoleyres/taillay", "Nord": "savoleyres/nord", "Tournelle": "savoleyres/tournelle"}
 RUNS = {
+    "Mont-Fort": "mont-fort/mont-fort", "Gentianes - La Chaux": "mont-fort/cabane", "Gentianes": "mont-fort/gentianes-teleski", "La Chaux": "verbier/chaux", "Lac": "verbier/lacs", "Combe": "verbier/combe",
+    "Fontanet": "verbier/fontanet", "Hattey": "verbier/hattey", "Grands Creux": "verbier/grands-creux", "Bleue à Fernand": "verbier/bleue-a-fernand", "Les Esserts": "verbier/esserts", "Le Rouge": "verbier/rouge",
+    "Les Moulins": "verbier/moulins", "Clambin": "verbier/clambin", "Route des Ruinettes": "verbier/route-de-medran", "FIS": ("verbier/fis-superieure", "verbier/fis-intermediaire", "verbier/fis-inferieure"),
+    "Cœur supérieur": "savoleyres/cur-superieur", "Cœur inférieur": "savoleyres/cur-inferieur", "Combe du Nord": "savoleyres/combe-du-nord", "Croix de Cœur - Planards": "savoleyres/croix-de-coeur-planards",
+    "Planards - Carrefour": "savoleyres/planards-carrefour",
     "Alpage": "nendaz/l-alpage", "Bambino": "veysonnaz/bambino", "Chassoure - Tortin": "verbier/chassoure-tortin", "Cheminée": "veysonnaz/cheminee", "Col des Mines": "verbier/col-des-mines",
     "Combatseline": "nendaz/combatseline", "Etiértses": "verbier/etiertses", "Gentianes - Tortin": "mont-fort/gentianes-tortin", "Greppon Blanc 1 & 2, lower": "nendaz/greppon-blanc-1-2-partie-inferieure",
     "Greppon Blanc 1 & 2, upper": "nendaz/greppon-blanc-1-2-partie-superieure", "Greppon Blanc 3": "nendaz/greppon-blanc-3", "Grande Journée": "verbier/mont-gele-tortin-grande-journee",
@@ -58,7 +70,8 @@ RUNS = {
     "Theytaz 2": "thyon/theytaz-2", "Tortin - Siviez": "nendaz/tortin-siviez", "Trabanta": "thyon/trabanta", "Tracouet - Prarion": "nendaz/tracouet-prarion", "Tsa": "veysonnaz/tsa",
     "Vallon d'Arbi": "verbier/vallon-d-arbi", "Variante Pracondu": "nendaz/variante-pracondu", "Attelas": "verbier/attelas",
 }
-SAME = {"Châssoure - Tortin": "Chassoure - Tortin", "Chassoure-Tortin": "Chassoure - Tortin", "Gentianes-Tortin": "Gentianes - Tortin", "Crêtes": "Les Crêtes",
+SAME = {"Piste de Clambin": "Clambin", "Croix de coeur - Planards": "Croix de Cœur - Planards", "Planards-Carrefour": "Planards - Carrefour",
+        "Châssoure - Tortin": "Chassoure - Tortin", "Chassoure-Tortin": "Chassoure - Tortin", "Gentianes-Tortin": "Gentianes - Tortin", "Crêtes": "Les Crêtes",
         "Greppon Blanc 1&2 inf.": "Greppon Blanc 1 & 2, lower", "Greppon Blanc 1&2 sup.": "Greppon Blanc 1 & 2, upper", "La Grande Journée (Mt-Gelé - Tortin)": "Grande Journée",
         "Vallon d'Arbi/Col des Mines": "Vallon d'Arbi", "Vallon d'Arbi/Col des Mines (sometimes, rarely groomed, only this upper part)": "Vallon d'Arbi"}
 PLACES = {   # name, lat, lon, height (None = read from the terrain), kind
@@ -67,7 +80,43 @@ PLACES = {   # name, lat, lon, height (None = read from the terrain), kind
                ("Thyon", 46.1805, 7.3730, None, "village"), ("Tracouet", 46.1612, 7.2835, 2200, "peak"), ("Plan du Fou", 46.1400, 7.2943, 2430, "peak"),
                ("Dent de Nendaz", 46.1545, 7.2905, 2463, "peak"), ("Tortin", 46.1130, 7.3045, 2045, "village"), ("Greppon Blanc", 46.1445, 7.3560, 2700, "peak"),
                ("Chassoure", 46.1041, 7.2790, 2740, "peak"), ("Mont Gelé", 46.0960, 7.2795, 3023, "peak")],
+    "verbier": [("Verbier", 46.0965, 7.2290, None, "village"), ("Mont Fort", 46.0828, 7.3185, 3328, "peak"), ("Attelas", 46.0990, 7.2690, 2727, "peak"), ("Savoleyres", 46.1222, 7.2189, 2354, "peak"),
+                ("Mont Gelé", 46.0960, 7.2795, 3023, "peak"), ("Chassoure", 46.1041, 7.2790, 2740, "peak"), ("Tortin", 46.1130, 7.3045, 2045, "village"), ("La Tzoumaz", 46.1446, 7.2345, None, "village"),
+                ("Les Ruinettes", 46.0912, 7.2525, None, "village")],
 }
+FOOD = {"pizza": "pizza", "burger": "burgers", "regional": "local food", "italian": "Italian", "thai": "Thai", "french": "French"}
+
+
+def find_stops(els, near, name):
+    """Cafés, places to eat, bars and fires: {n, t, what, at}. `near` gives metres to the closest run or lift."""
+    out = []
+    for e in els:
+        t, nm = e["tags"], e["tags"].get("name", "").strip()
+        g = [(p["lat"], p["lon"]) for p in e["geometry"]] if e["type"] == "way" else [(e["lat"], e["lon"])] if e["type"] == "node" else [(e["bounds"]["minlat"], e["bounds"]["minlon"])]
+        at = tuple(sum(c) / len(g) for c in zip(*g))
+        am, cu = t.get("amenity"), re.split(r"[;,]", t.get("cuisine", ""))
+        if t.get("access") in ("private", "no") or (t.get("access") == "customers" and not nm):
+            continue
+        if am in ("cafe", "restaurant", "fast_food", "bar", "pub", "biergarten") or (t.get("tourism") == "alpine_hut" and nm):
+            kind = "cafe" if am == "cafe" or "cafe" in cu or name == "yllas" and "kuppila" in nm.lower() else "bar" if am in ("bar", "pub", "biergarten") else "food"
+        elif t.get("fireplace") == "yes" or t.get("leisure") == "firepit" or am == "bbq" or re.search(r"(kota|laavu)$", nm):
+            kind = "fire"
+        else:
+            continue
+        d = near(at)
+        if (not nm and kind != "fire") or d > (2500 if kind == "fire" and name == "yllas" else 400 if kind == "fire" else 200):
+            continue
+        hut = bool(re.search(r"kota|tupa", nm)) or t.get("tourism") == "wilderness_hut"
+        what = ("hut with a fire" if hut else "shelter with a fire" if t.get("shelter_type") or "laavu" in nm else "fire pit" if name == "yllas" else "grill spot") if kind == "fire" else \
+            "mountain hut" if t.get("tourism") == "alpine_hut" else ", ".join(dict.fromkeys(FOOD[c] for c in cu if c in FOOD))
+        out.append(dict(n=nm or what.capitalize(), t=kind, what=what, at=at, d=round(d), named=bool(nm)))
+    # the same place is often mapped twice: as a building and as a business, or as a hut and its fire
+    keep = []
+    for x in sorted(out, key=lambda x: (not x["named"], not x["what"])):
+        far = lambda y: math.hypot((x["at"][0] - y["at"][0]) * 111320, (x["at"][1] - y["at"][1]) * 111320 * math.cos(math.radians(x["at"][0])))
+        if not any(far(y) < 120 and (x["n"].lower().startswith(y["n"].lower()) or y["n"].lower().startswith(x["n"].lower()) or x["t"] == y["t"] == "fire") for y in keep):
+            keep.append(x)
+    return keep
 
 
 def fetch(url, data=None):
@@ -98,7 +147,7 @@ def overpass(path, body):
     if path.exists():
         return json.loads(path.read_bytes())
     for t in range(8):
-        host = ("https://overpass-api.de", "https://overpass.kumi.systems")[t % 2]
+        host = ("https://overpass.private.coffee", "https://overpass-api.de")[t % 2]
         try:
             j = json.loads(fetch(host + "/api/interpreter", urllib.parse.urlencode({"data": f"[out:json][timeout:170];({body});out geom;"}).encode()))
             if path.stem.endswith("_land"):
@@ -109,6 +158,13 @@ def overpass(path, body):
             print(host, e)
             time.sleep(10)
     raise SystemExit("OpenStreetMap download failed; try again later")
+
+
+def dense_ll(g, gap=.0002):   # a lift is mapped by its two ends, so fill in the line between
+    for a, c in zip(g, g[1:]):
+        n = max(1, int((abs(a["lat"] - c["lat"]) + abs(a["lon"] - c["lon"])) / gap))
+        for i in range(n):
+            yield {"lat": a["lat"] + (c["lat"] - a["lat"]) * i / n, "lon": a["lon"] + (c["lon"] - a["lon"]) * i / n}
 
 
 def tile_xy(lat, lon, z):
@@ -149,6 +205,8 @@ def build(name, M):
     b = ",".join(map(str, M["bbox"]))
     ski = overpass(CACHE / f"{name}.json", f'way["piste:type"="downhill"]({b});relation["piste:type"="downhill"]({b});way["aerialway"]({b});way["railway"="funicular"]({b});')["elements"]
     land = overpass(CACHE / f"{name}_land.json", f'way["natural"~"wood|water|glacier"]({b});way["landuse"="forest"]({b});relation["natural"~"wood|water|glacier"]({b});relation["landuse"="forest"]({b});way["building"]({b});')["elements"]
+    stops = overpass(CACHE / f"{name}_stops.json", "".join(f"nwr{f}({b});" for f in ('["amenity"~"^(restaurant|cafe|bar|pub|fast_food|biergarten|bbq)$"]', '["leisure"="firepit"]',
+                     '["tourism"~"^(alpine_hut|wilderness_hut|picnic_site)$"]', '["amenity"="shelter"]', '["fireplace"="yes"]')))["elements"]
     T = terrain(CACHE / f"{name}_dem.npz", M["bbox"])
     dem, tx0, ty0, z = T["a"], int(T["x0"]), int(T["y0"]), int(T["z"])
     lat0, lon0 = M["c"]
@@ -225,7 +283,7 @@ def build(name, M):
     inside = (dx > 0) & (dx < dem.shape[1] - 2) & (dy > 0) & (dy < dem.shape[0] - 2)
     Z = height(la, lo)
     gu, gv = np.gradient(Z, mpp, axis=1), np.gradient(Z, step, axis=0)
-    ky = {"yllas": 2.6, "nendaz": .95}[name]
+    ky = 2.6 if name == "yllas" else .95
     nrm = np.sqrt(1 + (gu * ky) ** 2 + (gv * ky) ** 2)
     lit = (.62 * gu * ky * 1 - .25 * gv * ky + .62) / nrm      # light from the upper left
     lit = np.clip((lit - .62) * 1.15 + .62, 0, 1)
@@ -305,7 +363,7 @@ def build(name, M):
     hgt = lambda p: float(height([p[0]], [p[1]])[0])
     length = lambda g: sum(math.hypot(metres(a, c), hgt(a) - hgt(c)) for a, c in zip(g, g[1:]))
     runs, near_piste = [], np.zeros((H, W), bool)
-    live = json.loads(Path("data/resorts.json").read_text(encoding="utf-8"))[name]["status"]
+    live = json.loads(Path("data/resorts.json").read_text(encoding="utf-8"))[M.get("live", name)]["status"]
     missing = []
     official, titles = official_lengths() if name == "yllas" else ({}, {})
     # long runs share their lower part with others; the map lists the pieces of those in order
@@ -456,10 +514,19 @@ def build(name, M):
             places.append({"n": nm, "x": int(x), "y": int(y), "h": h or round(hh / 10) * 10, "t": kind})
         else:
             print("  place off the map:", nm, x, y)
+    line = np.array([(p["lat"], p["lon"]) for e in ski if e["type"] == "way" and (e["tags"].get("piste:type") or e["tags"].get("aerialway") in LIFT) for p in dense_ll(e["geometry"])])
+    spots = []
+    for x in find_stops(stops, lambda a: float(np.min(np.hypot((line[:, 0] - a[0]) * mlat, (line[:, 1] - a[1]) * mlon))), name):
+        u, v = to_uv(*x["at"])
+        hh = hgt(x["at"])
+        sx, sy = screen(float(u), float(v), hh)
+        if 3 <= sx < W - 3 and 6 <= sy < H - 3:
+            spots.append({"n": x["n"], "t": x["t"], "w": x["what"], "x": int(sx), "y": int(sy), "h": round(hh / 10) * 10, "d": x["d"]})
+    print("  stops:", "; ".join(f'{x["t"]} {x["n"]} {x["h"]}m' + (f' +{x["d"]}' if x["d"] > 150 else "") for x in spots))
     Image.fromarray(img).quantize(64, method=Image.Quantize.FASTOCTREE).save(f"skimap-{name}.png", optimize=True)
     print(name, len(runs), "runs,", sum("k" in r for r in runs), "with status,", len(lifts), "lifts; no such key:", missing)
     print("  no status:", sorted({r["n"] + r.get("ref", "") for r in runs if "k" not in r}))
-    return {"w": W, "h": H, "runs": runs, "lifts": lifts, "places": places}
+    return {"w": W, "h": H, "runs": runs, "lifts": lifts, "places": places, "stops": spots}
 
 
 if __name__ == "__main__":

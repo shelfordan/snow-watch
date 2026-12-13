@@ -309,6 +309,7 @@ dialog input{width:100%;background:#fff;border:2px solid var(--ink);color:var(--
 .mapside .anote{margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chips button{all:unset;cursor:pointer;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px;background:#fff;border:2px solid var(--ink);border-radius:9px;font-family:var(--pix);font-size:11px}
+.chips button img{width:22px;height:22px;image-rendering:pixelated;margin:-2px 0}.chips button[aria-pressed=false] img{opacity:.3}
 .chips button i{width:12px;height:7px;border:2px solid var(--ink);border-radius:2px}
 .chips button[aria-pressed=false]{background:transparent;color:var(--muted);border-style:dashed}.chips button[aria-pressed=false] i{opacity:.25}
 .chips button.only[aria-pressed=true]{background:var(--mint)}
@@ -326,6 +327,26 @@ dialog input{width:100%;background:#fff;border:2px solid var(--ink);color:var(--
 .day .next button{all:unset;cursor:pointer;padding:7px 9px;border:2px solid var(--ink);border-radius:8px;background:var(--cream2);color:var(--ink);font-size:12.5px;font-weight:800}
 .day .next button:hover{background:var(--yellow)}
 .day .acts{display:flex;gap:10px;margin-top:12px}
+.btn.tour{background:var(--mint);color:var(--ink);text-shadow:none}
+/* the tour: a spotlight and a comic panel with a cat on a sledge */
+#tour{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+#tour[hidden]{display:none}
+#tour .spot{position:fixed;border:4px dashed var(--yellow);border-radius:16px;box-shadow:0 0 0 200vmax rgba(27,19,64,.7)}
+#tour .spot[hidden]{display:none}
+.tb{--tc:var(--yellow);pointer-events:auto;position:fixed;left:50%;bottom:16px;width:min(94vw,540px);transform:translateX(-50%);display:grid;grid-template-columns:112px minmax(0,1fr);gap:4px 14px;align-items:center;padding:14px 16px;color:var(--ink);border:4px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);background:radial-gradient(circle,rgba(27,19,64,.13) 1.6px,transparent 2px) 0 0/10px 10px,var(--tc)}
+.tb.up{bottom:auto;top:16px}
+.tb .tc{width:112px;image-rendering:pixelated}
+.tb .tx{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px 13px;position:relative}
+.tb .tx::before{content:"";position:absolute;left:-11px;top:50%;width:12px;height:12px;margin-top:-6px;background:#fff;border:solid var(--ink);border-width:0 0 3px 3px;transform:rotate(45deg)}
+.tb h2{margin:0;font-family:var(--fat);font-weight:400;font-size:22px;line-height:1.15}
+.tb p{margin:4px 0 0;font-size:14px;font-weight:700;line-height:1.45;color:var(--ink)}
+.tb .tf{grid-column:1/-1;display:flex;align-items:center;gap:9px;margin-top:8px}
+.tb .dots{display:flex;gap:4px;margin-right:auto}
+.tb .dots i{width:9px;height:9px;background:#fff;border:2px solid var(--ink)}.tb .dots i.was{background:var(--ink)}.tb .dots i.on{background:var(--pink);transform:scale(1.35)}
+.tb .skip{background:#fff;color:var(--ink);text-shadow:none}
+.tb [hidden]{display:none}
+#tour .fl{position:fixed;top:0}
+@media (max-width:600px){.tb{grid-template-columns:78px minmax(0,1fr);padding:11px;gap:2px 12px;bottom:10px}.tb .tc{width:78px}.tb h2{font-size:19px}.tb p{font-size:13px}.tb .btn{padding:8px 10px}.tb .dots{gap:3px}.tb .dots i{width:7px;height:7px}}
 dialog .act{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 footer{margin-top:34px;font-size:12.5px;font-weight:700;text-align:center;line-height:1.8;background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:14px;box-shadow:6px 6px 0 var(--ink)}
 footer a{color:var(--violet)}
@@ -339,7 +360,7 @@ footer a{color:var(--violet)}
   .fc{gap:3px}.fcd .i{font-size:18px}
   .cmp-rows{grid-template-columns:1fr}
   #arrive,#sun{padding:14px 12px}
-  .sheet{margin:0 12px}.sheet .in{padding:16px 10px 18px}.maphead{gap:8px}.maphead h2{font-size:21px}.maphead .seg button{padding:9px 8px}
+  .sheet{margin:0 12px}.sheet .in{padding:16px 10px 18px}.maphead{flex-wrap:wrap;gap:8px}.maphead h2{font-size:21px}.maphead .seg{order:3;flex:1 0 100%;box-sizing:border-box}.maphead .seg button{flex:1;text-align:center;padding:9px 4px}
   .arr-tiles{grid-template-columns:1fr 1fr}.arr-tiles>div:first-child{grid-column:1/-1}.arr .big{font-size:44px}
   .mb{grid-template-columns:96px minmax(0,1fr) 58px;gap:6px}
   .mb.cur .mv{font-size:19px}
@@ -368,6 +389,7 @@ footer a{color:var(--violet)}
       <button class="btn map" id="mapBtn" aria-haspopup="dialog"><svg viewBox="0 0 16 14" width="22" height="19" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1b1340" d="M1 0h14v4h-1v6h1v4H1v-4h1V4H1z"/><path fill="#b5713a" d="M2 1h12v2H2zM2 11h12v2H2z"/><path fill="#fff6e0" d="M3 4h10v6H3z"/><path fill="#ef2b4b" d="M4 5h1v1H4zM6 6h1v1H6zM7 7h1v1H7zM9 6h1v1H9zM11 8h1v1h-1z"/></svg>Ski map</button>
       <button class="btn alt" id="arrBtn">☰ Arrange</button>
       <button class="btn" id="musicBtn" aria-pressed="false" title="8-bit Christmas carols">♪ Carols</button>
+      <button class="btn tour" id="tourBtn">🐱 Tour</button>
       <button class="btn y" id="refreshBtn" title="Refresh data">↻</button>
     </div>
   </header>
@@ -425,7 +447,7 @@ footer a{color:var(--violet)}
   <div class="roll"></div>
   <div class="sheet"><div class="in">
     <div class="maphead"><h2 id="skimapTitle">Ski map</h2>
-      <div class="seg" id="mapSeg"><button data-m="yllas">Ylläs</button><button data-m="nendaz">Nendaz</button></div>
+      <div class="seg" id="mapSeg"><button data-m="yllas">Ylläs</button><button data-m="nendaz">Nendaz</button><button data-m="verbier">Verbier</button></div>
       <button class="btn" id="mapClose" aria-label="Roll up the map">✕</button></div>
     <div class="mapcols">
       <div class="mapbox"><canvas id="mapCv" role="img" aria-label="Pixel ski map. Use the list to pick a run or lift."></canvas>
@@ -1528,27 +1550,37 @@ const renderSun=(function(){
 
 /* ------------------------------------------------------------------ ski map */
 const PISTE=[['#12a557','beginner'],['#1769f5','easy'],['#ef2b4b','medium'],['#17122b','hard'],['#ff9500','ungroomed']];
+// food, drink and fires: 11x11 pixel icons, a chip name and a line for the card
+const STOP={
+  cafe:['☕','Hot drinks','Hot chocolate and coffee',['...w..w....','....w..w...','...w..w....','...........','.ppppppp...','.pcccccppp.','.ppppppp.p.','.ppppppppp.','.ppppppp...','..ppppp....','kkkkkkkkk..']],
+  food:['🍲','Lunch','Lunch',['....w..w...','...w..w....','....w..w...','...........','.kkkkkkkkk.','.koogoorok.','.yyyyyyyyy.','.yyyyyyyyy.','..yyyyyyy..','...yyyyy...','...kkkkk...']],
+  bar:['🍺','Bars','Bar, good for après-ski',['..wwwwww...','.wwwwwwww..','.wwwwwwww..','.kyyyyyykkk','.kyoyoyyk.k','.kyoyoyyk.k','.kyoyoyyk.k','.kyoyoyykkk','.kyoyoyyk..','.kyyyyyyk..','.kkkkkkkk..']],
+  fire:['🔥','Fires','Fire pit',['.....r.....','....rr.....','....rrr.r..','..r.rorrr..','..rrroorr..','.rroooorrr.','.rrooyoorr.','.rrooyyorr.','..rroyyrr..','.bb.kkk.bb.','..bbbbbbb..']],
+};
+const STOPC={w:'#ffffff',p:'#ff5fa2',c:'#6b3a1c',k:'#1b1340',o:'#ff9500',g:'#12a557',r:'#ef2b4b',y:'#ffd23f',b:'#8f5329'};
+const stopIcon=(t,k=2)=>{ const c=document.createElement('canvas'); c.width=c.height=11*k; const g=c.getContext('2d'); STOP[t][3].forEach((r,y)=>[...r].forEach((ch,x)=>{ if(STOPC[ch]){ g.fillStyle=STOPC[ch]; g.fillRect(x*k,y*k,k,k); } })); return c; };
 const renderMap=(function(){
   const cv=$('#mapCv'), box=cv.parentElement, dlg=$('#mapDlg'), sheet=dlg.querySelector('.sheet'), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let D=null, id=store.get('snowwatch.map')==='nendaz'?'nendaz':'yllas', M=null, sel=null, z=1, cx=0, cy=0, ride=null, vis=false, raf=0, last=0, loading=null, openOnly=false;
-  const hide=new Set(), lay=document.createElement('canvas'), imgs={};
+  let D=null, id=['nendaz','verbier'].find(k=>k===store.get('snowwatch.map'))||'yllas', M=null, sel=null, z=1, cx=0, cy=0, ride=null, vis=false, raf=0, last=0, loading=null, openOnly=false;
+  const own=()=>id==='yllas'?'yllas':'nendaz', group=()=>id==='yllas'?['yllas']:['nendaz','verbier'];   // Nendaz and Verbier share a lift pass, a live report and a day plan
+  const hide=new Set(), lay=document.createElement('canvas'), imgs={}, icons=Object.fromEntries(Object.keys(STOP).map(t=>[t,stopIcon(t,1)]));
   const unflat=a=>{ const o=[[a[0],a[1]]]; for(let i=2;i<a.length;i+=2) o.push([o.at(-1)[0]+a[i],o.at(-1)[1]+a[i+1]]); return o; };
   const line=(a,b)=>{ const n=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]),1); return Array.from({length:n+1},(_,i)=>[Math.round(a[0]+(b[0]-a[0])*i/n),Math.round(a[1]+(b[1]-a[1])*i/n)]); };
   const load=()=>loading||=(async()=>{
     try{
-      const j=await getJSON('skimap.json?v=2');
-      await Promise.all(Object.keys(j).map(k=>new Promise((ok,no)=>{ const im=new Image(); im.onload=ok; im.onerror=no; im.src=`skimap-${k}.png?v=2`; imgs[k]=im; })));
-      for(const m of Object.values(j)){
-        m.items=[...m.runs.map(r=>{ const path=r.path&&unflat(r.path); return {...r,kind:'run',px:[...r.px.map(unflat),...(r.off&&path?[path]:[])],path}; }),...m.lifts.map(l=>({...l,kind:'lift',px:[line(l.a,l.b)],path:line(l.a,l.b)}))];
-        m.items.forEach((x,i)=>{ x.i=i; x.title=x.kind==='lift'?x.n:[x.ref,x.n].filter(Boolean).join(' · '); x.key=x.kind+'|'+x.title; x.long=x.px.reduce((a,b)=>b.length>a.length?b:a); });
+      const j=await getJSON('skimap.json?v=3');
+      await Promise.all(Object.keys(j).map(k=>new Promise((ok,no)=>{ const im=new Image(); im.onload=ok; im.onerror=no; im.src=`skimap-${k}.png?v=3`; imgs[k]=im; })));
+      for(const [k,m] of Object.entries(j)){
+        m.items=[...m.runs.map(r=>{ const path=r.path&&unflat(r.path); return {...r,kind:'run',px:[...r.px.map(unflat),...(r.off&&path?[path]:[])],path}; }),...m.lifts.map(l=>({...l,kind:'lift',px:[line(l.a,l.b)],path:line(l.a,l.b)})),...m.stops.map(s=>({...s,kind:'stop',px:[[[s.x,s.y]]],path:[[s.x,s.y]],m:0}))];
+        m.items.forEach((x,i)=>{ x.i=i; x.map=k; x.title=x.kind!=='run'?x.n:[x.ref,x.n].filter(Boolean).join(' · '); x.key=x.kind+'|'+x.title+(x.t==='fire'&&!/kota|laavu/i.test(x.n)?`@${x.x},${x.y}`:''); x.long=x.px.reduce((a,b)=>b.length>a.length?b:a); });
       }
       D=j; pick(id);
     }catch(e){ console.error(e); loading=null; $('#mapCard').innerHTML='<div class="m">The map didn’t load. Roll it up and open it again.</div>'; }
   })();
   // Nendaz marks everything closed once the lifts stop, so out of hours use the last daytime report
-  function report(){ const d=REPORTS?.[id]; if(!d) return null; return d.closedHours ? d.lastOpen?.status||(id==='yllas'?d.status:null) : d.status; }
+  function report(){ const d=REPORTS?.[own()]; if(!d) return null; return d.closedHours ? d.lastOpen?.status||(id==='yllas'?d.status:null) : d.status; }
   function state(x){ const s=report(), v=s?(x.k||[]).filter(k=>k in s).map(k=>s[k]):[]; return !v.length?null:v.every(Boolean)?1:v.some(Boolean)?.5:0; }
-  const shown=x=>(x.kind==='lift'||!hide.has(x.l))&&(!openOnly||!report()||!!state(x));
+  const shown=x=>x.kind==='stop'?!hide.has(x.t):(x.kind==='lift'||!hide.has(x.l))&&(!openOnly||!report()||!!state(x));
   function paint(){   // everything that doesn't move, one canvas pixel per map pixel
     const g=lay.getContext('2d'); lay.width=M.w; lay.height=M.h;
     const sky=['#6db6ee','#8cc8f3','#aedaf7','#d3ecfb']; for(let y=0;y<M.h;y++){ g.fillStyle=sky[Math.min(3,Math.floor(y/14))]; g.fillRect(0,y,M.w,1); }
@@ -1572,18 +1604,19 @@ const renderMap=(function(){
   function draw(t=last/1000){
     if(!M||!cv.width||!vis) return; const g=cv.getContext('2d'), s=scale(), ox=cv.width/2-cx*s, oy=cv.height/2-cy*s, px=(x,y,w,h,c)=>{ g.fillStyle=c; g.fillRect(Math.round(ox+x*s),Math.round(oy+y*s),Math.ceil(w*s),Math.ceil(h*s)); };
     g.imageSmoothingEnabled=false; if(z<1){ g.fillStyle='#2b1652'; g.fillRect(0,0,cv.width,cv.height); } g.drawImage(lay,ox,oy,M.w*s,M.h*s);
-    const stops=day(); for(const x of stops) if(x!==sel) x.path.forEach(([a,b],i)=>{ if(i%4<2) px(a,b,2,2,'#ffe14d'); });
-    if(sel){ const c=sel.kind==='lift'?'#8a5cff':PISTE[sel.l][0]; for(const p of sel.px) for(const [x,y] of p) px(x-1.5,y-1.5,6,6,'#1b1340'); for(const p of sel.px) for(const [x,y] of p) px(x-1,y-1,5,5,'#ffe14d');
+    const stops=day(); for(const x of stops) if(x!==sel&&x.map===id&&x.kind!=='stop') x.path.forEach(([a,b],i)=>{ if(i%4<2) px(a,b,2,2,'#ffe14d'); });
+    if(sel&&sel.kind!=='stop'){ const c=sel.kind==='lift'?'#8a5cff':PISTE[sel.l][0]; for(const p of sel.px) for(const [x,y] of p) px(x-1.5,y-1.5,6,6,'#1b1340'); for(const p of sel.px) for(const [x,y] of p) px(x-1,y-1,5,5,'#ffe14d');
       for(const p of sel.px) p.forEach(([x,y],i)=>px(x,y,3,3,!calm&&Math.floor(i-t*18)%12===0?'#fff':c)); }
     for(const x of M.items) if(x.kind==='lift'&&state(x)&&shown(x)){   // cabins go up one side and down the other
       const L=x.path.length, gap=x.t==='gondola'||x.t==='cable car'?22:13, big=gap===22, k=calm?0:t*(big?7:5);
       for(let d=k%gap;d<L;d+=gap){ const [a,b]=x.path[Math.floor(d)]; px(a-1,b+1,big?3:2,big?3:2,big?'#ff5fa2':'#1b1340'); if(big) px(a-1,b+1,3,1,'#1b1340'); }
       if(big) for(let d=(gap/2+L-k%L)%gap;d<L;d+=gap){ const [a,b]=x.path[Math.floor(d)]; px(a+1,b,2,2,'#29c4ff'); } }
     labels(g,s,ox,oy,stops);
-    if(ride){ const n=ride.p.length-1, i=Math.min(n,Math.floor(ride.at)), [x,y]=ride.p[i], [bx]=ride.p[Math.min(n,i+4)], f=bx<x?-1:1, r=RESORTS.find(r=>r.id===id);
-      if(ride.x.kind!=='lift'||ride.walk){ if(!ride.walk) for(let j=Math.max(0,i-40);j<i;j++){ const [a,b]=ride.p[j]; px(a+(j>>2)%2,b,1,1,'#fff'); }
+    if(ride){ const n=ride.p.length-1, i=Math.min(n,Math.floor(ride.at)), [x,y]=ride.p[i], [bx]=ride.p[Math.min(n,i+4)], f=bx<x?-1:1, r=RESORTS.find(r=>r.id===own());
+      if(ride.x.kind!=='lift'||ride.walk){ if(!ride.walk&&ride.x.kind!=='stop') for(let j=Math.max(0,i-40);j<i;j++){ const [a,b]=ride.p[j]; px(a+(j>>2)%2,b,1,1,'#fff'); }
         const wob=Math.floor(t*8)%2; px(x-3,y+1,8,1,'#1b1340'); px(x-1,y-1,1,2,'#2b1652'); px(x+1,y-1,1,2,'#2b1652'); px(x-1,y-4,3,3,r.accent); px(x+(f>0?2:-2),y-3+wob,1,2,'#ffd2ae'); px(x-1,y-6,3,2,'#ffd2ae'); px(x-1,y-8,3,2,'#e83f6f'); px(x-2*f,y+2+wob,1,1,'#fff');
-        if(i>=n&&!ride.q.length){ const c='#1b1340', q=x+8; px(q,y-2,5,3,c); px(q-1,y-5,4,3,c); px(q-1,y-6,1,1,c); px(q+2,y-6,1,1,c); px(q,y-4,1,1,'#3ee6a8'); px(q+5,y-4+wob,1,2,c); } }
+        if(ride.x.kind==='stop'&&!ride.walk){ const im=icons[ride.x.t], k=Math.max(2,Math.round(s*.9)); g.drawImage(im,Math.round(ox+(x+5)*s),Math.round(oy+(y-9-wob*.5)*s),11*k,11*k); }
+        else if(i>=n&&!ride.q.length){ const c='#1b1340', q=x+8; px(q,y-2,5,3,c); px(q-1,y-5,4,3,c); px(q-1,y-6,1,1,c); px(q+2,y-6,1,1,c); px(q,y-4,1,1,'#3ee6a8'); px(q+5,y-4+wob,1,2,c); } }
       else { px(x-4,y-1,9,8,'#1b1340'); px(x-3,y,7,6,'#ff5fa2'); px(x-3,y+1,7,3,'#c9edfd'); px(x-1,y+1,3,3,r.accent); px(x-1,y,3,1,'#e83f6f'); px(x,y-3,1,2,'#1b1340'); } }
   }
   // stops of the day, then places, open runs and the rest; a label that would cover another waits until you zoom in
@@ -1594,8 +1627,14 @@ const renderMap=(function(){
       if(!must&&used.some(u=>x-m<u[0]+u[2]&&x+w+m>u[0]&&y-m<u[1]+u[3]&&y+h+m>u[1])) return false; used.push([x,y,w,h]);
       g.fillStyle=edge; g.fillRect(x-dpr*1.5,y-dpr*1.5,w+dpr*3,h+dpr*3); g.fillStyle=bg; g.fillRect(x,y,w,h); g.fillStyle=fg; g.fillText(txt,x+3.5*dpr,y+h/2+dpr*.5); return true; };
     g.textBaseline='middle';
-    const nums=new Map(); stops.forEach((x,i)=>nums.set(x,[...(nums.get(x)||[]),i+1])); for(const [x,n] of nums){ const [a,b]=x.path[Math.floor(x.path.length*.12)]; tag('#'+n.join(' #'),ox+a*s,oy+b*s,11,'#ffe14d','#1b1340','#1b1340',true); }
+    const nums=new Map(); stops.forEach((x,i)=>x.map===id&&nums.set(x,[...(nums.get(x)||[]),i+1])); for(const [x,n] of nums){ const [a,b]=x.path[Math.floor(x.path.length*.12)]; tag('#'+n.join(' #'),ox+a*s,oy+b*s,11,'#ffe14d','#1b1340','#1b1340',true); }
     for(const p of M.places){ if(small&&p.t==='peak') continue; tag((p.t==='peak'?'▲ ':'⌂ ')+p.n+(p.t==='peak'&&!small?` ${p.h} m`:''),ox+p.x*s,oy+p.y*s+(p.t==='peak'?-12*dpr-3*s:12*dpr+3*s),small?9:11,p.t==='peak'?'#fff6e0':'#ffd23f','#1b1340','#1b1340'); }
+    // food and fires: the chosen one first, then those in the plan; the rest only where there is room
+    const sk=(small?1.5:2)*dpr, half=7.5*sk, rank=x=>x===sel?3:stops.includes(x)?2:x.t==='fire'||x.t==='cafe'?1:0;
+    for(const x of M.items.filter(x=>x.kind==='stop'&&(shown(x)||x===sel||stops.includes(x))).sort((a,b)=>rank(b)-rank(a)||a.d-b.d)){ const X=ox+(x.x+1)*s, Y=oy+x.y*s, big=x===sel; x.seen=false; if(X<0||Y<0||X>cv.width||Y>cv.height) continue;
+      const bx=X-half, by=Y-half; if(rank(x)<2&&used.some(u=>bx<u[0]+u[2]&&bx+half*2>u[0]&&by<u[1]+u[3]&&by+half*2>u[1])) continue; used.push([bx,by,half*2,half*2]); x.seen=true;
+      g.fillStyle=big?'#ffe14d':'#1b1340'; g.fillRect(bx-(big?dpr*2:0),by-(big?dpr*2:0),half*2+(big?dpr*4:0),half*2+(big?dpr*4:0)); g.fillStyle=x.t==='fire'?'#2b1652':'#bfe6ff'; g.fillRect(bx+sk,by+sk,half*2-sk*2,half*2-sk*2); g.drawImage(icons[x.t],bx+sk*2,by+sk*2,11*sk,11*sk);
+      if(css>=2.2||big) tag(x.n,X,Y+half+9*dpr,9,'#fff6e0','#1b1340','#1b1340',big); }
     const want=x=>x===sel?3:state(x)?2:state(x)===0?1:0;
     for(const x of M.items.filter(x=>x.kind==='run'&&x.title&&shown(x)&&(x===sel||(state(x)?x.ref||css>=1.9:css>=(x.ref?1.9:2.2)))).sort((a,b)=>want(b)-want(a)||b.long.length-a.long.length)){
       const on=!!state(x)||x===sel, c=PISTE[x.l][0];
@@ -1611,38 +1650,45 @@ const renderMap=(function(){
   const kick=()=>{ if(!raf&&!calm&&vis) raf=requestAnimationFrame(loop); };
   const going=()=>!!ride&&(ride.at<ride.p.length-1||ride.q.length>0);
   // plays one leg after another; a gap between two stops is crossed in a straight line
-  function step(q){ const x=q[0], from=ride?.p.at(-1), to=x.path[0], gap=from&&q.day&&!ride.walk?Math.hypot(from[0]-to[0],from[1]-to[1]):0;
+  function step(q){ const x=q[0]; if(x.map!==id) pick(x.map); const from=ride?.p.at(-1), to=x.path[0], gap=from&&q.day&&!ride.walk?Math.hypot(from[0]-to[0],from[1]-to[1]):0;
     if(gap>4){ ride={x,p:line(from,to),at:0,v:Math.max(40,gap/1.2),walk:true,q,day:(q.n||0)+1}; plan(); return; }
-    const rest=q.slice(1); rest.day=q.day; rest.n=(q.n||0)+1; sel=x; $('#mapPick').value=x.i; ride={x,p:x.path,at:0,v:q.day?Math.max(34,x.path.length/5):Math.max(22,x.path.length/9),q:rest,day:q.day?rest.n:0}; card(); plan(); kick(); }
+    const rest=q.slice(1); rest.day=q.day; rest.n=(q.n||0)+1; sel=x; $('#mapPick').value=x.i; ride={x,p:x.kind==='stop'?Array(40).fill(x.path[0]):x.path,at:0,v:x.kind==='stop'?18:q.day?Math.max(34,x.path.length/5):Math.max(22,x.path.length/9),q:rest,day:q.day?rest.n:0}; card(); plan(); kick(); }
   function go(){ if(!sel?.path||calm) return; ride=null; step([sel]); }
   const halt=()=>{ ride=null; card(); plan(); draw(); };
 
   /* the day: an ordered list of lifts and runs per resort, kept in this browser */
   let DAYS={}; try{ DAYS=JSON.parse(store.get('snowwatch.day'))||{}; }catch(e){}
-  const day=()=>(Array.isArray(DAYS[id])?DAYS[id]:[]).map(k=>M.items.find(x=>x.key===k&&x.path)).filter(Boolean);
-  const keep=l=>{ DAYS[id]=l.map(x=>x.key); store.set('snowwatch.day',JSON.stringify(DAYS)); ride=null; card(); plan(); draw(); };
+  const day=()=>(Array.isArray(DAYS[own()])?DAYS[own()]:[]).map(k=>{ const v=k.startsWith('verbier:'); return D[v?'verbier':own()].items.find(x=>x.key===(v?k.slice(8):k)&&x.path); }).filter(Boolean);
+  const keep=l=>{ DAYS[own()]=l.map(x=>(x.map==='verbier'?'verbier:':'')+x.key); store.set('snowwatch.day',JSON.stringify(DAYS)); ride=null; card(); plan(); draw(); };
   const km=m=>m>=1000?`${(m/1000).toFixed(1)} km`:`${m} m`, dropOf=x=>Math.round(Math.abs(x.top-x.bot)/10)*10, many=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+  const mark=x=>x.kind==='lift'?'🚡':x.kind==='stop'?STOP[x.t][0]:`<i class="lv" style="background:${PISTE[x.l][0]}"></i>`;
   function plan(){
-    const l=day(), runs=l.filter(x=>x.kind==='run'), el=$('#mapDay'), end=l.at(-1)?.path.at(-1), shut=l.filter(x=>state(x)===0).length, playing=!!ride?.day&&going();
+    const l=day(), runs=l.filter(x=>x.kind==='run'), lifts=l.filter(x=>x.kind==='lift'), rests=l.length-runs.length-lifts.length, el=$('#mapDay'), tail=l.at(-1), shut=l.filter(x=>state(x)===0).length, playing=!!ride?.day&&going();
     // what starts close to where the last one ends
-    const near=end?M.items.filter(x=>x.path&&x.title&&x!==l.at(-1)).map(x=>({x,d:Math.hypot(x.path[0][0]-end[0],x.path[0][1]-end[1])})).filter(o=>o.d<13).sort((a,b)=>(state(b.x)||0)-(state(a.x)||0)||a.d-b.d).slice(0,4).map(o=>o.x):[];
-    el.innerHTML=`<h3>🎒 Plan a day</h3><div class="sum">${l.length?`${many(runs.length,'run')}, ${many(l.length-runs.length,'lift')} · ${km(runs.reduce((a,x)=>a+x.m,0))} of skiing · ${runs.reduce((a,x)=>a+dropOf(x),0).toLocaleString('en-GB')} m down${shut?` · ${shut} closed now`:''}`:'Pick a lift or run, then press + Add to day.'}</div>
-      ${l.length?`<ol>${l.map((x,i)=>`<li${playing&&ride.day===i+1?' class="leg"':''}><b>${i+1}</b><button class="nm" data-i="${i}">${x.kind==='lift'?'🚡':`<i class="lv" style="background:${PISTE[x.l][0]}"></i>`} ${x.title}</button><button class="rm" data-rm="${i}" aria-label="Remove ${x.title}">✕</button></li>`).join('')}</ol>`:''}
-      ${near.length?`<div class="next"><span>From there:</span>${near.map(x=>`<button data-add="${x.i}">+ ${x.kind==='lift'?'🚡 ':''}${x.title}${state(x)===0?' (closed)':''}</button>`).join('')}</div>`:''}
+    // (Nendaz and Verbier overlap, so a lift drawn on both maps leads on to runs on either)
+    const close=tail?[...group()].sort((a,b)=>(b===id)-(a===id)).flatMap(m=>{ const t=tail.map===m?tail:D[m].items.find(y=>y.key===tail.key&&y.path), e=t?.path.at(-1); return e?D[m].items.filter(x=>x.path&&x.title&&x.key!==tail.key).map(x=>({x,d:Math.hypot(x.path[0][0]-e[0],x.path[0][1]-e[1])+(m===id?0:.5)})):[]; }).filter((o,i,a)=>o.d<(o.x.kind==='stop'?16:13)&&a.findIndex(p=>p.x.key===o.x.key)===i).sort((a,b)=>(state(b.x)||0)-(state(a.x)||0)||a.d-b.d).map(o=>o.x):[];
+    const over=tail&&group().find(m=>m!==id&&(m===tail.map||D[m].items.some(y=>y.key===tail.key)));
+    const near=[...close.filter(x=>x.kind!=='stop').slice(0,4),...(tail?.kind==='stop'?[]:close.filter(x=>x.kind==='stop').slice(0,2))];
+    el.innerHTML=`<h3>🎒 Plan a day</h3><div class="sum">${l.length?`${many(runs.length,'run')}, ${many(lifts.length,'lift')}${rests?`, ${many(rests,'break')}`:''} · ${km(runs.reduce((a,x)=>a+x.m,0))} of skiing · ${runs.reduce((a,x)=>a+dropOf(x),0).toLocaleString('en-GB')} m down${shut?` · ${shut} closed now`:''}`:'Pick a lift, run or café, then press + Add to day.'}</div>
+      ${l.length?`<ol>${l.map((x,i)=>`<li${playing&&ride.day===i+1?' class="leg"':''}><b>${i+1}</b><button class="nm" data-i="${i}">${mark(x)} ${x.title}</button><button class="rm" data-rm="${i}" aria-label="Remove ${x.title}">✕</button></li>`).join('')}</ol>`:''}
+      ${near.length||over?`<div class="next"><span>From there:</span>${near.map(x=>`<button data-add="${x.map}:${x.i}">+ ${x.kind==='run'?'':mark(x)+' '}${x.title}${x.map!==id?x.map==='verbier'?' (Verbier)':' (Nendaz)':''}${state(x)===0?' (closed)':''}</button>`).join('')}${over?`<button data-swap="${over}">🗺 On to the ${over==='verbier'?'Verbier':'Nendaz'} map</button>`:''}</div>`:''}
       ${l.length?`<div class="acts">${calm?'':`<button class="btn y" data-play>${playing?'❚❚ Stop':'▶ Play the day'}</button>`}<button class="btn alt" data-clear>Clear</button></div>`:''}`;
   }
   $('#mapDay').onclick=e=>{ const b=e.target.closest('button'); if(!b||!M) return; const l=day(), d=b.dataset;
-    if(d.i) choose(l[+d.i],true); else if(d.rm) keep(l.filter((_,i)=>i!==+d.rm)); else if(d.add){ sel=M.items[+d.add]; $('#mapPick').value=sel.i; keep([...l,sel]); }
+    if(d.i) choose(l[+d.i],true); else if(d.rm) keep(l.filter((_,i)=>i!==+d.rm)); else if(d.add){ const [m,i]=d.add.split(':'), x=D[m].items[+i]; if(m!==id) pick(m); choose(x); keep([...l,x]); }
+    else if(d.swap){ const t=D[d.swap].items.find(y=>y.key===l.at(-1).key); pick(d.swap); if(t) choose(t,true); }
     else if('clear' in d) keep([]); else if(ride?.day&&going()) halt(); else { const q=[...l]; q.day=true; ride=null; zoom(Math.max(z,1)); step(q); if(innerWidth<900) sheet.scrollTo({top:0,behavior:'smooth'}); } };
   function card(){
     const x=sel, el=$('#mapCard'); if(!x){ const s=M.items.filter(x=>x.title&&x.kind==='run'&&state(x)), l=M.items.filter(x=>x.kind==='lift'&&state(x));
-      el.innerHTML=`<div><b>${report()?`${many(s.length,'run')} and ${many(l.length,'lift')} open`:'Pick a run'}</b><div class="m">Tap a run or lift on the map</div></div>`; return; }
+      el.innerHTML=`<div><b>${report()?`${many(s.length,'run')} and ${many(l.length,'lift')} open`:'Pick a run'}</b><div class="m">Tap a run, lift or café on the map</div></div>`; return; }
+    if(x.kind==='stop'){ const say=x.t==='fire'?x.w[0].toUpperCase()+x.w.slice(1):STOP[x.t][2]+(x.w?` · ${x.w}`:'');
+      el.innerHTML=`<div><b>${mark(x)} ${x.title}</b><div class="m">${say} · at ${x.h.toLocaleString('en-GB')}\u00a0m${x.d>150?` · ${km(Math.round(x.d/50)*50)} from the runs`:''}</div></div><div class="acts"><button class="btn alt" data-day>+ Add to day</button></div>`; el.querySelector('[data-day]').onclick=()=>keep([...day(),x]); return; }
     const s=state(x), st=s===null?'<span class="mapst">no live status</span>':s===1?'<span class="mapst y">open</span>':s?'<span class="mapst y">partly open</span>':'<span class="mapst n">closed</span>';
-    el.innerHTML=`<div><b>${x.kind==='lift'?'🚡 ':`<i class="lv" style="background:${PISTE[x.l][0]}"></i>`}${x.title||'Unnamed link'}</b><div class="m">${st} ${x.kind==='lift'?x.t:PISTE[x.l][1]} · ${x.off?'':'about '}${km(x.m)} · ${x.kind==='lift'?'climbs':'drops'} ${dropOf(x)} m</div></div>
+    el.innerHTML=`<div><b>${mark(x)} ${x.title||'Unnamed link'}</b><div class="m">${st} ${x.kind==='lift'?x.t:PISTE[x.l][1]} · ${x.off?'':'about '}${km(x.m)} · ${x.kind==='lift'?'climbs':'drops'} ${dropOf(x)} m</div></div>
       <div class="acts">${x.path&&!calm?`<button class="btn y" data-go>${going()?'❚❚ Stop':x.kind==='lift'?'🚡 Ride it':'⛷ Ski it'}</button>`:''}${x.path&&x.title?'<button class="btn alt" data-day>+ Add to day</button>':''}</div>`;
     const b=el.querySelector('[data-go]'), d=el.querySelector('[data-day]'); if(b) b.onclick=()=>going()?halt():go(); if(d) d.onclick=()=>keep([...day(),x]);
   }
-  function choose(x,focus){ const was=ride?.day; sel=x; ride=null; $('#mapPick').value=x?x.i:'';
+  function choose(x,focus){ if(x&&x.map!==id) pick(x.map); const was=ride?.day; sel=x; ride=null; $('#mapPick').value=x?x.i:'';
     if(x&&focus){ const a=x.px.flat(), xs=a.map(p=>p[0]), ys=a.map(p=>p[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
       zoom(Math.max(1,Math.min(2,cv.width/(x1-x0+50)/base(),cv.height/(y1-y0+50)/base())),(x0+x1)/2,(y0+y1)/2); }
     card(); if(was) plan(); draw(); }
@@ -1651,19 +1697,19 @@ const renderMap=(function(){
   // start where the open runs are: on a phone the whole map doesn't fit
   function home(){ const r=M.items.filter(x=>x.kind==='run'&&x.title), on=r.filter(state), a=(on.length?on:r).flatMap(x=>x.long); zoom(1,a.reduce((t,p)=>t+p[0],0)/a.length,a.reduce((t,p)=>t+p[1],0)/a.length); }
   function fill(){ paint();
-    const opt=x=>`<option value="${x.i}">${x.title}${state(x)===0?' (closed)':''}</option>`, named=M.items.filter(x=>x.title), runs=named.filter(x=>x.kind==='run'), num=x=>parseInt(x.ref)||999;
+    const opt=x=>`<option value="${x.i}">${x.kind==='stop'?STOP[x.t][0]+' ':''}${x.title}${state(x)===0?' (closed)':''}</option>`, named=M.items.filter(x=>x.title), runs=named.filter(x=>x.kind==='run'), num=x=>parseInt(x.ref)||999;
     const cmp=(a,b)=>num(a)-num(b)||a.title.localeCompare(b.title), on=runs.filter(x=>state(x)).sort(cmp), off=runs.filter(x=>!state(x)).sort(cmp), v=sel?sel.i:'';
-    $('#mapPick').innerHTML='<option value="">Find a run or lift…</option>'+[['Open runs',on],[on.length?'Other runs':'Runs',off],['Lifts',named.filter(x=>x.kind==='lift').sort((a,b)=>a.title.localeCompare(b.title))]].filter(x=>x[1].length).map(([n,l])=>`<optgroup label="${n}">${l.map(opt).join('')}</optgroup>`).join(''); $('#mapPick').value=v;
-    const d=REPORTS?.[id], tz=RESORTS.find(r=>r.id===id).tz, when=d&&(d.closedHours&&d.lastOpen?.status?d.lastOpen.at:d.fetched), at=when&&new Date(when).toLocaleString('en-GB',{timeZone:tz,weekday:'short',hour:'2-digit',minute:'2-digit'});
-    $('#mapNote').innerHTML=(!d?'Live status isn’t available right now.':!report()?'The lifts have stopped for the day. Open and closed runs come back when they start again.':`Thick runs are open, broken lines are closed, thin lines have no live status. From the resort’s report, ${at}${d.closedHours&&id==='nendaz'?' (lifts are shut for the night)':''}.`)+` ${id==='nendaz'?'Seen from the valley, looking south.':'Seen from the south-west.'} Pixel art, not for finding your way. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.`;
+    $('#mapPick').innerHTML='<option value="">Find a run or lift…</option>'+[['Open runs',on],[on.length?'Other runs':'Runs',off],['Lifts',named.filter(x=>x.kind==='lift').sort((a,b)=>a.title.localeCompare(b.title))],['Food, drinks and fires',named.filter(x=>x.kind==='stop').sort((a,b)=>a.title.localeCompare(b.title))]].filter(x=>x[1].length).map(([n,l])=>`<optgroup label="${n}">${l.map(opt).join('')}</optgroup>`).join(''); $('#mapPick').value=v;
+    const d=REPORTS?.[own()], tz=RESORTS.find(r=>r.id===own()).tz, when=d&&(d.closedHours&&d.lastOpen?.status?d.lastOpen.at:d.fetched), at=when&&new Date(when).toLocaleString('en-GB',{timeZone:tz,weekday:'short',hour:'2-digit',minute:'2-digit'});
+    $('#mapNote').innerHTML=(!d?'Live status isn’t available right now.':!report()?'The lifts have stopped for the day. Open and closed runs come back when they start again.':`Thick runs are open, broken lines are closed, thin lines have no live status. From the resort’s report, ${at}${d.closedHours&&id!=='yllas'?' (lifts are shut for the night)':''}.`)+` ${id==='nendaz'?'Seen from the valley, looking south. Verbier is over the ridge, on the same 4 Vallées lifts.':id==='verbier'?'Seen from Verbier, looking north. Tortin, at the top right, links to Nendaz.':'Seen from the south-west.'} Check that cafés are open before you go. Pixel art, not for finding your way. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.`;
     chips(); card(); plan(); }
-  function chips(){ const lv=[...new Set(M.items.filter(x=>x.kind==='run').map(x=>x.l))].sort(), r=!!report();
-    $('#mapKey').innerHTML=`<button class="only" data-only aria-pressed="${openOnly&&r}"${r?'':' disabled'}>Open only</button>`+lv.map(l=>`<button data-l="${l}" aria-pressed="${!hide.has(l)}"><i style="background:${PISTE[l][0]}"></i>${PISTE[l][1]}</button>`).join(''); }
-  $('#mapKey').onclick=e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; const l=b.dataset.l; if(l===undefined) openOnly=!openOnly; else hide.has(+l)?hide.delete(+l):hide.add(+l);
+  function chips(){ const lv=[...new Set(M.items.filter(x=>x.kind==='run').map(x=>x.l))].sort(), st=Object.keys(STOP).filter(t=>M.items.some(x=>x.t===t&&x.kind==='stop')), r=!!report();
+    $('#mapKey').innerHTML=`<button class="only" data-only aria-pressed="${openOnly&&r}"${r?'':' disabled'}>Open only</button>`+lv.map(l=>`<button data-l="${l}" aria-pressed="${!hide.has(l)}"><i style="background:${PISTE[l][0]}"></i>${PISTE[l][1]}</button>`).join('')+st.map(t=>`<button data-l="${t}" aria-pressed="${!hide.has(t)}"><img alt="" src="${stopIcon(t).toDataURL()}">${STOP[t][1]}</button>`).join(''); }
+  $('#mapKey').onclick=e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; const l=b.dataset.l; if(l===undefined) openOnly=!openOnly; else{ const k=STOP[l]?l:+l; hide.has(k)?hide.delete(k):hide.add(k); }
     if(sel&&!shown(sel)) choose(null); chips(); paint(); draw(); $('#mapKey').querySelector(l===undefined?'[data-only]':`[data-l="${l}"]`).focus(); };
   // taps pick the nearest line; tapping the same spot again tries the next one
   function tap(ev){ const b=cv.getBoundingClientRect(), k=cv.width/b.width, s=scale(), x=((ev.clientX-b.left)*k-cv.width/2)/s+cx, y=((ev.clientY-b.top)*k-cv.height/2)/s+cy, r=14*k/s;
-    const near=M.items.filter(i=>shown(i)&&(i.title||i.kind==='run')).map(i=>({i,d:Math.min(...i.px.flat().map(p=>Math.hypot(p[0]+1-x,p[1]+1-y)))+(i.title?0:r*.5)})).filter(o=>o.d<r).sort((a,b)=>a.d-b.d).slice(0,4).map(o=>o.i);
+    const near=M.items.filter(i=>shown(i)&&(i.kind==='stop'?i.seen:i.title||i.kind==='run')).map(i=>({i,d:Math.min(...i.px.flat().map(p=>Math.hypot(p[0]+1-x,p[1]+1-y)))*(i.kind==='stop'?.45:1)+(i.title?0:r*.5)})).filter(o=>o.d<r).sort((a,b)=>a.d-b.d).slice(0,4).map(o=>o.i);
     const at=near.indexOf(sel); choose(near.length?near[(at+1)%near.length]:null); }
   const P=new Map(); let moved=0, pinch=0;
   cv.onpointerdown=e=>{ P.set(e.pointerId,[e.clientX,e.clientY]); if(P.size===1) moved=0; if(P.size===2){ const [a,b]=[...P.values()]; pinch=Math.hypot(a[0]-b[0],a[1]-b[1])/z; moved=99; } if(M&&(roomy()||P.size>1)) cv.setPointerCapture(e.pointerId); };
@@ -1673,7 +1719,7 @@ const renderMap=(function(){
   cv.onpointerup=e=>{ const had=P.delete(e.pointerId); if(had&&!P.size&&moved<8&&M) tap(e); };
   cv.onpointercancel=e=>P.delete(e.pointerId);
   $('#mapIn').onclick=()=>{ if(M) zoom(z*1.6); }; $('#mapOut').onclick=()=>{ if(M) zoom(z>1.05&&z/1.6<1.1?1:z/1.6); };
-  $('#mapPick').onchange=e=>{ const v=e.target.value, x=v===''?null:M.items[+v]; if(x&&!shown(x)){ hide.delete(x.l); if(!shown(x)) openOnly=false; chips(); paint(); } choose(x,true); };
+  $('#mapPick').onchange=e=>{ const v=e.target.value, x=v===''?null:M.items[+v]; if(x&&!shown(x)){ hide.delete(x.kind==='stop'?x.t:x.l); if(!shown(x)) openOnly=false; chips(); paint(); } choose(x,true); };
   $('#mapLuck').onclick=()=>{ if(!M) return; const all=M.items.filter(x=>x.kind==='run'&&x.path&&x.title&&x!==sel&&x.path.length>25&&shown(x)), on=all.filter(state), l=on.length?on:all; if(!l.length) return; choose(l[Math.floor(Math.random()*l.length)],true); go(); };
   document.querySelectorAll('#mapSeg button').forEach(b=>b.onclick=()=>pick(b.dataset.m));
 
@@ -1687,7 +1733,7 @@ const renderMap=(function(){
   dlg.addEventListener('close',()=>{ vis=false; busy=false; ride=null; document.documentElement.style.overflow=''; if(M){ card(); plan(); } });
   dlg.addEventListener('cancel',e=>{ e.preventDefault(); close(); });
   dlg.addEventListener('click',e=>{ if(e.target===dlg) close(); });
-  $('#mapBtn').onclick=open; $('#mapClose').onclick=close;
+  $('#mapBtn').onclick=open; $('#mapClose').onclick=close; window.skiMap={open,close};
   new ResizeObserver(()=>{ if(M&&vis){ size(); draw(); } }).observe(box);
   document.fonts?.ready.then(()=>draw());
   pick(id);
@@ -1841,7 +1887,6 @@ let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{Objec
 
 /* sledging cats: original pixel sprites, one run every few seconds along the bottom of the screen */
 (function(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cv=$('#cats'),ctx=cv.getContext('2d');
   const BODY=[
     ".kak.......kaeaaaaeak.....",
@@ -1883,6 +1928,8 @@ let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{Objec
     rows.forEach((r,y)=>[...r].forEach((ch,x)=>{ if(pal[ch]){ g.fillStyle=pal[ch]; g.fillRect(x*sc,y*sc,sc,sc); } }));
     return o;
   };
+  window.catSprite=(n,sc)=>sprite(CATS[n],sc);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let W,H,runs=[],spray=[];
   const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;}; rs(); addEventListener('resize',rs);
   function launch(){
@@ -1918,6 +1965,58 @@ let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{Objec
   $('h1').addEventListener('click',()=>{ if(runs.length<4) launch(); });
 })();
 
+/* ------------------------------------------------------------------ the tour: a sledge cat shows you round
+   Each step points at something real on the page and opens the map or the Arrange panel when it needs them. */
+const TOUR=[
+  {on:['#arrive .arr .scene','#arrive .arr .scrub'], c:'#ff5fa2', h:'Snow on your trip', p:'The skier stands in the snow we expect on your first day. Drag the slider to watch it pile up from now until then.'},
+  {on:['#elevSeg'], c:'#29c4ff', h:'Village or mountain', p:'It can be bare at the door and deep up top. Switch here and the weather and charts follow.'},
+  {on:['.resort [data-panel="season"]'], c:'#3ee6a8', h:'Is it a good winter?', p:'The solid line is this winter and the dashed one is last winter. Solid on top means more snow than last year. The yellow strip is your trip.'},
+  {on:['.resort [data-panel="forecast"]'], c:'#ffd23f', h:'What falls next', p:'New snow for each of the next 8 days. Big numbers just before you travel mean soft, fresh runs.'},
+  {on:['#sun'], c:'#ff8a3d', h:'Hours of light', p:'Days are short in Lapland and longer in the Alps. See when the sun is up, so you can plan your skiing around it.'},
+  {in:'map', on:['.mapbox'], c:'#29c4ff', h:'The ski map', p:'Thick runs are open and broken lines are closed. Tap a run, then press Ski it to watch it.'},
+  {in:'map', on:['#mapKey'], wide:'.mapbox', c:'#ff5fa2', h:'Hot chocolate, lunch, fires', p:'Cups are cafés, bowls are lunch and flames are places with a fire. Tap a button to hide or show them.'},
+  {in:'map', on:['#mapDay'], c:'#3ee6a8', h:'Plan a day', p:'Add lifts, runs and stops in order, then press Play. A Swiss day can cross from Nendaz to Verbier and back.'},
+  {in:'arr', on:['.ord[data-group="page"]'], c:'#ffd23f', h:'Make it yours', p:'Use the arrows to move what you like best to the top. Try it now! It stays that way in this browser, and Reset puts it back.'},
+  {end:true, c:'#ff5fa2', h:'That’s it. Wheee!', p:'Press Tour to see me again. Tap the big title and one of us will sledge past.'},
+];
+(function(){
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, el=document.createElement('div'); el.id='tour'; el.hidden=true;
+  el.innerHTML=`<div class="spot"></div><div class="tb" role="dialog" aria-labelledby="tourH" aria-describedby="tourP"><canvas class="tc" aria-hidden="true"></canvas>
+    <div class="tx" aria-live="polite"><h2 id="tourH"></h2><p id="tourP"></p></div><div class="tf"><span class="dots" aria-hidden="true"></span><button class="btn skip"></button><button class="btn alt back">Back</button><button class="btn y next"></button></div></div>`;
+  document.body.append(el);
+  const q=s=>el.querySelector(s), spot=q('.spot'), tb=q('.tb'), cat=q('.tc'); let at=-2, raf=0, busy=false, came=null;   // -2 off, -1 the invitation
+  const doll=n=>{ const s=catSprite(n,4); cat.width=s.width; cat.height=s.height; cat.getContext('2d').drawImage(s,0,0); if(!calm) cat.animate([{transform:'translateX(-70vw) rotate(4deg)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:620,easing:'steps(14)'}); };
+  const parts=()=>[...(TOUR[at]?.on||[]),...(TOUR[at]?.wide&&innerWidth>=900?[TOUR[at].wide]:[])].map(s=>(el.parentElement===document.body?document:el.parentElement).querySelector(s)).filter(e=>e&&e.getClientRects().length);
+  function box(){ const r=parts().map(e=>e.getBoundingClientRect()); if(!r.length) return null; return {l:Math.min(...r.map(a=>a.left)),t:Math.min(...r.map(a=>a.top)),r:Math.max(...r.map(a=>a.right)),b:Math.max(...r.map(a=>a.bottom))}; }
+  function place(){ const b=box(), H=innerHeight; if(!b){ spot.style.cssText='left:50%;top:50%;width:0;height:0;border:0'; tb.classList.remove('up'); return; }
+    const l=Math.max(4,b.l-7), t=Math.max(4,b.t-7), r=Math.min(innerWidth-4,b.r+7), m=Math.min(H-4,b.b+7); spot.style.cssText=`left:${l}px;top:${t}px;width:${Math.max(0,r-l)}px;height:${Math.max(0,m-t)}px`;
+    // the cat sits at the bottom unless that would hide what it points at
+    const h=tb.offsetHeight+26, low=Math.max(0,Math.min(H,b.b)-(H-h)), high=Math.max(0,h-Math.max(0,b.t)); tb.classList.toggle('up',low>high+30); }
+  function look(){ const b=box(), p=parts(); if(!b) return; const sc=p[0].closest('.sheet,dialog'), room=innerHeight-tb.offsetHeight-40, d=b.t-Math.max(sc?30:14,(room-(b.b-b.t))/2); (sc||window).scrollBy({top:d,behavior:calm?'auto':'smooth'}); }
+  const follow=()=>{ place(); if(at>-2) raf=requestAnimationFrame(follow); };
+  async function where(w){   // bring the tour into the panel it talks about: everything outside an open dialog can't be clicked
+    const now=el.parentElement.id==='mapDlg'?'map':el.parentElement.id==='arrDlg'?'arr':undefined; if(now===w) return;
+    document.body.append(el); if(now==='map') await skiMap.close(); if(now==='arr') $('#arrDlg').close();
+    if(w==='map'){ await skiMap.open(); if($('#mapDlg').open) $('#mapDlg').append(el); } if(w==='arr'){ $('#arrBtn').click(); $('#arrDlg').append(el); } }
+  async function show(n){ if(busy) return; busy=true; at=n; const s=TOUR[n]; tb.classList.toggle('ask',n<0); spot.hidden=n<0;
+    if(n<0){ q('h2').textContent='Hei! I’m Pulla.'; q('p').textContent='First time here? Hop on and I’ll show you round. It takes about a minute.'; tb.style.setProperty('--tc','#ffd23f'); }
+    else{ await where(s.in); if(at!==n){ busy=false; return; } q('h2').textContent=s.h; q('p').textContent=s.p; tb.style.setProperty('--tc',s.c); }
+    q('.dots').innerHTML=n<0?'':TOUR.map((_,i)=>`<i class="${i===n?'on':i<n?'was':''}"></i>`).join('');
+    q('.skip').textContent=n<0?'No thanks':'Skip'; q('.skip').hidden=!!s?.end; q('.back').hidden=n<1; q('.next').textContent=n<0?'Show me':s.end?'Let me look':'Next';
+    doll(n<0?1:[1,3,0,6,2,5,4,1,3,0][n%10]); busy=false; if(n>=0){ look(); q('.next').focus({preventScroll:true}); }
+    if(s?.end) scrollTo({top:0,behavior:calm?'auto':'smooth'});
+    if(s?.end&&!calm){ for(let i=0;i<3;i++) setTimeout(()=>window.launchCat?.(),i*500); snow(); } }
+  function snow(){ for(let i=0;i<46;i++){ const f=document.createElement('i'); f.className='fl'; const z=4+Math.floor(Math.random()*3)*4; f.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;background:${['#fff','#ffd23f','#ff5fa2','#3ee6a8','#29c4ff'][i%5]}`; el.append(f);
+      f.animate([{transform:'translateY(-5vh)'},{transform:`translate(${Math.random()*80-40}px,105vh)`}],{duration:1800+Math.random()*1800,delay:Math.random()*700,easing:'steps(40)',fill:'both'}).finished.then(()=>f.remove(),()=>f.remove()); } }
+  async function stop(){ if(at===-2) return; at=-2; cancelAnimationFrame(raf); store.set('snowwatch.tour','1'); await where(); if(at!==-2) return; el.hidden=true; came?.focus?.({preventScroll:true}); came=null; }
+  function start(n){ came=document.activeElement; el.hidden=false; cancelAnimationFrame(raf); show(n); follow(); }
+  q('.next').onclick=()=>TOUR[at]?.end?stop():show(at+1); q('.back').onclick=()=>show(at-1); q('.skip').onclick=stop;
+  addEventListener('keydown',e=>{ if(at>-2&&e.key==='Escape') stop(); },true);
+  for(const d of ['#mapDlg','#arrDlg']) $(d).addEventListener('close',()=>{ if(el.parentElement===$(d)){ document.body.append(el); stop(); } });   // closed by hand
+  $('#tourBtn').onclick=()=>start(0);
+  window.tourInvite=()=>{ if(at===-2&&!store.get('snowwatch.tour')&&!document.querySelector('dialog[open]')) start(-1); };
+})();
+
 (async()=>{
   try{ const cj = await fetch(LIVE?'/data/cams.json':'data/cams.json',{cache:'no-store'}).then(x=>x.ok?x.json():null);
     for(const r of RESORTS) for(const cm of r.cams.list) if(cm.key && cj?.[r.id]?.[cm.key]) cm.id = cj[r.id][cm.key]; }catch(e){}
@@ -1925,6 +2024,7 @@ let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{Objec
   RESORTS.forEach(r=>$('#grid').appendChild(shell(r)));
   applyLayout();
   loadAll();
+  setTimeout(tourInvite,3500);
   setInterval(loadAll, 15*60*1000);
   // phones pause timers in the background: catch up when the page is opened again
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden && Date.now()-lastLoad > 15*60*1000) loadAll(); });
