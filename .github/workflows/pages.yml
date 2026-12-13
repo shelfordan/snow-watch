@@ -38,6 +38,9 @@ jobs:
       - run: python build_station_data.py
       - run: python build_cams.py   # current Ylläs live-stream links
       - run: python build_resorts.py   # lifts/slopes open + resort snow reports
+      - run: python snow_alert.py   # phone message after a big snowfall
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
       - name: Assemble site
         run: |
           mkdir -p _site/data

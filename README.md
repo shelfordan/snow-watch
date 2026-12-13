@@ -38,3 +38,7 @@ Past winters don't change, so refresh it by hand once a year, after April (first
 ## Ski maps
 
 `skimap.json` and `skimap-*.png` are drawn by `build_skimap.py` from OpenStreetMap (© OpenStreetMap contributors, ODbL) and Terrain Tiles on AWS. Run it by hand when a resort adds or renames a run or lift (`pip install numpy pillow`, then `python build_resorts.py && python build_skimap.py`) and commit the result; it lists anything it couldn't tie to the live report. Open and closed come from `status` in `data/resorts.json`, refreshed on every build.
+
+## Big snowfall alert
+
+`snow_alert.py` runs with every refresh and sends a phone message through [ntfy](https://ntfy.sh) when the measured depth rises 20 cm in 24 hours on the Nendaz slopes, or 10 cm at Ylläs. Between 22:00 and 07:00 UTC it waits for the morning. The channel name is the `NTFY_TOPIC` repository secret; keep it out of the code. To stop the messages, delete that secret.
