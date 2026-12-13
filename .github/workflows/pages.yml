@@ -41,7 +41,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site/data
-          cp index.html history.json manifest.webmanifest _site/
+          cp index.html history.json skimap.json skimap-*.png manifest.webmanifest _site/
           cp -r icons _site/
           cp data/*.json _site/data/ || true
       - uses: actions/upload-pages-artifact@v3

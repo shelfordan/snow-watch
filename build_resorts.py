@@ -12,6 +12,7 @@ import json
 import pathlib
 import re
 import sys
+import unicodedata
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -39,11 +40,18 @@ def num(v):
         return None
 
 
+def key(*parts):
+    """Plain-ASCII key that ties a lift or slope in a report to the same one in skimap.json."""
+    t = unicodedata.normalize("NFKD", "/".join(parts)).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9/]+", "-", t.replace("'", "-")).strip("-").replace("-/", "/").replace("/-", "/")
+
+
 def yllas():
     page = get("https://yllas.fi/")
     i = page.index('"weatherdataFromAPI":') + len('"weatherdataFromAPI":')
     wx, _ = json.JSONDecoder().raw_decode(page[i:])
     sd = wx.get("snowdepth", {})
+    status = {}   # every named lift and numbered slope, for the ski map
     lifts_open, lifts_total, slopes_open, slopes_total, open_lifts, stamps = 0, 0, 0, 0, [], []
     for side, prefix in (("isoyllas", "iy"), ("yllasski", "ys")):
         js = get(f"https://www.panoraama.com/yllas/huolto/{side}_scripti.php?vmu=8")
@@ -53,6 +61,8 @@ def yllas():
         for k, name in v.items():
             m = re.fullmatch(prefix + r"_(\d+)_hi_nimi", k)
             if m and name.strip():
+                is_open = v.get(f"{prefix}_{m.group(1)}_hi_avoinna", "").lower() == "avoinna"
+                status[key("lift", prefix, name)] = is_open
                 lifts_total += 1
                 if v.get(f"{prefix}_{m.group(1)}_hi_avoinna", "").lower() == "avoinna":
                     lifts_open += 1
@@ -60,6 +70,8 @@ def yllas():
             m = re.fullmatch(prefix + r"_(\d+)_nimi", k)
             if m and name.strip():
                 length = v.get(f"{prefix}_{m.group(1)}_pituus", "").lower()
+                if length or prefix == "ys":   # rows without a length on this side are summer bike trails
+                    status.setdefault(key("run", v.get(f"{prefix}_{m.group(1)}", "")), v.get(f"{prefix}_{m.group(1)}_avoinna", "").lower() == "avoinna")
                 if "siirtym" in length or not re.search(r"\d", length):   # skip transfer routes and play areas
                     continue
                 slopes_total += 1
@@ -73,6 +85,7 @@ def yllas():
         "depth": {"cm": depth, "where": "resort sensor, Äkäslompolo", "time": sd.get("Ski_Resort_Akaslompolo_ts")} if depth is not None else None,
         "lifts": {"open": lifts_open, "total": lifts_total, "names": open_lifts},
         "slopes": {"open": slopes_open, "total": slopes_total},
+        "status": status,
     }
 
 
@@ -98,29 +111,35 @@ def nendaz():
     lifts_hdr = next(k for k, x in enumerate(toks) if x.startswith("Lifts ("))
     slopes_hdr = next(k for k, x in enumerate(toks) if x.startswith("Slopes ("))
     regions = {"Mont Fort", "Verbier", "Savoleyres", "Bruson", "Nendaz", "Thyon", "Veysonnaz"}
+    status, area = {}, ""   # all of 4 Vallées, for the ski map
     lifts, on = [], False
     k = lifts_hdr + 1
     while k < slopes_hdr:
         x = toks[k]
         if x.startswith("@S"):
+            status[key("lift", area, toks[k + 1])] = x[2:] == "1"
             if on:
                 lifts.append((toks[k + 1], x[2:] == "1"))
             k += 2
             continue
         if x in regions:
-            on = x == "Nendaz"
+            on, area = x == "Nendaz", x
         k += 1
-    slopes, on = [], False
+    slopes, on, area = [], False, ""
     k = slopes_hdr + 1
     while k < len(toks):
         x = toks[k]
         if x.startswith("@S"):
+            if area:
+                status[key("run", area, toks[k + 1])] = x[2:] == "1"
             if on:
                 slopes.append((toks[k + 1], x[2:] == "1"))
             k += 2
             continue
         if x.endswith(": Slopes") or x.endswith(": Freeride slopes"):
-            on = x == "Nendaz: Slopes"
+            on, area = x == "Nendaz: Slopes", x.split(":")[0]
+        elif x.startswith("Connection slopes"):
+            area = ""
         elif on and not x.startswith("@S") and (x.startswith("Legend") or x.startswith("Hiking") or x.startswith("Cross")):
             break
         k += 1
@@ -137,6 +156,7 @@ def nendaz():
         "avalanche": aval,
         "lifts": {"open": sum(o for _, o in lifts), "total": len(lifts), "names": [n for n, o in lifts if o]},
         "slopes": {"open": sum(o for _, o in slopes), "total": len(slopes)},
+        "status": status,
     }
 
 
@@ -160,7 +180,7 @@ def add_times(d, prev, local):
     if d["closedHours"]:
         last = prev.get("lastOpen")
     elif d["lifts"]["open"]:
-        last = {"at": d["fetched"], "lifts": d["lifts"], "slopes": d["slopes"]}
+        last = {"at": d["fetched"], "lifts": d["lifts"], "slopes": d["slopes"], "status": d.get("status")}
     else:
         last = None   # shut during the day: a genuine 0
     if last:

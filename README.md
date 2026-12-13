@@ -34,3 +34,7 @@ then open http://localhost:8765 (serves the page and the SLF data live).
 `history.json` holds past winters' daily measured depth at the stations. The page combines it with
 today's reading and the 7-day snowfall forecast to estimate the depth on the trip dates.
 Past winters don't change, so refresh it by hand once a year, after April (first copy the season's readings from the live `data/yllas-sensor.json` into `yllas-sensor.json`): `python build_history.py`.
+
+## Ski maps
+
+`skimap.json` and `skimap-*.png` are drawn by `build_skimap.py` from OpenStreetMap (© OpenStreetMap contributors, ODbL) and Terrain Tiles on AWS. Run it by hand when a resort adds or renames a run or lift (`pip install numpy pillow`, then `python build_resorts.py && python build_skimap.py`) and commit the result; it lists anything it couldn't tie to the live report. Open and closed come from `status` in `data/resorts.json`, refreshed on every build.
