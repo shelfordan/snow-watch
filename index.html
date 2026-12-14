@@ -6,7 +6,8 @@
 <title>Snow Watch · Ylläs &amp; Nendaz</title>
 <meta name="claude:search" content="A playful pixel-art snow dashboard comparing two ski resorts, Ylläs in Finnish Lapland and Nendaz in Switzerland. Shows current weather, measured snow depth, season snowfall against last season, an 8-day forecast, a recap or countdown for your own trip dates and CCTV-style webcam stills. Retro game look with chunky outlined cards, pixel fonts and animated pixel scenery.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@500;700;800;900&family=Silkscreen&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Silkscreen&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/jersey10.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2b1652">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -14,11 +15,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
 <style>
+/* Jersey 10 (SIL Open Font License): its letters are small for their size, so scale it here. One weight only: never fake a bold */
+@font-face{font-family:"Jersey 10";src:url(fonts/jersey10.woff2) format("woff2");font-weight:100 900;font-display:swap;size-adjust:134%}
 :root{
   --ink:#1b1340; --cream:#fff8e7; --cream2:#fff1cf; --text:#1b1340; --muted:#6b5f8f; --dim:#9a8fb8;
   --pink:#ff5fa2; --yellow:#ffd23f; --mint:#3ee6a8; --cyan:#29c4ff; --violet:#8a5cff; --orange:#ff8a3d;
   --up:#14a86a; --down:#e83f6f; --line:var(--ink); --radius:14px;
-  --pix:"Silkscreen","VT323",ui-monospace,monospace; --fat:"Bagel Fat One","Shrikhand",ui-rounded,system-ui,sans-serif; --body:"Nunito",ui-rounded,"Segoe UI",system-ui,sans-serif;
+  --pix:"Silkscreen","VT323",ui-monospace,monospace; --fat:"Bagel Fat One","Shrikhand",ui-rounded,system-ui,sans-serif; --body:"Jersey 10",ui-rounded,"Segoe UI",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;color:var(--text);font-family:var(--body);-webkit-font-smoothing:antialiased}
@@ -355,7 +358,7 @@ footer a{color:var(--violet)}
 .stat .ly a{color:var(--ink);font-weight:800}
 @media (max-width:600px){
   .trip-grid{grid-template-columns:1fr 1fr}
-  .stat .v{font-size:30px}
+  .stat .v{font-size:26px}
   .osd.tr,.osd.br{display:none}
   .fc{gap:3px}.fcd .i{font-size:18px}
   .cmp-rows{grid-template-columns:1fr}
@@ -796,7 +799,7 @@ ${r.id==='yllas'?`
     </div>
 
     <div class="card pad" data-panel="cams">
-      <h3><span><span class="rec"></span>Live cams</span><span style="text-transform:none;letter-spacing:0;font-family:ui-monospace,monospace;font-size:11px" data-f="camstatus"></span></h3>
+      <h3><span><span class="rec"></span>Live cams</span><span style="text-transform:none;letter-spacing:0;font-family:var(--pix);font-size:10px" data-f="camstatus"></span></h3>
       <div class="camtabs" data-f="camtabs"></div>
       <div class="cctv" data-f="cctv">
         <img alt="Webcam view" data-f="camimg"><iframe data-f="camframe" hidden allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="interact-hint" data-f="camhint" hidden></div>
