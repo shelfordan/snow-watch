@@ -6,7 +6,7 @@
 <title>Snow Watch · Ylläs &amp; Nendaz</title>
 <meta name="claude:search" content="A playful pixel-art snow dashboard comparing two ski resorts, Ylläs in Finnish Lapland and Nendaz in Switzerland. Shows current weather, measured snow depth, season snowfall against last season, an 8-day forecast, a recap or countdown for your own trip dates and CCTV-style webcam stills. Retro game look with chunky outlined cards, pixel fonts and animated pixel scenery.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Silkscreen&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <link rel="preload" href="fonts/jersey10.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2b1652">
@@ -21,7 +21,7 @@
   --ink:#1b1340; --cream:#fff8e7; --cream2:#fff1cf; --text:#1b1340; --muted:#6b5f8f; --dim:#9a8fb8;
   --pink:#ff5fa2; --yellow:#ffd23f; --mint:#3ee6a8; --cyan:#29c4ff; --violet:#8a5cff; --orange:#ff8a3d;
   --up:#14a86a; --down:#e83f6f; --line:var(--ink); --radius:14px;
-  --pix:"Silkscreen","VT323",ui-monospace,monospace; --fat:"Bagel Fat One","Shrikhand",ui-rounded,system-ui,sans-serif; --body:"Jersey 10",ui-rounded,"Segoe UI",system-ui,sans-serif;
+  --pix:"Silkscreen","VT323",ui-monospace,monospace; --fat:"Jersey 10",ui-rounded,system-ui,sans-serif; --body:"Jersey 10",ui-rounded,"Segoe UI",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;color:var(--text);font-family:var(--body);-webkit-font-smoothing:antialiased}
@@ -177,7 +177,7 @@ h1 em{font-style:normal;color:var(--mint)}
 .chip:nth-child(5n+1){background:#e6fff4}.chip:nth-child(5n+2){background:#fff4cc}.chip:nth-child(5n+3){background:#ffe3ef}.chip:nth-child(5n+4){background:#e0f4ff}.chip:nth-child(5n+5){background:#efe6ff}
 
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.stat{padding:14px 14px 14px}
+.stat{padding:14px 14px 14px}.stat:has(.depthgauge){padding-right:28px}
 .stat:nth-child(1){background:#e0f4ff}.stat:nth-child(2){background:#fff4cc}.stat:nth-child(3){background:#ffe3ef}
 .stat .k{font-family:var(--pix);font-size:11px}
 .stat .v{font-family:var(--fat);font-size:40px;line-height:1;margin-top:6px}
@@ -186,7 +186,7 @@ h1 em{font-style:normal;color:var(--mint)}
 .delta.up{background:var(--mint)}
 .delta.down{background:#ff9bb8}
 .delta.flat{background:#fff}
-.stat .ly{font-size:11px;color:var(--muted);margin-top:6px;font-weight:700;padding-right:14px}
+.stat .ly{font-size:11px;color:var(--muted);margin-top:6px;font-weight:700}
 .depthgauge{position:absolute;right:10px;top:12px;bottom:12px;width:12px;border:2px solid var(--ink);border-radius:4px;background:#fff;overflow:hidden}
 .depthgauge i{position:absolute;bottom:0;left:0;right:0;background:repeating-linear-gradient(0deg,#fff 0 4px,#bfe6ff 4px 8px);border-top:2px solid var(--ink);transition:height 1.4s cubic-bezier(.2,1.4,.4,1)}
 .depthgauge u{position:absolute;left:0;right:0;height:3px;background:var(--pink);text-decoration:none}
@@ -214,7 +214,7 @@ svg.chart{width:100%;height:230px;display:block;overflow:visible}
 .tg{background:#fff;border-radius:10px;padding:10px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .tg:nth-child(1){background:#e0f4ff}.tg:nth-child(2){background:#e6fff4}.tg:nth-child(3){background:#fff4cc}.tg:nth-child(4){background:#efe6ff}
 .tg .k{font-family:var(--pix);font-size:10px}
-.tg .v{font-family:var(--fat);font-size:22px;margin-top:4px}
+.tg .v{font-family:var(--fat);font-size:20px;margin-top:4px;white-space:nowrap;letter-spacing:-.02em}
 .tripbars{display:flex;gap:5px;align-items:flex-end;height:74px;margin-top:14px}
 .tripbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--pix);font-size:10px}
 .tripbars i{width:100%;max-width:26px;background:var(--violet);border:2px solid var(--ink);border-bottom:0;min-height:3px}
@@ -358,7 +358,7 @@ footer a{color:var(--violet)}
 .stat .ly a{color:var(--ink);font-weight:800}
 @media (max-width:600px){
   .trip-grid{grid-template-columns:1fr 1fr}
-  .stat .v{font-size:26px}
+  .stat .v{font-size:28px}.stats{gap:10px}.stat,.stat:has(.depthgauge){padding:12px 9px}.stat .tag{margin-left:0}.depthgauge{display:none}
   .osd.tr,.osd.br{display:none}
   .fc{gap:3px}.fcd .i{font-size:18px}
   .cmp-rows{grid-template-columns:1fr}
