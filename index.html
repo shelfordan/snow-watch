@@ -63,10 +63,49 @@ h1 em{font-style:normal;color:var(--mint)}
 .card h3 .seg button{padding:9px 10px;font-size:11px;text-shadow:none}
 
 .mapbox{position:relative;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:#96c8f0}
-.mapbox canvas{display:block;width:100%;cursor:pointer;touch-action:pan-y}
-.mapbox canvas.zoomed{touch-action:none;cursor:grab}
-.mapzoom{position:absolute;right:8px;top:8px;display:grid;gap:5px}
-.mapzoom button{all:unset;cursor:pointer;width:40px;height:40px;text-align:center;font-family:var(--pix);font-size:18px;background:var(--cream);border:2px solid var(--ink);border-radius:8px}
+.mapbox canvas{display:block;width:100%;cursor:grab;touch-action:none;user-select:none;-webkit-touch-callout:none}
+.mapbox canvas:active{cursor:grabbing}
+.mapview{min-width:0}
+#mapDlg button,#placesDlg button{touch-action:manipulation}
+.mapzoom{display:flex;gap:6px;margin-top:8px}
+.mapzoom button{all:unset;box-sizing:border-box;cursor:pointer;min-width:44px;min-height:44px;flex:1;text-align:center;font:18px var(--body);background:var(--cream);border:2px solid var(--ink);border-radius:8px;box-shadow:2px 2px 0 var(--ink)}
+.mapzoom #mapPlaces{flex:1.6;background:var(--mint)}
+.mapzoom #mapDetails{flex:1.4;background:var(--yellow)}
+#mapBack{display:none}
+@media(min-width:900px){#mapDetails{display:none}}
+@media(max-width:899px){
+  .sheet.scrolled #mapBack{display:block}
+  .mapzoom{gap:3px}
+  .mapzoom button{font-size:16px;white-space:nowrap}
+  .mapzoom #mapPlaces{min-width:60px}
+  .mapzoom #mapDetails{min-width:52px}
+  .sheet .maphead{position:sticky;top:0;z-index:4;background:#ffefc9}
+  .sheet{scroll-padding-top:126px}
+}
+@media(max-height:500px){
+  #mapDlg .sheet .maphead{position:static}
+  #mapDlg .sheet .in{padding-top:4px}
+  #mapDlg .maphead{margin-bottom:5px}
+  .mapview{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:8px}
+  .mapzoom{margin:0;flex-direction:column}
+  .mapzoom button{flex:1!important;min-height:40px}
+  .mapbox{align-self:start}
+  .sheet{scroll-padding-top:8px}
+}
+#placesDlg{padding:0;max-height:82vh;max-height:82dvh;overscroll-behavior:contain}
+#placesDlg header{position:sticky;top:0;padding:12px;background:var(--cream2);border-bottom:3px solid var(--ink)}
+#placesDlg .row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#placesDlg h2{margin:0}
+#placesDlg input{font:16px var(--body);margin:8px 0}
+#placesDlg .chips{gap:5px}
+#placesDlg .chips button{font:16px var(--body);min-height:38px;padding:5px 8px;background:white}
+#placesDlg .chips button[aria-pressed=true]{background:var(--yellow)}
+#togglePlaces{margin:10px 10px 0;width:calc(100% - 20px);text-align:center}
+#placeList{padding:10px;display:grid;gap:8px}
+#placeList button{display:flex;align-items:center;gap:12px;background:white;color:var(--ink);text-align:left;border:2px solid;border-radius:10px;box-shadow:2px 2px 0 var(--ink);padding:9px;cursor:pointer;font:18px/1.1 var(--body);overflow-wrap:anywhere}
+#placeList small{display:block;color:var(--muted);margin-top:4px;font-size:15px}
+#placeList img{width:28px;image-rendering:pixelated}
+@media(max-height:500px){#placesDlg header{position:static}}
 .mapzoom button:hover{background:var(--yellow)}.mapzoom button:disabled{opacity:.45;cursor:default;background:var(--cream)}
 .mapzoom button:focus-visible,.mapbox canvas:focus-visible{outline:3px solid var(--cyan);outline-offset:-3px}
 .mapcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:12px 14px;box-shadow:4px 4px 0 var(--ink);min-height:62px}
@@ -327,7 +366,7 @@ dialog input{width:100%;background:#fff;border:2px solid var(--ink);color:var(--
 .maphead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .maphead h2{margin:0 auto 0 0}
 .mapcols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
-@media (min-width:900px){.mapcols{grid-template-columns:minmax(0,1fr) 350px}.mapcols .mapbox{position:sticky;top:14px}}
+@media (min-width:900px){.mapcols{grid-template-columns:minmax(0,1fr) 350px}.mapcols .mapview{position:sticky;top:14px}}
 .mapside{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 .mapside .mapcard{grid-template-columns:minmax(0,1fr)}
 .mapside .anote{margin:0}
@@ -440,8 +479,7 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
   .stat .ly,.sbox .ssub,.arr-tiles>div,.arr .cmpl,.fcd .t{font-size:15px}
   .scene .hud{font-size:10px;padding:3px 5px}
   .camtabs{padding-bottom:9px}
-  .maphead{position:sticky;top:0;z-index:4;background:#ffefc9;padding:5px 0}
-  .sheet{scroll-padding-top:126px}
+  .maphead{padding:5px 0}
   .mappick select{font-size:16px}
   .mapcard .m,.day .sum{font-size:15px}
   .chips button{min-height:42px}
@@ -557,6 +595,7 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
 <dialog id="newsDlg" aria-labelledby="newsTitle">
   <h2 id="newsTitle">✦ What’s new</h2>
   <div>
+    <article><h3>Explore the map</h3><p>Drag to pan, pinch to zoom and tap Fit for the whole resort. Tap a numbered icon or search Places for cafés, lunch, bars and fires.</p></article>
     <article><h3>Pick a day</h3><p>Tap or drag across a chart. The date and snow numbers stay put when you lift your finger. Use ‹ and › to move one day.</p></article>
     <article><h3>Phone shortcuts</h3><p>Tap a resort in the snow bar or use Jump to reach the map, forecasts and cameras. Tap a forecast day for details.</p></article>
     <article><h3>Reading the snow</h3><p>Station depths show when they were read. “Est.” marks gaps filled from a nearby gauge. Season snowfall counts through yesterday.</p></article>
@@ -564,15 +603,34 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
   <form method="dialog"><button class="btn y" autofocus>Got it</button></form>
 </dialog>
 
+<dialog id="placesDlg" aria-labelledby="placesTitle">
+  <header>
+    <div class="row"><h2 id="placesTitle">Places</h2><button class="btn" id="placesClose" aria-label="Close places" autofocus>✕</button></div>
+    <input id="placeSearch" type="search" placeholder="Find a place…" aria-label="Find a place">
+    <div class="chips" id="placeTypes" role="group" aria-label="Type of place"></div>
+  </header>
+  <button type="button" class="btn y" id="togglePlaces">Hide place markers</button>
+  <div id="placeList"></div>
+</dialog>
+
 <dialog id="mapDlg" aria-labelledby="skimapTitle">
   <div class="roll"></div>
   <div class="sheet"><div class="in">
     <div class="maphead"><h2 id="skimapTitle">Ski map</h2>
       <div class="seg" id="mapSeg"><button data-m="yllas">Ylläs</button><button data-m="nendaz">Nendaz</button><button data-m="verbier">Verbier</button></div>
+      <button class="btn y" id="mapBack">↑ Map</button>
       <button class="btn" id="mapClose" aria-label="Roll up the map">✕</button></div>
     <div class="mapcols">
-      <div class="mapbox"><canvas id="mapCv" role="img" aria-label="Pixel ski map. Use the list to pick a run or lift."></canvas>
-        <div class="mapzoom"><button id="mapIn" aria-label="Zoom in">+</button><button id="mapOut" aria-label="Zoom out">−</button></div></div>
+      <div class="mapview">
+        <div class="mapbox"><canvas id="mapCv" tabindex="0" role="img" aria-label="Pixel ski map. Arrow keys pan, plus and minus zoom, Home fits the map. Use the lists to choose a place or run."></canvas></div>
+        <div class="mapzoom">
+          <button id="mapOut" aria-label="Zoom out">−</button>
+          <button id="mapIn" aria-label="Zoom in">+</button>
+          <button id="mapFit" aria-label="Fit whole resort">Fit</button>
+          <button id="mapPlaces" aria-haspopup="dialog">Places</button>
+          <button id="mapDetails">Info ↓</button>
+        </div>
+      </div>
       <div class="mapside">
         <div id="mapStamp"></div>
         <div class="mapcard" id="mapCard" aria-live="polite"></div>
@@ -1760,7 +1818,7 @@ document.querySelectorAll('#elevSeg button').forEach(b=>{
 document.querySelectorAll('#battleSeg button').forEach(b=>b.onclick=()=>{BATTLE=b.dataset.m;document.querySelectorAll('#battleSeg button').forEach(x=>selectButton(x,x===b));renderBattle();});
 $('#refreshBtn').onclick=loadAll;
 // Change this key when publishing a new batch of release notes.
-const newsVersion='phone-charts-1', news=$('#newsDlg'), badge=$('#newsBtn span');
+const newsVersion='map-1', news=$('#newsDlg'), badge=$('#newsBtn span');
 badge.hidden=store.get('snowwatch.news')===newsVersion;
 $('#newsBtn').onclick=()=>{
   news.showModal();
@@ -1913,11 +1971,20 @@ const renderMap=(function(){
       for(const [a,b] of [x.a,x.b]){ g.fillStyle='#1b1340'; g.fillRect(a-1,b-1,4,4); g.fillStyle=s===0?'#d5d0ea':s?'#3ee6a8':'#fff'; g.fillRect(a,b,2,2); } }
   }
   // zoom 1 fills the frame; when the frame has another shape it can also go down to the whole map
+  const P=new Map();
+  let markers=[], gesture=null, moved=false, pendingDraw=0, tapped=false;
   const base=()=>Math.max(cv.width/M.w,cv.height/M.h), scale=()=>base()*z, minZ=()=>Math.min(cv.width/M.w,cv.height/M.h)/base(), roomy=()=>M.w*scale()>cv.width+2||M.h*scale()>cv.height+2;
   function clamp(){ const hw=cv.width/2/scale(), hh=cv.height/2/scale(); cx=hw>=M.w/2?M.w/2:Math.min(M.w-hw,Math.max(hw,cx)); cy=hh>=M.h/2?M.h/2:Math.min(M.h-hh,Math.max(hh,cy)); }
   function size(){ if(!M||!box.clientWidth) return; const b=box.clientWidth, d=Math.min(3,devicePixelRatio||1), tall=innerWidth<900, hc=Math.min(tall&&b<620?b*1.2:b*M.h/M.w,tall?innerHeight*.56:innerHeight-160), w=Math.round(b*d), h=Math.round(Math.max(220,hc)*d);
-    if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; clamp(); } }
-  function zoom(n,x=cx,y=cy){ z=Math.min(6,Math.max(minZ(),n)); cx=x; cy=y; clamp(); cv.classList.toggle('zoomed',z>1); $('#mapIn').disabled=z>=6; $('#mapOut').disabled=z<=minZ()+.01; draw(); }
+    if(cv.width!==w||cv.height!==h){
+      const fit=cv.width&&Math.abs(z-minZ())<.001;
+      cv.width=w; cv.height=h; resetGesture(); zoom(fit?minZ():z);
+    } }
+  const limit=n=>Math.min(6,Math.max(minZ(),n));
+  function zoom(n,x=cx,y=cy){ z=limit(n); cx=x; cy=y; clamp(); $('#mapIn').disabled=z>=6; $('#mapOut').disabled=z<=minZ()+.01;
+    if(!P.size) draw();
+    else if(!pendingDraw) pendingDraw=requestAnimationFrame(()=>{ pendingDraw=0; draw(); });
+  }
   function draw(t=last/1000){
     if(!M||!cv.width||!vis) return; const g=cv.getContext('2d'), s=scale(), ox=cv.width/2-cx*s, oy=cv.height/2-cy*s, px=(x,y,w,h,c)=>{ g.fillStyle=c; g.fillRect(Math.round(ox+x*s),Math.round(oy+y*s),Math.ceil(w*s),Math.ceil(h*s)); };
     g.imageSmoothingEnabled=false; if(z<1){ g.fillStyle='#2b1652'; g.fillRect(0,0,cv.width,cv.height); } g.drawImage(lay,ox,oy,M.w*s,M.h*s);
@@ -1944,14 +2011,46 @@ const renderMap=(function(){
       if(!must&&used.some(u=>x-m<u[0]+u[2]&&x+w+m>u[0]&&y-m<u[1]+u[3]&&y+h+m>u[1])) return false; used.push([x,y,w,h]);
       g.fillStyle=edge; g.fillRect(x-dpr*1.5,y-dpr*1.5,w+dpr*3,h+dpr*3); g.fillStyle=bg; g.fillRect(x,y,w,h); g.fillStyle=fg; g.fillText(txt,x+3.5*dpr,y+h/2+dpr*.5); return true; };
     g.textBaseline='middle';
-    const nums=new Map(); stops.forEach((x,i)=>x.map===id&&nums.set(x,[...(nums.get(x)||[]),i+1])); for(const [x,n] of nums){ const [a,b]=x.path[Math.floor(x.path.length*.12)]; tag('#'+n.join(' #'),ox+a*s,oy+b*s,11,'#ffe14d','#1b1340','#1b1340',true); }
+    // At small scales, keep every visible stop reachable from a single marker.
+    markers=[];
+    const rank=x=>x===sel?3:stops.includes(x)?2:x.t==='fire'||x.t==='cafe'?1:0;
+    const places=M.items.filter(x=>x.kind==='stop'&&shown(x));
+    for(const x of places.sort((a,b)=>rank(b)-rank(a)||a.d-b.d)){
+      const X=ox+(x.x+1)*s,Y=oy+x.y*s;
+      if(X<0||Y<0||X>cv.width||Y>cv.height) continue;
+      const px=Math.max(18*dpr,Math.min(cv.width-18*dpr,X)), py=Math.max(18*dpr,Math.min(cv.height-18*dpr,Y));
+      const group=markers.find(m=>Math.abs(m.x-px)<38*dpr&&Math.abs(m.y-py)<36*dpr);
+      if(group) group.items.push(x);
+      else markers.push({x:px,y:py,items:[x]});
+    }
+    for(const {x:X,y:Y,items} of markers){
+      const x=items[0],big=x===sel;
+      if(items.length>1&&!big){
+        const w=34*dpr,h=24*dpr;
+        used.push([X-w/2,Y-h/2,w,h]);
+        g.fillStyle='#1b1340';g.fillRect(X-w/2,Y-h/2,w,h);
+        g.fillStyle='#3ee6a8';g.fillRect(X-w/2+2*dpr,Y-h/2+2*dpr,w-4*dpr,h-4*dpr);
+        if(items.every(item=>item.t===x.t)) g.drawImage(icons[x.t],X-15*dpr,Y-6*dpr,12*dpr,12*dpr);
+        else{
+          // A mixed group is a stack of pins, not a count of one amenity type.
+          g.fillStyle='#1b1340';
+          for(const [dx,dy] of [[-14,-6],[-8,-6],[-14,0],[-8,0]]) g.fillRect(X+dx*dpr,Y+dy*dpr,4*dpr,4*dpr);
+        }
+        g.fillStyle='#1b1340';g.font=`${Math.round(15*dpr)}px "Jersey 10",monospace`;
+        g.textAlign='center';g.fillText(items.length,X+6*dpr,Y+dpr,16*dpr);g.textAlign='start';
+        continue;
+      }
+      const sk=(big?2:1.65)*dpr,half=7.5*sk,bx=X-half,by=Y-half;
+      used.push([bx,by,half*2,half*2]);
+      if(big){g.fillStyle='#ffe14d';g.fillRect(bx-3*dpr,by-3*dpr,2*half+6*dpr,2*half+6*dpr);}
+      g.fillStyle='#1b1340';g.fillRect(bx,by,2*half,2*half);
+      g.fillStyle=x.t==='fire'?'#2b1652':'#bfe6ff';g.fillRect(bx+sk,by+sk,13*sk,13*sk);
+      g.drawImage(icons[x.t],bx+sk*2,by+sk*2,11*sk,11*sk);
+      if(items.length>1) tag(String(items.length),X+9*dpr,Y-9*dpr,11,'#3ee6a8','#1b1340','#1b1340',true);
+      if(big||css>=2.2&&items.length===1) tag(x.n,X,Y+half+12*dpr,9,'#fff6e0','#1b1340','#1b1340',big);
+    }
+    const nums=new Map(); stops.forEach((x,i)=>x.map===id&&(x.kind!=='stop'||shown(x))&&nums.set(x,[...(nums.get(x)||[]),i+1])); for(const [x,n] of nums){ const [a,b]=x.path[Math.floor(x.path.length*.12)]; tag('#'+n.join(' #'),ox+a*s,oy+b*s-(x.kind==='stop'?26*dpr:0),11,'#ffe14d','#1b1340','#1b1340',true); }
     for(const p of M.places){ if(small&&p.t==='peak') continue; tag((p.t==='peak'?'▲ ':'⌂ ')+p.n+(p.t==='peak'&&!small?` ${p.h} m`:''),ox+p.x*s,oy+p.y*s+(p.t==='peak'?-12*dpr-3*s:12*dpr+3*s),small?9:11,p.t==='peak'?'#fff6e0':'#ffd23f','#1b1340','#1b1340'); }
-    // food and fires: the chosen one first, then those in the plan; the rest only where there is room
-    const sk=(small?1.5:2)*dpr, half=7.5*sk, rank=x=>x===sel?3:stops.includes(x)?2:x.t==='fire'||x.t==='cafe'?1:0;
-    for(const x of M.items.filter(x=>x.kind==='stop'&&(shown(x)||x===sel||stops.includes(x))).sort((a,b)=>rank(b)-rank(a)||a.d-b.d)){ const X=ox+(x.x+1)*s, Y=oy+x.y*s, big=x===sel; x.seen=false; if(X<0||Y<0||X>cv.width||Y>cv.height) continue;
-      const bx=X-half, by=Y-half; if(rank(x)<2&&used.some(u=>bx<u[0]+u[2]&&bx+half*2>u[0]&&by<u[1]+u[3]&&by+half*2>u[1])) continue; used.push([bx,by,half*2,half*2]); x.seen=true;
-      g.fillStyle=big?'#ffe14d':'#1b1340'; g.fillRect(bx-(big?dpr*2:0),by-(big?dpr*2:0),half*2+(big?dpr*4:0),half*2+(big?dpr*4:0)); g.fillStyle=x.t==='fire'?'#2b1652':'#bfe6ff'; g.fillRect(bx+sk,by+sk,half*2-sk*2,half*2-sk*2); g.drawImage(icons[x.t],bx+sk*2,by+sk*2,11*sk,11*sk);
-      if(css>=2.2||big) tag(x.n,X,Y+half+9*dpr,9,'#fff6e0','#1b1340','#1b1340',big); }
     const want=x=>x===sel?3:state(x)?2:state(x)===0?1:0;
     for(const x of M.items.filter(x=>x.kind==='run'&&x.title&&shown(x)&&(x===sel||(state(x)?x.ref||css>=1.9:css>=(x.ref?1.9:2.2)))).sort((a,b)=>want(b)-want(a)||b.long.length-a.long.length)){
       const on=!!state(x)||x===sel, c=PISTE[x.l][0];
@@ -1962,7 +2061,7 @@ const renderMap=(function(){
   function loop(ts){ raf=0; const dt=Math.min(.12,(ts-last)/1000); if(ts-last>=40){ last=ts;
       if(ride){ const n=ride.p.length-1; if(ride.at<n){ ride.at+=dt*ride.v; if(roomy()){ const [x,y]=ride.p[Math.min(n,Math.floor(ride.at))]; cx+=(x-cx)*.12; cy+=(y-cy)*.12; clamp(); } if(ride.at>=n&&!ride.q.length){ card(); plan(); } }
         else if(ride.q.length) step(ride.q); }
-      draw(ts/1000); }
+      if(!P.size) draw(ts/1000); }
     if(vis&&!calm) raf=requestAnimationFrame(loop); }
   const kick=()=>{ if(!raf&&!calm&&vis) raf=requestAnimationFrame(loop); };
   const going=()=>!!ride&&(ride.at<ride.p.length-1||ride.q.length>0);
@@ -1997,7 +2096,7 @@ const renderMap=(function(){
     else if('clear' in d) keep([]); else if(ride?.day&&going()) halt(); else { const q=[...l]; q.day=true; ride=null; zoom(Math.max(z,1)); step(q); if(innerWidth<900) sheet.scrollTo({top:0,behavior:'smooth'}); } };
   function card(){
     const x=sel, el=$('#mapCard'); if(!x){ const s=M.items.filter(x=>x.title&&x.kind==='run'&&state(x)), l=M.items.filter(x=>x.kind==='lift'&&state(x));
-      el.innerHTML=`<div><b>${report()?`${many(s.length,'run')} and ${many(l.length,'lift')} reported open`:'Pick a run'}</b><div class="m">Tap a run, lift or café on the map</div></div>`; return; }
+      el.innerHTML=`<div><b>${report()?`${many(s.length,'run')} and ${many(l.length,'lift')} reported open`:'Pick a run'}</b><div class="m">Drag to pan · pinch to zoom · tap to pick</div></div>`; return; }
     if(x.kind==='stop'){ const say=x.t==='fire'?x.w[0].toUpperCase()+x.w.slice(1):STOP[x.t][2]+(x.w?` · ${x.w}`:'');
       el.innerHTML=`<div><b>${mark(x)} ${x.title}</b><div class="m">${say} · at ${x.h.toLocaleString('en-GB')}\u00a0m${x.d>150?` · ${km(Math.round(x.d/50)*50)} from the runs`:''}</div></div><div class="acts"><button class="btn alt" data-day>+ Add to day</button></div>`; el.querySelector('[data-day]').onclick=()=>keep([...day(),x]); return; }
     const s=state(x), st=s===null?'<span class="mapst">no live status</span>':s===1?'<span class="mapst y">open</span>':s?'<span class="mapst y">partly open</span>':'<span class="mapst n">closed</span>';
@@ -2009,7 +2108,7 @@ const renderMap=(function(){
     if(x&&focus){ const a=x.px.flat(), xs=a.map(p=>p[0]), ys=a.map(p=>p[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
       zoom(Math.max(1,Math.min(2,cv.width/(x1-x0+50)/base(),cv.height/(y1-y0+50)/base())),(x0+x1)/2,(y0+y1)/2); }
     card(); if(was) plan(); draw(); }
-  function pick(k){ id=k; store.set('snowwatch.map',k); document.querySelectorAll('#mapSeg button').forEach(b=>selectButton(b,b.dataset.m===k)); if(!D) return;
+  function pick(k){ resetGesture(); sheet.scrollTop=0; id=k; store.set('snowwatch.map',k); document.querySelectorAll('#mapSeg button').forEach(b=>selectButton(b,b.dataset.m===k)); if(!D) return;
     M=D[k]; sel=null; ride=null; hide.clear(); size(); fill(); home(); }
   // start where the open runs are: on a phone the whole map doesn't fit
   function home(){ const r=M.items.filter(x=>x.kind==='run'&&x.title), on=r.filter(state), a=(on.length?on:r).flatMap(x=>x.long); zoom(1,a.reduce((t,p)=>t+p[0],0)/a.length,a.reduce((t,p)=>t+p[1],0)/a.length); }
@@ -2021,24 +2120,136 @@ const renderMap=(function(){
     const stamp=$('#mapStamp');
     stamp.hidden=!report();
     stamp.textContent=report()?`${d.closedHours&&d.lastOpen?.status?'Last daytime report':'Resort report'} · ${at} local`:'';
-    $('#mapNote').innerHTML=(!d?'Live status isn’t available right now.':!report()?'The lifts have stopped for the day. Open and closed runs come back when they start again.':`Thick runs were reported open, broken lines closed, thin lines have no live status. From the resort’s report, ${at}${d.closedHours?' (daytime status)':''}.`)+` ${id==='nendaz'?'Seen from the valley, looking south. Verbier is over the ridge, on the same 4 Vallées lifts.':id==='verbier'?'Seen from Verbier, looking north. Tortin, at the top right, links to Nendaz.':'Seen from the south-west.'} Check that cafés are open before you go. Pixel art, not for finding your way. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.`;
+    $('#mapNote').innerHTML=(!d?'Live status isn’t available right now.':!report()?'The lifts have stopped for the day. Open and closed runs come back when they start again.':`Thick runs were reported open, broken lines closed, thin lines have no live status. From the resort’s report, ${at}${d.closedHours?' (daytime status)':''}.`)+` ${id==='nendaz'?'Seen from the valley, looking south. Verbier is over the ridge, on the same 4 Vallées lifts.':id==='verbier'?'Seen from Verbier, looking north. Tortin, at the top right, links to Nendaz.':'Seen from the south-west.'} Numbered icons group nearby places. Tap to choose one. In Places you can search or hide the markers to reach runs underneath. Check opening times before you go. Pixel art, not for finding your way. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.`;
     chips(); card(); plan(); }
   function chips(){ const lv=[...new Set(M.items.filter(x=>x.kind==='run').map(x=>x.l))].sort(), st=Object.keys(STOP).filter(t=>M.items.some(x=>x.t===t&&x.kind==='stop')), r=!!report();
     $('#mapKey').innerHTML=`<button class="only" data-only aria-pressed="${openOnly&&r}"${r?'':' disabled'}>Open only</button>`+lv.map(l=>`<button data-l="${l}" aria-pressed="${!hide.has(l)}"><i style="background:${PISTE[l][0]}"></i>${PISTE[l][1]}</button>`).join('')+st.map(t=>`<button data-l="${t}" aria-pressed="${!hide.has(t)}"><img alt="" src="${stopIcon(t).toDataURL()}">${STOP[t][1]}</button>`).join(''); }
   $('#mapKey').onclick=e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; const l=b.dataset.l; if(l===undefined) openOnly=!openOnly; else{ const k=STOP[l]?l:+l; hide.has(k)?hide.delete(k):hide.add(k); }
     if(sel&&!shown(sel)) choose(null); chips(); paint(); draw(); $('#mapKey').querySelector(l===undefined?'[data-only]':`[data-l="${l}"]`).focus(); };
-  // taps pick the nearest line; tapping the same spot again tries the next one
-  function tap(ev){ const b=cv.getBoundingClientRect(), k=cv.width/b.width, s=scale(), x=((ev.clientX-b.left)*k-cv.width/2)/s+cx, y=((ev.clientY-b.top)*k-cv.height/2)/s+cy, r=14*k/s;
-    const near=M.items.filter(i=>shown(i)&&(i.kind==='stop'?i.seen:i.title||i.kind==='run')).map(i=>({i,d:Math.min(...i.px.flat().map(p=>Math.hypot(p[0]+1-x,p[1]+1-y)))*(i.kind==='stop'?.45:1)+(i.title?0:r*.5)})).filter(o=>o.d<r).sort((a,b)=>a.d-b.d).slice(0,4).map(o=>o.i);
-    const at=near.indexOf(sel); choose(near.length?near[(at+1)%near.length]:null); }
-  const P=new Map(); let moved=0, pinch=0;
-  cv.onpointerdown=e=>{ P.set(e.pointerId,[e.clientX,e.clientY]); if(P.size===1) moved=0; if(P.size===2){ const [a,b]=[...P.values()]; pinch=Math.hypot(a[0]-b[0],a[1]-b[1])/z; moved=99; } if(M&&(roomy()||P.size>1)) cv.setPointerCapture(e.pointerId); };
-  cv.onpointermove=e=>{ const o=P.get(e.pointerId); if(!o||!M) return; const dx=e.clientX-o[0], dy=e.clientY-o[1]; P.set(e.pointerId,[e.clientX,e.clientY]); moved+=Math.hypot(dx,dy);
-    if(P.size===2){ const [a,b]=[...P.values()]; zoom(Math.hypot(a[0]-b[0],a[1]-b[1])/pinch); return; }
-    if(roomy()&&moved>5){ const k=cv.width/box.clientWidth/scale(); cx-=dx*k; cy-=dy*k; clamp(); draw(); } };
-  cv.onpointerup=e=>{ const had=P.delete(e.pointerId); if(had&&!P.size&&moved<8&&M) tap(e); };
-  cv.onpointercancel=e=>P.delete(e.pointerId);
-  $('#mapIn').onclick=()=>{ if(M) zoom(z*1.6); }; $('#mapOut').onclick=()=>{ if(M) zoom(z>1.05&&z/1.6<1.1?1:z/1.6); };
+  const placesDlg=$('#placesDlg'), search=$('#placeSearch'), types=$('#placeTypes'), list=$('#placeList');
+  const allPlaces=()=>M.items.filter(x=>x.kind==='stop');
+  const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  function browsePlaces(items,cluster=false){
+    let type='';
+    search.value='';
+    const toggle=$('#togglePlaces'), hidden=allPlaces().every(x=>hide.has(x.t));
+    toggle.textContent=hidden?'Show place markers':'Hide place markers';
+    toggle.onclick=()=>{
+      for(const t of Object.keys(STOP)) hidden?hide.delete(t):hide.add(t);
+      if(!hidden&&sel?.kind==='stop') choose(null);
+      chips(); draw(); placesDlg.close();
+    };
+    $('#placesTitle').textContent=cluster?`${items.length} places here`:`Places · ${$('#mapSeg .on').textContent}`;
+    function results(){
+      const q=fold(search.value.trim());
+      list.replaceChildren();
+      for(const x of items.filter(x=>(!type||type===x.t)&&fold(x.n+' '+(x.w||'')).includes(q)).sort((a,b)=>a.n.localeCompare(b.n))){
+        const b=document.createElement('button'), img=new Image(), name=document.createElement('span'), note=document.createElement('small');
+        img.alt=''; img.src=icons[x.t].toDataURL();
+        name.textContent=x.n;
+        note.textContent=[STOP[x.t][1],x.h+' m',x.w].filter(Boolean).join(' · ');
+        name.append(note); b.append(img,name); list.append(b);
+        b.onclick=()=>{
+          placesDlg.close(); hide.delete(x.t); chips();
+          choose(x); zoom(Math.max(z,2.5),x.x+1,x.y);
+          sheet.scrollTop=0;
+        };
+      }
+      if(!list.children.length) list.textContent='No matching places.';
+      placesDlg.scrollTop=0;
+    }
+    types.replaceChildren();
+    for(const t of ['',...Object.keys(STOP).filter(t=>items.some(x=>x.t===t))]){
+      const b=document.createElement('button'); b.textContent=t?STOP[t][1]:'All';
+      b.setAttribute('aria-pressed',!t);
+      b.onclick=()=>{ type=t; for(const el of types.children) el.setAttribute('aria-pressed',el===b); results(); };
+      types.append(b);
+    }
+    search.oninput=results; results(); placesDlg.showModal();
+  }
+  $('#placesClose').onclick=()=>placesDlg.close();
+  $('#mapPlaces').onclick=()=>{ if(M) browsePlaces(allPlaces()); };
+  $('#mapDetails').onclick=()=>{
+    const side=$('.mapside',dlg);
+    side.tabIndex=-1; side.focus({preventScroll:true}); side.scrollIntoView({block:'start'});
+  };
+  $('#mapBack').onclick=()=>{ sheet.scrollTop=0; cv.focus({preventScroll:true}); };
+  sheet.onscroll=()=>sheet.classList.toggle('scrolled',sheet.scrollTop>100);
+  // Hit-test the drawn markers before the lines underneath.
+  function tap(ev){
+    const b=cv.getBoundingClientRect(), k=cv.width/b.width, s=scale(), X=(ev.clientX-b.left)*k, Y=(ev.clientY-b.top)*k;
+    const x=(X-cv.width/2)/s+cx, y=(Y-cv.height/2)/s+cy, r=14*k/s;
+    const dist=m=>Math.hypot(m.x-X,m.y-Y);
+    const group=markers.filter(m=>dist(m)<=22*k).sort((a,b)=>dist(a)-dist(b))[0];
+    if(group){
+      if(group.items.length>1) browsePlaces(group.items,true);
+      else choose(group.items[0]);
+      return;
+    }
+    const near=M.items.filter(i=>i.kind!=='stop'&&shown(i)).map(i=>({i,d:Math.min(...i.px.flat().map(p=>Math.hypot(p[0]+1-x,p[1]+1-y)))+(i.title?0:r*.5)})).filter(o=>o.d<r).sort((a,b)=>a.d-b.d).slice(0,4).map(o=>o.i);
+    const at=near.indexOf(sel); choose(near.length?near[(at+1)%near.length]:null);
+  }
+  // Keep the same map point under the moving midpoint. Re-anchor whenever a finger lifts.
+  function fingers(){
+    const [a,b=a]=P.values(), rect=cv.getBoundingClientRect(), k=cv.width/rect.width;
+    return {x:((a.x+b.x)/2-rect.left)*k-cv.width/2,y:((a.y+b.y)/2-rect.top)*k-cv.height/2,
+      gap:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),k};
+  }
+  function anchor(){
+    const p=fingers();
+    gesture={...p,z,x0:cx+p.x/scale(),y0:cy+p.y/scale()};
+  }
+  function resetGesture(){
+    P.clear(); gesture=null; moved=false;
+    if(pendingDraw){ cancelAnimationFrame(pendingDraw); pendingDraw=0; draw(); }
+  }
+  // Keep the browser from treating a fast map drag as a sheet fling.
+  cv.addEventListener('touchmove',e=>{ if(moved&&e.cancelable) e.preventDefault(); },{passive:false});
+  // Opening a dialog on pointerup can send the following click to a place underneath the finger.
+  cv.onclick=e=>{ if(tapped&&M){ tapped=false; tap(e); } };
+  cv.onpointerdown=e=>{
+    if(!M||e.button!==0||P.size>=2) return;
+    if(ride) halt();
+    tapped=false; cv.setPointerCapture(e.pointerId);
+    P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    moved=P.size>1; anchor();
+  };
+  cv.onpointermove=e=>{
+    if(!P.has(e.pointerId)) return;
+    P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const p=fingers(), a=gesture;
+    if(!moved&&Math.hypot(p.x-a.x,p.y-a.y)<6*p.k) return;
+    moved=true;
+    const n=limit(a.z*p.gap/a.gap), s=base()*n;
+    zoom(n,a.x0-p.x/s,a.y0-p.y/s);
+  };
+  cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{
+    if(!P.delete(e.pointerId)) return;
+    if(P.size){ moved=true; anchor(); return; }
+    tapped=!moved&&e.type==='pointerup';
+    resetGesture();
+  };
+  function adjust(factor){
+    if(!M) return;
+    if(ride) halt();
+    zoom(z*factor);
+  }
+  $('#mapIn').onclick=()=>adjust(1.6);
+  $('#mapOut').onclick=()=>adjust(1/1.6);
+  $('#mapFit').onclick=()=>{ if(M){ choose(null); zoom(minZ()); } };
+  cv.onkeydown=e=>{
+    if(!M) return;
+    const delta=60*cv.width/box.clientWidth/scale();
+    const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+    if(arrows[e.key]){
+      if(ride) halt();
+      const [dx,dy]=arrows[e.key]; zoom(z,cx+delta*dx,cy+delta*dy);
+    }else if(e.key==='+'||e.key==='=') adjust(1.6);
+    else if(e.key==='-') adjust(1/1.6);
+    else if(e.key==='Home') $('#mapFit').click();
+    else return;
+    e.preventDefault();
+  };
   $('#mapPick').onchange=e=>{ const v=e.target.value, x=v===''?null:M.items[+v]; if(x&&!shown(x)){ hide.delete(x.kind==='stop'?x.t:x.l); if(!shown(x)) openOnly=false; chips(); paint(); } choose(x,true); };
   $('#mapLuck').onclick=()=>{ if(!M) return; const all=M.items.filter(x=>x.kind==='run'&&x.path&&x.title&&x!==sel&&x.path.length>25&&shown(x)), on=all.filter(state), l=on.length?on:all; if(!l.length) return; choose(l[Math.floor(Math.random()*l.length)],true); go(); };
   document.querySelectorAll('#mapSeg button').forEach(b=>b.onclick=()=>pick(b.dataset.m));
@@ -2050,7 +2261,7 @@ const renderMap=(function(){
     await Promise.race([load(),new Promise(r=>setTimeout(r,2500))]); if(M){ size(); home(); }
     sheet.style.height=''; sheet.scrollTop=0; await unroll(0,sheet.offsetHeight); busy=false; kick(); }
   async function close(){ if(busy||!dlg.open) return; busy=true; const h=sheet.offsetHeight, a=unroll(h,0); sheet.style.height='0px'; await a; dlg.close(); }
-  dlg.addEventListener('close',()=>{ vis=false; busy=false; ride=null; document.documentElement.style.overflow=''; if(M){ card(); plan(); } });
+  dlg.addEventListener('close',()=>{ resetGesture(); vis=false; busy=false; ride=null; document.documentElement.style.overflow=''; if(M){ card(); plan(); } });
   dlg.addEventListener('cancel',e=>{ e.preventDefault(); close(); });
   dlg.addEventListener('click',e=>{ if(e.target===dlg) close(); });
   $('#mapBtn').onclick=open; $('#mapClose').onclick=close; window.skiMap={open,close};
