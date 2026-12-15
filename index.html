@@ -503,6 +503,19 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
 #newsDlg article:first-child{background:#e1fbf2}
 #newsDlg h3{font:13px/1.3 var(--pix);margin:0 0 6px}
 #newsDlg p{font:17px/1.2 var(--body);margin:0;color:var(--ink)}
+@media(min-width:900px){
+  #mapDlg #tour.short .tb{left:auto;right:3vw;transform:none;width:334px;grid-template-columns:64px minmax(0,1fr);gap:6px;padding:10px}
+  #mapDlg #tour.short .tc{width:64px}
+}
+@media(max-width:480px){
+  #tour.short .tb{grid-template-columns:52px minmax(0,1fr);padding:8px;gap:3px 9px}
+  #tour.short .tc{width:52px}
+  #tour.short .dots{display:none}
+  #tour.short .tf{justify-content:flex-end;margin-top:3px}
+  #tour.short .tx{padding:6px 8px}
+  #tour.short .btn{padding:6px 7px}
+}
+#newsDlg .demo{margin-top:10px;padding:6px 10px;background:var(--mint);color:var(--ink);text-shadow:none}
 #newsDlg form{position:sticky;bottom:0;background:var(--cream);padding:8px 14px 14px;text-align:right}
 </style>
 </head>
@@ -595,10 +608,10 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
 <dialog id="newsDlg" aria-labelledby="newsTitle">
   <h2 id="newsTitle">✦ What’s new</h2>
   <div>
-    <article><h3>Explore the map</h3><p>Drag to pan, pinch to zoom and tap Fit for the whole resort. Tap a numbered icon or search Places for cafés, lunch, bars and fires.</p></article>
-    <article><h3>Pick a day</h3><p>Tap or drag across a chart. The date and snow numbers stay put when you lift your finger. Use ‹ and › to move one day.</p></article>
-    <article><h3>Phone shortcuts</h3><p>Tap a resort in the snow bar or use Jump to reach the map, forecasts and cameras. Tap a forecast day for details.</p></article>
-    <article><h3>Reading the snow</h3><p>Station depths show when they were read. “Est.” marks gaps filled from a nearby gauge. Season snowfall counts through yesterday.</p></article>
+    <article><h3>Explore the map</h3><p>Pinch to zoom, fit the whole resort or find a lunch stop.</p><button class="btn demo" data-demo="map">Show me the map</button></article>
+    <article><h3>Pick a day</h3><p>Chart readings stay visible when you lift your finger.</p><button class="btn demo" data-demo="chart">Try the chart</button></article>
+    <article><h3>Forecast shortcuts</h3><p>Jump to a resort on your phone and tap a day for details.</p><button class="btn demo" data-demo="forecast">See the forecast</button></article>
+    <article><h3>Reading the snow</h3><p>Check how old a reading is. “Est.” marks gaps filled from a nearby gauge.</p><button class="btn demo" data-demo="snow">Compare snow</button></article>
   </div>
   <form method="dialog"><button class="btn y" autofocus>Got it</button></form>
 </dialog>
@@ -1818,7 +1831,7 @@ document.querySelectorAll('#elevSeg button').forEach(b=>{
 document.querySelectorAll('#battleSeg button').forEach(b=>b.onclick=()=>{BATTLE=b.dataset.m;document.querySelectorAll('#battleSeg button').forEach(x=>selectButton(x,x===b));renderBattle();});
 $('#refreshBtn').onclick=loadAll;
 // Change this key when publishing a new batch of release notes.
-const newsVersion='map-1', news=$('#newsDlg'), badge=$('#newsBtn span');
+const newsVersion='map-tour-1', news=$('#newsDlg'), badge=$('#newsBtn span');
 badge.hidden=store.get('snowwatch.news')===newsVersion;
 $('#newsBtn').onclick=()=>{
   news.showModal();
@@ -2522,6 +2535,25 @@ let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{Objec
 
 /* ------------------------------------------------------------------ the tour: a sledge cat shows you round
    Each step points at something real on the page and opens the map or the Arrange panel when it needs them. */
+// Each update uses the same spotlight and controls as the first-visit tour.
+const DEMOS={
+  map:[
+    {in:'map',on:['.mapbox'],c:'#29c4ff',h:'Explore the slopes',p:'Drag to pan. Pinch or use + and − to zoom.'},
+    {in:'map',on:['.mapzoom'],c:'#3ee6a8',h:'Find a stop',p:'Try Fit for the whole resort. Open Places to search for a café or hide markers. Close Places to return here.'}
+  ],
+  chart:[
+    {on:['#yllas-season .chart-wrap'],c:'#ffd23f',h:'Pick a day',p:'Drag across the graph, then lift your finger. The date stays put. Use ‹ and › to move one day.'},
+    {on:['#yllas-season [data-f="chartSeg"]','#yllas-season .readout'],c:'#3ee6a8',h:'Keep the date',p:'Switch between snowfall, model depth and station depth. The same day stays selected.'}
+  ],
+  forecast:[
+    {on:['#quick'],c:'#3ee6a8',h:'Skip the scroll',p:'Tap a resort to jump to it, or use Jump to find forecasts, cameras and the map.'},
+    {on:['#nendaz-forecast .fc','#nendaz-forecast .fc-detail'],c:'#ffd23f',h:'Pick a forecast',p:'Tap a day. Look below for conditions and the chance of precipitation.'}
+  ],
+  snow:[
+    {on:['#battleSeg','.cmp-rows'],c:'#ff5fa2',h:'Compare the resorts',p:'Check the reading ages, then try the seven-day forecast.'},
+    {on:['#yllas-stats'],c:'#29c4ff',h:'Snow totals',p:'Depth is snow on the ground. Season snowfall adds up fresh snow through yesterday, even if it melted.'}
+  ]
+};
 const TOUR=[
   {on:['#arrive .arr .scene','#arrive .arr .scrub'], c:'#ff5fa2', h:'Snow on your trip', p:'The skier stands in the snow we expect on your first day. Drag the slider to watch it pile up from now until then.'},
   {on:['#elevSeg'], c:'#29c4ff', h:'Village or mountain', p:'It can be bare at the door and deep up top. Switch here and the weather and charts follow.'},
@@ -2541,34 +2573,69 @@ const TOUR=[
   document.body.append(el);
   const q=s=>el.querySelector(s), spot=q('.spot'), tb=q('.tb'), cat=q('.tc'); let at=-2, raf=0, busy=false, came=null;   // -2 off, -1 the invitation
   const doll=n=>{ const s=catSprite(n,4); cat.width=s.width; cat.height=s.height; cat.getContext('2d').drawImage(s,0,0); if(!calm) cat.animate([{transform:'translateX(-70vw) rotate(4deg)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:620,easing:'steps(14)'}); };
-  const parts=()=>[...(TOUR[at]?.on||[]),...(TOUR[at]?.wide&&innerWidth>=900?[TOUR[at].wide]:[])].map(s=>(el.parentElement===document.body?document:el.parentElement).querySelector(s)).filter(e=>e&&e.getClientRects().length);
+  let steps=TOUR, origin=null;
+  const parts=()=>[...(steps[at]?.on||[]),...(steps[at]?.wide&&innerWidth>=900?[steps[at].wide]:[])].map(s=>(el.parentElement===document.body?document:el.parentElement).querySelector(s)).filter(e=>e&&e.getClientRects().length);
   function box(){ const r=parts().map(e=>e.getBoundingClientRect()); if(!r.length) return null; return {l:Math.min(...r.map(a=>a.left)),t:Math.min(...r.map(a=>a.top)),r:Math.max(...r.map(a=>a.right)),b:Math.max(...r.map(a=>a.bottom))}; }
   function place(){ const b=box(), H=innerHeight; if(!b){ spot.style.cssText='left:50%;top:50%;width:0;height:0;border:0'; tb.classList.remove('up'); return; }
     const l=Math.max(4,b.l-7), t=Math.max(4,b.t-7), r=Math.min(innerWidth-4,b.r+7), m=Math.min(H-4,b.b+7); spot.style.cssText=`left:${l}px;top:${t}px;width:${Math.max(0,r-l)}px;height:${Math.max(0,m-t)}px`;
     // the cat sits at the bottom unless that would hide what it points at
     const h=tb.offsetHeight+26, low=Math.max(0,Math.min(H,b.b)-(H-h)), high=Math.max(0,h-Math.max(0,b.t)); tb.classList.toggle('up',low>high+30); }
-  function look(){ const b=box(), p=parts(); if(!b) return; const sc=p[0].closest('.sheet,dialog'), room=innerHeight-tb.offsetHeight-40, d=b.t-Math.max(sc?30:14,(room-(b.b-b.t))/2); (sc||window).scrollBy({top:d,behavior:calm?'auto':'smooth'}); }
+  function look(){ const b=box(), p=parts(); if(!b) return; const sc=p[0].closest('.sheet,dialog'), room=innerHeight-tb.offsetHeight-40, d=b.t-Math.max(sc?.classList.contains('sheet')?$('.maphead').offsetHeight+44:sc?30:14,(room-(b.b-b.t))/2); (sc||window).scrollBy({top:d,behavior:calm||origin?'instant':'smooth'}); }
   const follow=()=>{ place(); if(at>-2) raf=requestAnimationFrame(follow); };
   async function where(w){   // bring the tour into the panel it talks about: everything outside an open dialog can't be clicked
     const now=el.parentElement.id==='mapDlg'?'map':el.parentElement.id==='arrDlg'?'arr':undefined; if(now===w) return;
     document.body.append(el); if(now==='map') await skiMap.close(); if(now==='arr') $('#arrDlg').close();
     if(w==='map'){ await skiMap.open(); if($('#mapDlg').open) $('#mapDlg').append(el); } if(w==='arr'){ $('#arrBtn').click(); $('#arrDlg').append(el); } }
-  async function show(n){ if(busy) return; busy=true; at=n; const s=TOUR[n]; tb.classList.toggle('ask',n<0); spot.hidden=n<0;
+  async function show(n){ if(busy) return; busy=true; at=n; const s=steps[n]; tb.classList.toggle('ask',n<0); spot.hidden=n<0;
     if(n<0){ q('h2').textContent='Hei! I’m Pulla.'; q('p').textContent='First time here? Hop on and I’ll show you round. It takes about a minute.'; tb.style.setProperty('--tc','#ffd23f'); }
     else{ await where(s.in); if(at!==n){ busy=false; return; } q('h2').textContent=s.h; q('p').textContent=s.p; tb.style.setProperty('--tc',s.c); }
-    q('.dots').innerHTML=n<0?'':TOUR.map((_,i)=>`<i class="${i===n?'on':i<n?'was':''}"></i>`).join('');
-    q('.skip').textContent=n<0?'No thanks':'Skip'; q('.skip').hidden=!!s?.end; q('.back').hidden=n<1; q('.next').textContent=n<0?'Show me':s.end?'Let me look':'Next';
+    q('.dots').innerHTML=n<0?'':steps.map((_,i)=>`<i class="${i===n?'on':i<n?'was':''}"></i>`).join('');
+    q('.skip').textContent=n<0?'No thanks':'Skip'; q('.skip').hidden=!!s?.end; q('.back').hidden=n<1; q('.next').textContent=n<0?'Show me':origin&&n===steps.length-1?'Done':s.end?'Let me look':'Next';
     doll(n<0?1:[1,3,0,6,2,5,4,1,3,0][n%10]); busy=false; if(n>=0){ look(); q('.next').focus({preventScroll:true}); }
     if(s?.end) scrollTo({top:0,behavior:calm?'auto':'smooth'});
     if(s?.end&&!calm){ for(let i=0;i<3;i++) setTimeout(()=>window.launchCat?.(),i*500); snow(); } }
   function snow(){ for(let i=0;i<46;i++){ const f=document.createElement('i'); f.className='fl'; const z=4+Math.floor(Math.random()*3)*4; f.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;background:${['#fff','#ffd23f','#ff5fa2','#3ee6a8','#29c4ff'][i%5]}`; el.append(f);
       f.animate([{transform:'translateY(-5vh)'},{transform:`translate(${Math.random()*80-40}px,105vh)`}],{duration:1800+Math.random()*1800,delay:Math.random()*700,easing:'steps(40)',fill:'both'}).finished.then(()=>f.remove(),()=>f.remove()); } }
-  async function stop(){ if(at===-2) return; at=-2; cancelAnimationFrame(raf); store.set('snowwatch.tour','1'); await where(); if(at!==-2) return; el.hidden=true; came?.focus?.({preventScroll:true}); came=null; }
-  function start(n){ came=document.activeElement; el.hidden=false; cancelAnimationFrame(raf); show(n); follow(); }
-  q('.next').onclick=()=>TOUR[at]?.end?stop():show(at+1); q('.back').onclick=()=>show(at-1); q('.skip').onclick=stop;
-  addEventListener('keydown',e=>{ if(at>-2&&e.key==='Escape') stop(); },true);
-  for(const d of ['#mapDlg','#arrDlg']) $(d).addEventListener('close',()=>{ if(el.parentElement===$(d)){ document.body.append(el); stop(); } });   // closed by hand
-  $('#tourBtn').onclick=()=>start(0);
+  async function stop(returnToNews=false){
+    if(at===-2) return;
+    const trigger=origin;
+    at=-2; cancelAnimationFrame(raf);
+    if(!trigger) store.set('snowwatch.tour','1');
+    await where();
+    if(at!==-2) return;
+    el.hidden=true; origin=null; steps=TOUR;
+    if(trigger&&returnToNews){
+      window.scrollTo({top:0,behavior:'instant'});
+      const scroll=news.scrollTop;
+      news.showModal(); news.scrollTop=scroll; trigger.focus({preventScroll:true});
+    }else came?.focus?.({preventScroll:true});
+    came=null;
+  }
+  function start(n,route=TOUR,trigger=null){
+    if(busy) return;
+    steps=route; origin=trigger; el.classList.toggle('short',!!trigger);
+    came=trigger?$('#newsBtn'):document.activeElement;
+    el.hidden=false; cancelAnimationFrame(raf); show(n); follow();
+  }
+  q('.next').onclick=()=>at===steps.length-1?stop(true):show(at+1);
+  q('.back').onclick=()=>show(at-1);
+  q('.skip').onclick=()=>stop();
+  addEventListener('keydown',e=>{
+    if(at>-2&&e.key==='Escape'&&!$('#placesDlg').open&&!news.open){
+      e.preventDefault();
+      if(!busy) stop();
+    }
+  },true);
+  for(const d of ['#mapDlg','#arrDlg']) $(d).addEventListener('close',()=>{ if(el.parentElement===$(d)){ document.body.append(el); stop(); } });
+  $('#tourBtn').onclick=()=>{ if(!origin) start(0); };
+  news.querySelectorAll('[data-demo]').forEach(button=>button.onclick=async()=>{
+    if(busy) return;
+    const route=DEMOS[button.dataset.demo].filter(s=>s.in||$(s.on[0])?.getClientRects().length);
+    if(!route.length) return;
+    await stop();
+    news.close();
+    start(0,route,button);
+  });
   let interacted=false;
   const markInteraction=()=>{ interacted=true; };
   for(const type of ['pointerdown','keydown','wheel']) addEventListener(type,markInteraction,{once:true,passive:true});
