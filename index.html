@@ -195,7 +195,26 @@ h1 em{font-style:normal;color:var(--mint)}
 svg.chart{width:100%;height:230px;display:block;overflow:visible}
 .legend{display:flex;gap:14px;font-family:var(--pix);font-size:11px;flex-wrap:wrap}
 .legend i{display:inline-block;width:16px;height:6px;border:2px solid var(--ink);vertical-align:middle;margin-right:6px}
-.tip{position:absolute;pointer-events:none;background:var(--yellow);border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);padding:8px 10px;font-size:12px;font-weight:700;line-height:1.5;opacity:0;transition:opacity .1s;white-space:nowrap;z-index:5}
+svg[role=slider]{touch-action:pan-y pinch-zoom;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.readout{background:var(--cream);border:2px solid var(--ink);border-radius:10px;padding:6px;margin:0 0 10px}
+.readout .stepper{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:4px;text-align:center}
+.stepper button{font:24px/1 var(--body);color:var(--ink);height:44px;border:2px solid var(--ink);border-radius:8px;background:var(--yellow);box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.stepper button:active{transform:translate(2px,2px);box-shadow:none}
+.stepper button:disabled{opacity:.4;cursor:default}
+.stepper small{display:block;font-size:15px;line-height:1.1;color:var(--muted)}
+.stepper b{display:block;font:11px/1.2 var(--pix)}
+.stepper time{font-size:20px;line-height:1.1}
+.tip{display:grid;gap:3px;margin-top:7px;font-size:16px;line-height:1.15;font-variant-numeric:tabular-nums}
+.tip div{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.tip strong{text-align:right}
+.tip div:first-child,.tip div:nth-child(2){padding-left:6px;border-left:4px solid var(--accent)}
+.tip div:nth-child(2){border-left:4px dashed var(--ink)}
+.chart-wrap:focus-within,.runwrap:focus-within{outline:3px solid var(--ink);outline-offset:3px;border-radius:9px}
+svg .hover line,svg .hv{stroke:var(--ink);stroke-width:2.5;pointer-events:none}
+svg .hover circle,svg .selectedPoint{stroke:var(--ink);stroke-width:2}
+[data-f=chartSeg] button.on{box-shadow:inset 0 0 0 2px var(--ink)}
+[data-f=chartSeg] button.on::before{content:'✓ '}
+
 
 .fc{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 .fcd{font:inherit;color:inherit;cursor:pointer;min-width:0;text-align:center;padding:8px 2px;border-radius:10px;background:#fff;border:2px solid var(--ink);transition:transform .1s}
@@ -373,7 +392,7 @@ footer a{color:var(--violet)}
 }
 
 .btn,.seg button,.camtabs button,.scrub input,.snowfx input{box-sizing:border-box;min-height:36px}
-.tip{max-width:100%;white-space:normal;width:max-content}
+
 svg[role=slider]:focus-visible{outline:3px solid var(--violet)}
 button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{outline:3px solid var(--ink);outline-offset:-4px}
 @media(max-width:480px){
@@ -418,7 +437,7 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
   .anight{grid-template-columns:1fr auto;gap:4px}
   .anight .m{grid-row:2;grid-column:1/-1;font-size:15px}
   .mb{grid-template-columns:minmax(90px,42%) 1fr 57px;gap:5px}
-  .stat .ly,.sbox .ssub,.arr-tiles>div,.arr .cmpl,.fcd .t,.tip{font-size:15px}
+  .stat .ly,.sbox .ssub,.arr-tiles>div,.arr .cmpl,.fcd .t{font-size:15px}
   .scene .hud{font-size:10px;padding:3px 5px}
   .camtabs{padding-bottom:9px}
   .maphead{position:sticky;top:0;z-index:4;background:#ffefc9;padding:5px 0}
@@ -432,8 +451,21 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
   #quick a b{font-size:16px}
   .arr-top{gap:6px}
   .spots{grid-template-columns:1fr}
+  .tip{font-size:14px}.stepper b{font-size:10px}.stepper time{font-size:17px}
   .seg button,.card h3 .seg button{padding:7px}
+  .card h3 [data-f=chartSeg] button{padding:6px 4px}
 }
+
+#newsBtn{background:var(--mint);color:var(--ink);text-shadow:none}
+#newsBtn span{display:inline-block;background:var(--yellow);border:2px solid var(--ink);border-radius:6px;margin-left:4px;padding:1px 4px;font-size:10px}
+#newsBtn span[hidden]{display:none}
+#newsDlg{padding:0;max-height:85dvh}
+#newsDlg h2{background:var(--yellow);border-bottom:3px solid var(--ink);padding:12px 16px}
+#newsDlg article{margin:14px;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:12px;box-shadow:3px 3px 0 var(--ink)}
+#newsDlg article:first-child{background:#e1fbf2}
+#newsDlg h3{font:13px/1.3 var(--pix);margin:0 0 6px}
+#newsDlg p{font:17px/1.2 var(--body);margin:0;color:var(--ink)}
+#newsDlg form{position:sticky;bottom:0;background:var(--cream);padding:8px 14px 14px;text-align:right}
 </style>
 </head>
 <body>
@@ -457,6 +489,7 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
       <button class="btn map" id="mapBtn" aria-haspopup="dialog"><svg viewBox="0 0 16 14" width="22" height="19" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1b1340" d="M1 0h14v4h-1v6h1v4H1v-4h1V4H1z"/><path fill="#b5713a" d="M2 1h12v2H2zM2 11h12v2H2z"/><path fill="#fff6e0" d="M3 4h10v6H3z"/><path fill="#ef2b4b" d="M4 5h1v1H4zM6 6h1v1H6zM7 7h1v1H7zM9 6h1v1H9zM11 8h1v1h-1z"/></svg>Ski map</button>
       <button class="btn alt" id="arrBtn">☰ Arrange</button>
       <button class="btn" id="musicBtn" aria-pressed="false" title="8-bit Christmas carols">♪ Carols</button>
+      <button class="btn" id="newsBtn" aria-haspopup="dialog" aria-controls="newsDlg">What’s new<span hidden aria-label="Unread updates" role="img">★</span></button>
       <button class="btn tour" id="tourBtn">🐱 Tour</button>
       <button class="btn y" id="refreshBtn" aria-label="Refresh data" title="Refresh data">↻</button>
     </div>
@@ -520,6 +553,16 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
     Temperature and fresh snow for the trip use the normal forecast within a week, and before that 50 runs of the ECMWF long-range forecast (village level, coarse grid) against the last 10 winters; beyond two weeks it's a nudge, not a forecast.
   </footer>
 </main>
+
+<dialog id="newsDlg" aria-labelledby="newsTitle">
+  <h2 id="newsTitle">✦ What’s new</h2>
+  <div>
+    <article><h3>Pick a day</h3><p>Tap or drag across a chart. The date and snow numbers stay put when you lift your finger. Use ‹ and › to move one day.</p></article>
+    <article><h3>Phone shortcuts</h3><p>Tap a resort in the snow bar or use Jump to reach the map, forecasts and cameras. Tap a forecast day for details.</p></article>
+    <article><h3>Reading the snow</h3><p>Station depths show when they were read. “Est.” marks gaps filled from a nearby gauge. Season snowfall counts through yesterday.</p></article>
+  </div>
+  <form method="dialog"><button class="btn y" autofocus>Got it</button></form>
+</dialog>
 
 <dialog id="mapDlg" aria-labelledby="skimapTitle">
   <div class="roll"></div>
@@ -881,7 +924,7 @@ function shell(r){
 
     <div class="card pad" data-panel="season">
       <h3><span>Season so far vs last season</span>
-        <span class="seg" data-f="chartSeg"><button data-c="cum" class="on">Snowfall</button><button data-c="depth">Depth</button><button data-c="obs">Station</button></span>
+        <span class="seg" data-f="chartSeg"><button data-c="cum" class="on">Snowfall</button><button data-c="depth">Model</button><button data-c="obs">Station</button></span>
       </h3>
       <div class="legend" style="margin:-4px 0 8px"><span><i style="background:${r.accent}"></i>${seasonStartYear()}/${String(seasonStartYear()+1).slice(2)}</span><span><i style="background:#fff;border-style:dashed"></i>${seasonStartYear()-1}/${String(seasonStartYear()).slice(2)}</span><span><i style="background:#ffd23f"></i>your trip</span></div>
       <div class="chart-wrap"><svg class="chart" data-f="chart"></svg><div class="tip" data-f="tip"></div></div>
@@ -1082,32 +1125,87 @@ function renderTrip(data, box){
     <div class="tripnote">${note}${measured?`<br><span style="font-size:12px;color:var(--muted)">${estimated?'Includes gap estimates for':'✓ Depths measured at'} ${esc(data.station.srcShort)} ${esc(data.station.label)}; fresh-snow totals are modelled.</span>`:''}</div>`;
 }
 
-// Give both charts the same keyboard controls and announce each selected day.
-function chartCursor(svg,tip,label,n,start,show,hide){
-  let index=Math.max(0,start);
+// Keep the selected day visible outside the plot, even after a touch ends.
+function chartCursor(svg,tip,label,metric,days,start,show,indexAt){
+  const wrap=svg.parentElement, n=days.length;
+  let panel=wrap.querySelector('.readout');
+  if(!panel){
+    panel=document.createElement('div');
+    panel.className='readout';
+    panel.innerHTML=`<div class="stepper"><button type="button" aria-label="Previous day">‹</button>
+      <div><small></small><b></b><time></time></div><button type="button" aria-label="Next day">›</button></div>`;
+    wrap.prepend(panel);
+    panel.append(tip);
+  }
+  const [prev,next]=panel.querySelectorAll('button'), time=panel.querySelector('time');
+  panel.querySelector('small').textContent=label;
+  panel.querySelector('b').textContent=metric;
+  prev.setAttribute('aria-label',label+' · '+metric+' · Previous day');
+  next.setAttribute('aria-label',label+' · '+metric+' · Next day');
   svg.setAttribute('tabindex','0');
   svg.setAttribute('role','slider');
-  svg.setAttribute('aria-label',label);
+  svg.setAttribute('aria-label',label+' · '+metric);
   svg.setAttribute('aria-valuemin',0);
   svg.setAttribute('aria-valuemax',n-1);
-  svg.setAttribute('aria-valuenow',index);
-  svg.removeAttribute('aria-valuetext');
-  tip.setAttribute('aria-hidden','true');
+  let index=-1;
   const move=i=>{
-    index=Math.max(0,Math.min(n-1,i));
-    show(index);
-    svg.setAttribute('aria-valuenow',index);
-    svg.setAttribute('aria-valuetext',[...tip.children].map(el=>el.textContent).join(', '));
+    i=Math.max(0,Math.min(n-1,i));
+    if(i===index) return;
+    index=i;
+    const date=days[i].date;
+    time.dateTime=date;
+    time.textContent=fmtDay(date,{day:'numeric',month:'short',year:'numeric'});
+    show(i);
+    prev.disabled=i===0; next.disabled=i===n-1;
+    svg.setAttribute('aria-valuenow',i);
+    svg.setAttribute('aria-valuetext',[time.textContent,...[...tip.children].map(el=>el.textContent)].join(', '));
   };
-  svg.onfocus=()=>move(index);
-  svg.onblur=hide;
+  const select=i=>{
+    move(i);
+    svg.dataset.day=days[index].date;
+  };
+  const saved=days.findIndex(day=>day.date===svg.dataset.day);
+  if(saved<0) delete svg.dataset.day;
+  panel.removeAttribute('aria-live');
+  move(saved<0?start:saved);
+  wrap.follow=i=>{ panel.removeAttribute('aria-live'); move(i); };
+  const step=delta=>{ panel.setAttribute('aria-live','polite'); select(index+delta); };
+  prev.onclick=()=>step(-1);
+  next.onclick=()=>step(1);
   svg.onkeydown=e=>{
+    panel.removeAttribute('aria-live');
     const i={ArrowLeft:index-1,ArrowDown:index-1,ArrowRight:index+1,ArrowUp:index+1,Home:0,End:n-1}[e.key];
-    if(i!=null){ e.preventDefault(); move(i); }
-    if(e.key==='Escape') hide();
+    if(i!=null){ e.preventDefault(); select(i); }
+    if(e.key==='Escape'){ delete svg.dataset.day; move(start); }
   };
-  return move;
+  // Wait for a horizontal gesture or a tap. Vertical swipes belong to the page.
+  let down=null;
+  const pick=e=>{
+    panel.removeAttribute('aria-live');
+    const box=svg.getBoundingClientRect();
+    select(indexAt((e.clientX-box.left)/box.width));
+  };
+  svg.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0) return;
+    down={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false};
+    svg.setPointerCapture(e.pointerId);
+    if(e.pointerType==='mouse') pick(e);
+  };
+  svg.onpointermove=e=>{
+    if(!down){ if(e.pointerType==='mouse'&&!e.buttons) pick(e); return; }
+    if(e.pointerId!==down.id) return;
+    if(!down.drag){
+      const dx=Math.abs(e.clientX-down.x),dy=Math.abs(e.clientY-down.y);
+      if(Math.max(dx,dy)<5) return;
+      if(dy>dx){ down=null; return; }
+      down.drag=true;
+    }
+    pick(e);
+  };
+  svg.onpointerup=e=>{ if(e.pointerId===down?.id){ pick(e); down=null; } };
+  svg.onpointercancel=svg.onlostpointercapture=e=>{ if(e.pointerId===down?.id) down=null; };
 }
+const chartRow=(name,value)=>`<div><span>${name} </span><strong>${value}</strong></div>`;
 function renderChart(data, svg, tip, mode){
   const W = svg.clientWidth||560, H = 230, P = {l:36,r:10,t:10,b:24};
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
@@ -1137,32 +1235,32 @@ function renderChart(data, svg, tip, mode){
     <line x1="${x(ti)}" x2="${x(ti)}" y1="${P.t}" y2="${H-P.b}" stroke="#1b1340" stroke-dasharray="2 3" opacity=".5"/>
     ${lastB!=null?`<circle cx="${x(ti)}" cy="${y(lastB)}" r="5" fill="${data.r.accent}"><animate attributeName="r" values="4;8;4" dur="2s" repeatCount="indefinite"/></circle>`:''}
     <text x="${x(ti)+(ti0>=ti&&x(ti0)-x(ti)<60&&x(ti)>90?-4:4)}" text-anchor="${ti0>=ti&&x(ti0)-x(ti)<60&&x(ti)>90?'end':'start'}" y="${P.t+24}" fill="#1b1340" font-size="10" font-family="Silkscreen,monospace">${B[ti]?.date===data.today?'today':B[ti]?fmtDay(B[ti].date,{day:'numeric',month:'short'}):''}</text>
-    <g class="hover" style="display:none"><line y1="${P.t}" y2="${H-P.b}" stroke="#1b1340"/><circle r="5" fill="#fff" stroke="#1b1340" stroke-width="2" class="ha"/><circle r="4" fill="${data.r.accent}" class="hb"/></g>
-    <rect x="${P.l}" y="0" width="${W-P.l-P.r}" height="${H}" fill="transparent" class="hit"/>`;
+    <g class="hover" style="display:none"><line y1="${P.t}" y2="${H-P.b}" stroke="#1b1340"/><circle r="5" fill="#fff" stroke="#1b1340" stroke-width="2" class="ha"/><circle r="4" fill="${data.r.accent}" class="hb"/></g>`;
   // draw-on animation
   if(reducedMotion) svg.pauseAnimations();
-  const pB = svg.querySelector('.draw'); if(!reducedMotion&&pB&&pB.getTotalLength){const L=pB.getTotalLength();pB.style.strokeDasharray=L;pB.style.strokeDashoffset=L;pB.getBoundingClientRect();pB.style.transition='stroke-dashoffset 1.4s ease';pB.style.strokeDashoffset=0;}
-  const hov = svg.querySelector('.hover'), hit = svg.querySelector('.hit');
+  const pB = svg.querySelector('.draw'); if(!reducedMotion&&!matchMedia('(pointer:coarse)').matches&&pB&&pB.getTotalLength){const L=pB.getTotalLength();pB.style.strokeDasharray=L;pB.style.strokeDashoffset=L;pB.getBoundingClientRect();pB.style.transition='stroke-dashoffset 1.4s ease';pB.style.strokeDashoffset=0;}
+  const hov=svg.querySelector('.hover');
+  svg.parentElement.style.setProperty('--accent',data.r.accent);
   const show=i=>{
-    const rect=svg.getBoundingClientRect();
     hov.style.display=''; hov.querySelector('line').setAttribute('x1',x(i)); hov.querySelector('line').setAttribute('x2',x(i));
     const a=A[i], b=B[i];
     const ha=hov.querySelector('.ha'), hb=hov.querySelector('.hb');
     if(a&&a[key]!=null){ha.setAttribute('cx',x(i));ha.setAttribute('cy',y(a[key]));ha.style.display='';}else ha.style.display='none';
     if(b&&b[key]!=null){hb.setAttribute('cx',x(i));hb.setAttribute('cy',y(b[key]));hb.style.display='';}else hb.style.display='none';
-    const unit = day=>mode==='cum'?'cm total':mode==='depth'?'cm deep (model)':filled(data.station,day.date)?'cm estimated':'cm measured';
-    tip.innerHTML = `<div style="font-family:Silkscreen,monospace">${fmtDay(a.date,{day:'numeric',month:'short'})}</div>
-      ${b?`<div><b style="color:${data.r.accent}">This season:</b> ${r0(b[key])} ${unit(b)}${key==='cum'&&b.cum!=null&&b.sf?` · +${r1(b.sf)} that day`:''}</div>`:''}
-      <div><b>Last season:</b> ${r0(a[key])} ${unit(a)}${key==='cum'&&a.sf?` · +${r1(a.sf)} that day`:''}</div>${mode==='obs'&&data.station?`<div style="font-size:10.5px">📍 ${data.station.srcShort} ${data.station.label}</div>`:''}`;
-    tip.style.opacity=1;
-    const tx = (x(i)/W)*rect.width; tip.style.left = Math.max(0,Math.min(rect.width-tip.offsetWidth,tx+12))+'px'; tip.style.top='10px';
+    const value=d=>{
+      if(d?.[key]==null) return '–';
+      const note=mode==='obs'&&filled(data.station,d.date)?' est.':'';
+      return r0(d[key])+' cm'+note;
+    };
+    tip.innerHTML=chartRow('This season',value(b))+chartRow('Last season',value(a))
+      +(key==='cum'?chartRow('Daily · this / last',`${r1(b?.cum==null?null:b.sf)} / ${r1(a.sf)} cm`)
+        :key==='depth'?chartRow('Model altitude',data.elev+' m'):chartRow('Station',data.station?.label||'–'));
   };
-  hit.onpointerleave=()=>{hov.style.display='none';tip.style.opacity=0;};
-  const move=chartCursor(svg,tip,data.r.name+' season comparison',n,ti,show,hit.onpointerleave);
-  hit.onpointermove=hit.onpointerdown=e=>{
-    const rect=svg.getBoundingClientRect(), px=(e.clientX-rect.left)/rect.width*W;
-    move(Math.round((px-P.l)/(W-P.l-P.r)*(n-1)));
-  };
+  const metric={cum:'Snowfall total',depth:'Model depth',obs:'Station depth'}[mode];
+  // Use this winter's date even when only last winter has a value.
+  const first=B[0]?.date||`${seasonStartYear()}-10-01`;
+  const days=A.map((_,i)=>({date:B[i]?.date||addDays(first,i)}));
+  chartCursor(svg,tip,data.r.name,metric,days,ti,show,f=>Math.round((f*W-P.l)/(W-P.l-P.r)*(n-1)));
 }
 
 /* ------------------------------------------------------------------ CCTV */
@@ -1413,7 +1511,9 @@ function startScene(data, box, D, end, onDay){
   const kick=()=>{ if(!raf) raf=requestAnimationFrame(loop); };
   function play(on){ playing=on; btn.textContent=on?'❚❚ Pause':'▶ Play'; if(on&&pos>=end) pos=0; kick(); }
   const set=i=>{ play(false); pos=i; shown=-1; last=0; kick(); };
-  btn.onclick=()=>{ if(calm) set(pos>=end?0:end); else play(!playing); }; sl.oninput=()=>set(+sl.value);
+  const followScene=()=>{ delete box.querySelector('svg.run').dataset.day; shown=-1; };
+  btn.onclick=()=>{ followScene(); if(calm) set(pos>=end?0:end); else play(!playing); };
+  sl.oninput=()=>{ followScene(); set(+sl.value); };
   const io=new IntersectionObserver(es=>{ vis=es.at(-1).isIntersecting; if(vis){ kick(); if(pos===0&&!old?.played&&!calm&&!playing){ SCENES[id].played=true; play(true); } } },{threshold:.2}); io.observe(cv);
   label(); draw(0);
   SCENES[id]={key:D[end].date, played:!!old?.played, pos:()=>playing?end:pos, stop(){io.disconnect();cancelAnimationFrame(raf);vis=false;playing=false;}};
@@ -1450,23 +1550,24 @@ function runChart(data, wrap, D){
     ${D.map((d,i)=>d.sf>=.1?`<rect x="${(x(i)-bw*.38).toFixed(1)}" y="${ys(d.sf).toFixed(1)}" width="${(bw*.76).toFixed(1)}" height="${(b2-ys(d.sf)).toFixed(1)}" fill="${d.g>=0?'#fff':'#29c4ff'}" stroke="${d.g>=0?'#1598cc':ink}" stroke-width="1" ${d.g>7?'opacity=".5"':''}/>`:'').join('')}
     ${iT>=0?`<line x1="${x(iT)}" x2="${x(iT)}" y1="${t1}" y2="${b2}" stroke="${ink}" stroke-dasharray="2 3" opacity=".6"/>${tx(x(iT)+(iT>n*.8?-4:4),t1+8,'today',iT>n*.8?'end':'start',`style="fill:${ink}"`)}`:''}
     ${iT>=0&&data.obsNow!=null?`<circle cx="${x(iT)}" cy="${y(data.obsNow)}" r="5" fill="${ac}" stroke="#fff" stroke-width="2"/>`:''}
-    ${tx(L,t2-6,'Fresh snow each day, cm')}${dates}<line class="pl" y1="${t1}" y2="${b2}" stroke="${ink}" stroke-width="3" opacity=".3"/><line class="hv" y1="${t1}" y2="${b2}" stroke="${ink}" style="display:none"/>`;
-  wrap.mark=i=>{ wrap.at=i; const l=svg.querySelector('.pl'); l.setAttribute('x1',x(i)); l.setAttribute('x2',x(i)); }; wrap.mark(wrap.at??0);
+    ${tx(L,t2-6,'Fresh snow each day, cm')}${dates}<line class="hv" y1="${t1}" y2="${b2}" stroke="${ink}" style="display:none"/>`;
+  wrap.mark=i=>{ wrap.at=i; if(!svg.dataset.day) wrap.follow?.(i); };
+  wrap.style.setProperty('--accent',ac);
   const hv=svg.querySelector('.hv');
+  const dot=document.createElementNS(svg.namespaceURI,'circle');
+  dot.setAttribute('class','selectedPoint'); dot.setAttribute('r',5); dot.setAttribute('fill',ac);
+  svg.append(dot);
   const show=i=>{
-    const bx=svg.getBoundingClientRect(), d=D[i];
+    const d=D[i], depth=d.g<=0?d.obs:d.e?.mid;
     hv.style.display='';hv.setAttribute('x1',x(i));hv.setAttribute('x2',x(i));
-    tip.innerHTML=`<div style="font-family:Silkscreen,monospace">${fmtDay(d.date,{weekday:'short',day:'numeric',month:'short'})}</div>
-      ${d.g<=0?(d.obs!=null?`<div>${filled(data.station,d.date)?'Estimated':'On the ground'}: ${r0(d.obs)} cm</div>`:''):d.e?`<div>Likely: ${r0(d.e.lo)}–${r0(d.e.hi)} cm</div>`:''}
-      ${d.last!=null?`<div>Last season: ${r0(d.last)} cm</div>`:''}${d.sf!=null?`<div>${d.g>=0?'Forecast':'Fresh'} snow: ${r1(d.sf)} cm</div>`:''}`;
-    tip.style.opacity=1; tip.style.top='22px'; const l=x(i)/W*bx.width; tip.style.left=Math.max(0,Math.min(bx.width-tip.offsetWidth,l>bx.width/2?l-tip.offsetWidth-10:l+10))+'px';
+    dot.style.display=depth==null?'none':'';
+    if(depth!=null){ dot.setAttribute('cx',x(i));dot.setAttribute('cy',y(depth)); }
+    const title=d.g>0?'Expected':filled(data.station,d.date)?'Estimated':'Depth';
+    const range=d.g>0&&d.e?` (${r0(d.e.lo)}–${r0(d.e.hi)})`:'';
+    tip.innerHTML=chartRow(title,r0(depth)+range+' cm')+chartRow('Last season',r0(d.last)+' cm')
+      +chartRow(d.g>=0?'Forecast snow':'Fresh snow',r1(d.sf)+' cm');
   };
-  svg.onpointerleave=()=>{hv.style.display='none';tip.style.opacity=0;};
-  const move=chartCursor(svg,tip,data.r.name+' trip build-up',n,dayGap(a,today),show,svg.onpointerleave);
-  svg.onpointermove=svg.onpointerdown=ev=>{
-    const bx=svg.getBoundingClientRect();
-    move(Math.floor(((ev.clientX-bx.left)/bx.width*W-L)/bw));
-  };
+  chartCursor(svg,tip,data.spotName,'Trip build-up',D,wrap.at??iT,show,f=>Math.floor((f*W-L)/bw));
 }
 const ARR={}, SPOT={};
 /* A resort can have several measured spots (Nendaz: slopes and village). Each gets its own reading, forecast height and past winters. */
@@ -1482,7 +1583,7 @@ async function loadSpot(data, sp, hist){
     F.snowfall_sum=F.time.map((date,i)=>snow.get(date)??F.snowfall_sum[i]);
   }
   const sf=new Map(F.time.map((t,i)=>[t,F.snowfall_sum[i]]));
-  const v={...data, station:st, obsNow:main?data.obsNow:st?.now?.hs??null, settle:sp.settle||r.settle};
+  const v={...data, spotName:sp.station?sp.station.label:r.name, station:st, obsNow:main?data.obsNow:st?.now?.hs??null, settle:sp.settle||r.settle};
   // A stale station reading is still useful with its timestamp, but not as today's estimate baseline.
   const stale=stationAge(v)?.old;
   if(stale) v.obsNow=null;
@@ -1512,6 +1613,7 @@ async function renderArrive(data){
       return build+(o?`<div><div class="k">Temperature</div><b>${r0(o.t)}°</b>village model · normal ${r0(o.tn)}°</div><div><div class="k">Village snow · model</div><b>${r0(o.s)} cm</b>likely ${r0(o.lo)}–${r0(o.hi)} · normal ${r0(o.sn)}</div>`:'');
     };
     const show=i=>{
+      const selectedDay=box.querySelector('svg.run')?.dataset.day;
       SPOT[r.id]=i; const x=S[i], {e,v,day,D,end,ly,usual}=x, st=v.station, about=there&&v.obsNow!=null?'':'~';
       const a=st&&stationAge(v);
       const tabs=S.length>1&&e?`<div class="spots">${S.map((y,j)=>`<button data-spot="${j}" class="${j===i?'on':''}" aria-pressed="${j===i}"><span>${y.sp.name}</span><b>${there&&y.v.obsNow!=null?'':'~'}${r0(y.e?.mid)} cm</b></button>`).join('')}</div>`:'';
@@ -1528,7 +1630,9 @@ async function renderArrive(data){
       <div class="legend"><span><i style="background:${r.accent}"></i>${st?.direct?'station + estimates':'measured'}</span><span><i style="background:${r.accent}55"></i>likely range</span><span><i style="background:#fff;border-style:dashed"></i>last season</span><span><i style="background:#29c4ff"></i>fell</span><span><i style="background:#fff;border-color:#1598cc"></i>forecast</span></div>`
        :`<div class="cmpl">${dm(T.start)} – ${dm(T.end)}: ${slot(day)==null?'outside the snow season.':'Incomplete data for this estimate.'}</div>`}`;
       box.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{ const j=+b.dataset.spot; show(j); box.querySelector(`[data-spot="${j}"]`).focus(); });
-      if(e){ const w=box.querySelector('.runwrap'); ARR[r.id]=()=>runChart(v,w,D); ARR[r.id](); startScene(v,box,D,end,k=>w.mark(k)); }
+      if(e){ const w=box.querySelector('.runwrap');
+        if(selectedDay) w.querySelector('svg').dataset.day=selectedDay;
+        ARR[r.id]=()=>runChart(v,w,D); ARR[r.id](); startScene(v,box,D,end,k=>w.mark(k)); }
     };
     show(Math.min(SPOT[r.id]||0,S.length-1));
     if(!near&&S[0].e){ outlook=await tripOutlook(data); const el=box.querySelector('[data-f="tiles"]'); if(data.loadId===loadId&&outlook&&el) el.innerHTML=tiles(S[SPOT[r.id]]); }
@@ -1655,6 +1759,15 @@ document.querySelectorAll('#elevSeg button').forEach(b=>{
 });
 document.querySelectorAll('#battleSeg button').forEach(b=>b.onclick=()=>{BATTLE=b.dataset.m;document.querySelectorAll('#battleSeg button').forEach(x=>selectButton(x,x===b));renderBattle();});
 $('#refreshBtn').onclick=loadAll;
+// Change this key when publishing a new batch of release notes.
+const newsVersion='phone-charts-1', news=$('#newsDlg'), badge=$('#newsBtn span');
+badge.hidden=store.get('snowwatch.news')===newsVersion;
+$('#newsBtn').onclick=()=>{
+  news.showModal();
+  news.scrollTop=0;
+  store.set('snowwatch.news',newsVersion);
+  badge.hidden=true;
+};
 const dlg=$('#tripDlg');
 const tf=[['yllas','tY'],['nendaz','tN']];
 const readDlg=()=>tf.forEach(([id,k])=>{const r=RESORTS.find(x=>x.id===id); r.trip=cleanTrip({start:$('#'+k+'s').value,end:$('#'+k+'e').value,label:$('#'+k+'l').value.trim()});});
