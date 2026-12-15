@@ -27,7 +27,7 @@ python server.py
 ```
 then open http://localhost:8765 (serves the page and the SLF data live).
 
-`build_snapshot.py` builds a self-contained snapshot (data + webcam stills) for hosts that block outside requests.
+Working on it with an AI coding agent? See `AGENTS.md`.
 
 ## Trip estimate ("When you get there")
 
