@@ -262,8 +262,7 @@ svg.chart{width:100%;height:230px;display:block;overflow:visible}
 @keyframes blink{50%{opacity:0}}
 .cctv .err{position:absolute;inset:0;display:none;place-items:center;color:#9aa;font-family:var(--pix);font-size:14px;background:repeating-radial-gradient(#111 0 1px,#1a1a1a 1px 2px)}
 .camtabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;scrollbar-width:thin;padding:0 2px 6px;scroll-snap-type:x proximity}
-.camtabs button{flex:none;scroll-snap-align:start}
-.camtabs button{all:unset;cursor:pointer;font-family:var(--pix);font-size:10.5px;padding:5px 8px;border-radius:8px;background:#fff;border:2px solid var(--ink)}
+.camtabs button{all:unset;flex:none;scroll-snap-align:start;cursor:pointer;font-family:var(--pix);font-size:10.5px;padding:5px 8px;border-radius:8px;background:#fff;border:2px solid var(--ink)}
 .camtabs button.on{background:var(--mint);box-shadow:2px 2px 0 var(--ink)}
 .camfoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;flex-wrap:wrap;font-family:var(--pix);font-size:11px}
 .camfoot a{color:var(--ink)}
@@ -369,6 +368,25 @@ footer a{color:var(--violet)}
   .mb.cur .mv{font-size:19px}
   .card h3:has(.seg){flex-wrap:wrap;gap:8px}.card h3:has(.seg)>span:first-child{flex:1 0 100%}
 }
+
+.btn,.seg button,.camtabs button,.scrub input,.snowfx input{box-sizing:border-box;min-height:36px}
+.tip{max-width:100%;white-space:normal;width:max-content}
+svg[role=slider]:focus-visible{outline:3px solid var(--violet)}
+button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{outline:3px solid var(--ink);outline-offset:-4px}
+@media(max-width:480px){
+  .fc{grid-template-columns:repeat(4,1fr);gap:6px}
+  .card h3,.snowfx,.tb .tf{flex-wrap:wrap}
+  .seg{max-width:100%;flex-wrap:wrap}
+  .seg button{flex:auto;text-align:center}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat:first-child{grid-column:1/-1}
+  .wx-icon{font-size:40px}.temp{font-size:46px}.now{gap:8px}
+  .tb .dots{flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .snowfx,[data-f="letitsnow"]{display:none}
+}
 </style>
 </head>
 <body>
@@ -381,7 +399,7 @@ footer a{color:var(--violet)}
   <header class="top">
     <div>
       <h1><span>Snow</span> Watch!<br><em>Ylläs</em> &amp; Nendaz</h1>
-      <div class="sub" id="subline">Live conditions, season snowfall and your trips — side by side.</div>
+      <div class="sub" id="subline" role="status">Live conditions, season snowfall and your trips — side by side.</div>
     </div>
     <div class="controls">
       <div class="seg" id="elevSeg" title="Which altitude to model">
@@ -393,7 +411,7 @@ footer a{color:var(--violet)}
       <button class="btn alt" id="arrBtn">☰ Arrange</button>
       <button class="btn" id="musicBtn" aria-pressed="false" title="8-bit Christmas carols">♪ Carols</button>
       <button class="btn tour" id="tourBtn">🐱 Tour</button>
-      <button class="btn y" id="refreshBtn" title="Refresh data">↻</button>
+      <button class="btn y" id="refreshBtn" aria-label="Refresh data" title="Refresh data">↻</button>
     </div>
   </header>
 
@@ -436,7 +454,8 @@ footer a{color:var(--violet)}
     Nendaz cameras: <a href="https://nendaz.roundshot.com/" target="_blank" rel="noopener">Roundshot</a>.<br>
     <b>Resort reports:</b> Ylläs — <a href="https://ski.yllas.fi/en/" target="_blank" rel="noopener">Ylläs Ski Resort</a> (yllas.fi + slope map); Nendaz — <a href="https://www.infosnow.ch/~apgmontagne/?lang=en&amp;pid=36&amp;tab=web-wi" target="_blank" rel="noopener">Infosnow / APGSGA</a>. <b>Aurora:</b> <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a> Kp forecast. <b>Trip outlook:</b> ECMWF long-range forecast via Open-Meteo.<br>
     Snow overlay on the cameras is an effect driven by the live snowfall rate — the feeds themselves are real.<br>
-    <b>Reading the numbers:</b> measured depths sit at different heights (Ylläs 400 m, Nendaz slopes 2,203 m), so compare each place with its own last season. Nendaz village uses the daily hand reading in Hérémence, a village 8 km east at 1,218 m, because Haute-Nendaz has no public daily record that we could find.
+    <b>Reading the numbers:</b> Dates follow each resort’s clock. Season totals count complete days from 1 October through yesterday. The seven-day forecast starts tomorrow. A dash means data is missing. Without a current reading, the arrival estimate uses past winters alone. The Swiss weather is for Nendaz. Verbier shares the ski map and day plan.<br>
+    Measured depths sit at different heights (Ylläs 400 m, Nendaz slopes 2,203 m), so compare each place with its own last season. Nendaz village uses the daily hand reading in Hérémence, a village 8 km east at 1,218 m, because Haute-Nendaz has no public daily record that we could find.
     Lifts and slopes are from each resort's own daily report; early in the season only a few are open while the base builds.
     The northern-lights outlook combines NOAA's Kp activity forecast with night-time cloud: at 67.6°N even Kp 1–2 can show if the sky is clear, so cloud matters most; best 21:00–01:00 away from village lights.
     “When you get there” is drawn to scale: one pixel is 4 cm, the skier is 175 cm, speckled snow is the top of the likely range and the flag is last season. It starts from today's measured depth, adds the 7-day snow forecast, then follows what the same station did in past winters (26 for Ylläs, 15 for the Nendaz slopes, 17 for the village). Tested on those winters, the real depth landed inside the likely range about 3 times in 4; it narrows as the trip gets closer.
@@ -553,7 +572,12 @@ if(saved) RESORTS.forEach(r=>{ if(saved[r.id]) r.trip=cleanTrip(saved[r.id]); })
 if(SHARED_TRIPS){ RESORTS.forEach(r=>r.trip=cleanTrip(SHARED_TRIPS[r.id])); document.body.classList.add('shared-trips'); }
 let ELEV = store.get('snowwatch.level') || 'summit';
 const LIVE = ['localhost','127.0.0.1'].includes(location.hostname);
-const TODAY = ()=> iso(new Date());
+const TODAY = tz=>tz ? new Date().toLocaleDateString('sv-SE',{timeZone:tz}) : iso(new Date());
+const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)').matches;
+function selectButton(button, active){
+  button.classList.toggle('on',active);
+  button.setAttribute('aria-pressed',active);
+}
 let BATTLE = 'depth';
 const STATE = {};
 
@@ -566,6 +590,7 @@ const fmtDay = (s,opt={weekday:'short'})=>new Date(s+'T12:00:00').toLocaleDateSt
 const r1 = n=>n==null||isNaN(n)?'–':(Math.round(n*10)/10).toString();
 const r0 = n=>n==null||isNaN(n)?'–':Math.round(n).toString();
 const sum = a=>a.reduce((x,y)=>x+(y||0),0);
+const total = (a,n=a.length)=>n>0 && a.length===n && a.every(Number.isFinite) ? sum(a) : null;
 const mean = a=>{const f=a.filter(v=>v!=null&&!isNaN(v));return f.length?sum(f)/f.length:null;};
 
 const WMO = {
@@ -645,10 +670,10 @@ async function loadStation(r){
 }
 
 /* ------------------------------------------------------------------ data */
-async function loadResort(r){
+async function loadResort(r,requestId){
   const elev = r.elev[ELEV];
-  const today = TODAY();
-  const sy = seasonStartYear();
+  const today = TODAY(r.tz);
+  const sy = seasonStartYear(new Date(today+'T12:00:00'));
   const thisStart = `${sy}-10-01`, lastStart = `${sy-1}-10-01`, lastEnd = `${sy}-04-30`;
   const base = `latitude=${r.lat}&longitude=${r.lon}&elevation=${elev}&timezone=${encodeURIComponent(r.tz)}`;
   const dailyV = 'snowfall_sum,temperature_2m_max,temperature_2m_min,weather_code';
@@ -656,18 +681,19 @@ async function loadResort(r){
 
   // Trip: a past trip uses its own dates; an upcoming one is compared with the same dates a year earlier.
   const hasTrip = !!(r.trip.start && r.trip.end);
-  const upcoming = hasTrip && r.trip.end > archEnd;
+  const upcoming = hasTrip && r.trip.end >= today;
   const backYear = d=>{const x=new Date(d+'T12:00:00');x.setFullYear(x.getFullYear()-1);return iso(x);};
   let ref = hasTrip ? {start:r.trip.start, end:r.trip.end} : null;
-  while(ref && ref.end > archEnd) ref = {start:backYear(ref.start), end:backYear(ref.end)};
+  while(upcoming && ref.end > archEnd) ref = {start:backYear(ref.start), end:backYear(ref.end)};
   const tripS = ref && ref.start < lastStart ? ref.start : lastStart;
-  const tripE = ref && ref.end > lastEnd ? ref.end : lastEnd;
+  const tripE = ref && ref.end > lastEnd ? (ref.end>archEnd?archEnd:ref.end) : lastEnd;
 
   const stationP = loadStation(r).catch(e=>{console.warn('station',r.id,e);return {error:String(e)};});
+  const archive = url=>getArchive(url).catch(e=>{console.warn('Archive unavailable',e); return null;});
   const [fc, archThis, archLast] = await Promise.all([
     getJSON(`https://api.open-meteo.com/v1/forecast?${base}&current=temperature_2m,apparent_temperature,weather_code,snowfall,snow_depth,wind_speed_10m,wind_gusts_10m,cloud_cover,visibility,is_day,relative_humidity_2m&hourly=snow_depth,freezing_level_height&daily=${dailyV},sunrise,sunset,precipitation_probability_max&past_days=14&forecast_days=8`),
-    archEnd > thisStart ? getArchive(`https://archive-api.open-meteo.com/v1/archive?${base}&start_date=${thisStart}&end_date=${archEnd}&daily=${dailyV}&hourly=snow_depth`) : Promise.resolve(null),
-    getArchive(`https://archive-api.open-meteo.com/v1/archive?${base}&start_date=${tripS}&end_date=${tripE}&daily=${dailyV}&hourly=snow_depth`)
+    archEnd >= thisStart ? archive(`https://archive-api.open-meteo.com/v1/archive?${base}&start_date=${thisStart}&end_date=${archEnd}&daily=${dailyV}&hourly=snow_depth`) : Promise.resolve(null),
+    archive(`https://archive-api.open-meteo.com/v1/archive?${base}&start_date=${tripS}&end_date=${tripE}&daily=${dailyV}&hourly=snow_depth`)
   ]);
 
   const toMap = (j)=>{
@@ -695,11 +721,12 @@ async function loadResort(r){
   for(let i=0;i<days;i++){
     const dT = addDays(thisStart,i), dL = addDays(lastStart,i);
     const L = lastMap.get(dL);
-    cL += (L&&L.sf)||0;
+    cL = total([cL,L?.sf]);
     seriesLast.push({date:dL, cum:cL, depth:L?L.depth:null, sf:L?L.sf:null});
     if(dT<=today){
       const T = thisMap.get(dT);
-      cT += (T&&T.sf)||0;
+      // Today's daily total includes hours that haven't happened yet.
+      cT = dT<today ? total([cT,T?.sf]) : null;
       seriesThis.push({date:dT, cum:cT, depth:T?T.depth:null, sf:T?T.sf:null});
     }
   }
@@ -712,8 +739,9 @@ async function loadResort(r){
   // forecast strip: today + 7
   const fcDays = fc.daily.time.map((t,i)=>({date:t, code:fc.daily.weather_code[i], tmax:fc.daily.temperature_2m_max[i], tmin:fc.daily.temperature_2m_min[i], sf:fc.daily.snowfall_sum[i], pp:fc.daily.precipitation_probability_max[i]})).filter(d=>d.date>=today).slice(0,8);
   const past7 = fc.daily.time.map((t,i)=>({date:t,sf:fc.daily.snowfall_sum[i]})).filter(d=>d.date<today).slice(-7);
-  const past1 = fc.daily.time.map((t,i)=>({date:t,sf:fc.daily.snowfall_sum[i]})).filter(d=>d.date<=today).slice(-2);
-  const lastPast7 = seriesLast.slice(Math.max(0,idxToday-7),idxToday).map(d=>d.sf);
+  const completed = seriesThis.filter(d=>d.date<today);
+  const lastCompleted = seriesLast[completed.length-1];
+  const lastPast7 = past7.map(d=>lastMap.get(backYear(d.date))?.sf);
 
   // freezing level now
   const nowHour = fc.current.time.slice(0,13)+':00';
@@ -721,24 +749,24 @@ async function loadResort(r){
   const freezing = fi>=0?fc.hourly.freezing_level_height[fi]:null;
 
   // trip stats
-  const tripDays=[]; if(ref) for(let d=ref.start; d<=ref.end; d=addDays(d,1)){ const v=lastMap.get(d); tripDays.push({date:d,...(v||{})}); }
+  const tripDays=[]; if(ref) for(let d=ref.start; d<=ref.end; d=addDays(d,1)){ const v=(!upcoming && thisMap.get(d)) || lastMap.get(d); tripDays.push({date:d,...(v||{})}); }
 
   return {
-    r, elev, today, current:fc.current, freezing, sunrise:fc.daily.sunrise, sunset:fc.daily.sunset,
+    r, elev, today, loadId:requestId, current:fc.current, freezing, sunrise:fc.daily.sunrise, sunset:fc.daily.sunset,
     seriesThis, seriesLast, idxToday, sameDayLast, fcDays,
-    snow7:sum(past7.map(d=>d.sf)), snow24:sum(past1.map(d=>d.sf)), snow7Last:sum(lastPast7),
-    next7:sum(fcDays.slice(1,8).map(d=>d.sf)),
-    seasonThis: seriesThis.at(-1)?.cum||0, seasonLast: sameDayLast?.cum||0, seasonLastTotal: seriesLast.at(-1)?.cum||0,
-    depthNow: (fc.current.snow_depth??0)*100, depthLast: sameDayLast?.depth,
+    snow7:total(past7.map(d=>d.sf),7), snow2:total(past7.slice(-2).map(d=>d.sf),2), snow7Last:total(lastPast7,7),
+    next7:total(fcDays.filter(d=>d.date>today).map(d=>d.sf),7),
+    seasonThis: completed.at(-1)?.cum, seasonLast: lastCompleted?.cum, seasonLastTotal: seriesLast.at(-1)?.cum,
+    depthNow: fc.current.snow_depth==null?null:fc.current.snow_depth*100, depthLast: sameDayLast?.depth,
     trip:{has:hasTrip, upcoming, ref, start:r.trip.start, end:r.trip.end, label:r.trip.label},
     tripDays: tripDays.map(d=>({...d, obs: ok? (stn.daily.get(d.date)??null) : null})),
-    station: ok?stn:null, stationError: stn&&stn.error, obsNow: ok&&stn.now?stn.now.hs:null, obsLast: ok?(stn.daily.get(seriesLast[Math.min(idxToday,seriesLast.length-1)].date)??null):null
+    station: ok?stn:null, stationError: stn&&stn.error, obsNow: ok&&stn.now?stn.now.hs:null, obsLast: ok&&sameDayLast?(stn.daily.get(sameDayLast.date)??null):null
   };
 }
 
 /* ------------------------------------------------------------------ render */
 function deltaHTML(now,then,unit='cm',label='vs last year'){
-  if(then==null||isNaN(then)) return `<span class="delta flat">no data ${label}</span>`;
+  if(now==null||then==null||isNaN(then)) return `<span class="delta flat">no data ${label}</span>`;
   const d = now-then;
   if(Math.abs(d)<0.5) return `<span class="delta flat">≈ same ${label}</span>`;
   const pct = then>0.5?` (${d>0?'+':''}${Math.round(d/then*100)}%)`:'';
@@ -767,7 +795,7 @@ function shell(r){
     <div class="stats" data-panel="stats">
       <div class="card stat"><div class="k" data-f="depthK">Snow depth</div><div class="v" data-f="depth"><span class="skeleton">00</span></div><div data-f="depthDelta"></div><div class="ly" data-f="depthLy"></div><div class="depthgauge"><i data-f="gauge"></i><u data-f="gaugeLy"></u></div></div>
       <div class="card stat"><div class="k">Season snowfall</div><div class="v" data-f="season"><span class="skeleton">000</span></div><div data-f="seasonDelta"></div><div class="ly" data-f="seasonLy"></div></div>
-      <div class="card stat"><div class="k">Last 7 days</div><div class="v" data-f="s7"><span class="skeleton">00</span></div><div data-f="s7Delta"></div><div class="ly" data-f="s24"></div></div>
+      <div class="card stat"><div class="k">Last 7 days</div><div class="v" data-f="s7"><span class="skeleton">00</span></div><div data-f="s7Delta"></div><div class="ly" data-f="s2"></div></div>
     </div>
 
     <div class="card pad" data-panel="slopes">
@@ -802,7 +830,7 @@ ${r.id==='yllas'?`
       <h3><span><span class="rec"></span>Live cams</span><span style="text-transform:none;letter-spacing:0;font-family:var(--pix);font-size:10px" data-f="camstatus"></span></h3>
       <div class="camtabs" data-f="camtabs"></div>
       <div class="cctv" data-f="cctv">
-        <img alt="Webcam view" data-f="camimg"><iframe data-f="camframe" hidden allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="interact-hint" data-f="camhint" hidden></div>
+        <img alt="Webcam view" data-f="camimg"><iframe title="${r.name} webcam" data-f="camframe" hidden allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="interact-hint" data-f="camhint" hidden></div>
         <canvas data-f="camsnow"></canvas>
         <div class="scan"></div><div class="vignette"></div><div class="flicker"></div>
         <div class="osd tl"><span class="rec"></span>REC · <span data-f="camname"></span></div>
@@ -865,18 +893,18 @@ function render(data){
   const c = data.current; const [ico,desc] = wx(c.weather_code,c.is_day);
   f('elevlabel').textContent = r.elevLabel[ELEV];
   f('icon').textContent = ico;
-  f('temp').innerHTML = `${Math.round(c.temperature_2m)}<sup>°C</sup>`;
-  f('cond').textContent = `${desc} · feels like ${Math.round(c.apparent_temperature)}°`;
+  f('temp').innerHTML = `${r0(c.temperature_2m)}<sup>°C</sup>`;
+  f('cond').textContent = `${desc} · feels like ${r0(c.apparent_temperature)}°`;
   f('chips').innerHTML = [
     `💨 <b>${r0(c.wind_speed_10m)}</b> km/h · gusts ${r0(c.wind_gusts_10m)}`,
     `☁ <b>${r0(c.cloud_cover)}</b>%`,
-    `👁 <b>${c.visibility>=10000?'10+':r1(c.visibility/1000)}</b> km`,
+    `👁 <b>${c.visibility>=10000?'10+':r1(c.visibility==null?null:c.visibility/1000)}</b> km`,
     `💧 <b>${r0(c.relative_humidity_2m)}</b>%`,
     data.freezing!=null?`🧊 0° line <b>${r0(data.freezing)}</b> m`:'',
     c.snowfall>0?`🌨 <b>snowing now</b>`:'',
     data.obsNow!=null?`📍 <b>${r0(data.obsNow)} cm</b> measured`:''
   ].filter(Boolean).map(s=>`<span class="chip">${s}</span>`).join('');
-  const sr = data.sunrise.find(s=>s.startsWith(data.today)), ss = data.sunset.find(s=>s.startsWith(data.today));
+  const sr = data.sunrise.find(s=>s?.startsWith(data.today)), ss = data.sunset.find(s=>s?.startsWith(data.today));
   f('sun').textContent = sr&&ss&&sr!==ss ? `☀ ${sr.slice(11)} – ${ss.slice(11)}` : (r.id==='yllas'?'🌌 polar night':'');
 
   // stats
@@ -886,17 +914,17 @@ function render(data){
   f('depthDelta').innerHTML = deltaHTML(dNow,dLast);
   f('depthLy').innerHTML = (dLast!=null?`${fmtDay(data.sameDayLast.date,{day:'numeric',month:'short',year:'numeric'})}: ${r0(dLast)} cm<br>`:'')
     + (meas?`📍 <a href="${S.url}" target="_blank" rel="noopener">${S.srcShort} ${S.label}</a>, ${r0(S.dist)} km away${S.elev?` · ${r0(S.elev)} m`:''}<br>${(a=>a?`<span class="age${a.old?' old':''}">${a.old?'⚠ ':''}${a.text}</span> · `:'')(stationAge(data))}model here: ${r0(data.depthNow)} cm`
-      : data.stationError?`⚠ station feed unavailable${data.r.station.type==='slf'?' (run server.py)':''}`:'');
+      : data.stationError?`⚠ station feed unavailable`:'');
   const gmax = Math.max(dNow, dLast||0, 60)*1.15;
   f('gauge').style.height = (dNow/gmax*100)+'%';
   f('gaugeLy').style.bottom = ((dLast||0)/gmax*100)+'%';
   f('gaugeLy').title='Same day last year';
   f('season').innerHTML = `${r0(data.seasonThis)}<small>cm</small>`;
   f('seasonDelta').innerHTML = deltaHTML(data.seasonThis,data.seasonLast);
-  f('seasonLy').textContent = `Since 1 Oct · last season ended on ${r0(data.seasonLastTotal)} cm`;
+  f('seasonLy').textContent = `Through yesterday · last season ${r0(data.seasonLastTotal)} cm`;
   f('s7').innerHTML = `${r0(data.snow7)}<small>cm</small>`;
   f('s7Delta').innerHTML = deltaHTML(data.snow7,data.snow7Last);
-  f('s24').textContent = `Last 48 h: ${r1(data.snow24)} cm`;
+  f('s2').textContent = `Past 2 days · ${r1(data.snow2)} cm`;
 
   // forecast
   const maxSf = Math.max(5,...data.fcDays.map(d=>d.sf||0));
@@ -904,19 +932,18 @@ function render(data){
     <div class="d">${i===0?'Today':fmtDay(d.date)}</div><div class="i">${wx(d.code)[0]}</div>
     <div class="t">${r0(d.tmax)}° <span>${r0(d.tmin)}°</span></div>
     <div class="bar"><i style="height:${Math.max(2,(d.sf||0)/maxSf*46)}px"></i></div>
-    <div class="sf">${(d.sf||0)>=0.1?r1(d.sf)+' cm':'—'}</div></div>`).join('');
-  f('next7').textContent = `🌨 ${r1(data.next7)} cm in the next 7 days`;
+    <div class="sf">${(d.sf||0)>=0.1?r1(d.sf)+' cm':d.sf==null?'–':'0 cm'}</div></div>`).join('');
+  f('next7').textContent = `🌨 ${r1(data.next7)} cm from tomorrow · 7 days`;
 
   renderChart(data, f('chart'), f('tip'), el.dataset.chart||'cum');
   el.querySelectorAll('[data-f="chartSeg"] button').forEach(b=>b.onclick=()=>{
-    el.dataset.chart=b.dataset.c; el.querySelectorAll('[data-f="chartSeg"] button').forEach(x=>x.classList.toggle('on',x===b));
+    el.dataset.chart=b.dataset.c; el.querySelectorAll('[data-f="chartSeg"] button').forEach(x=>selectButton(x,x===b));
     renderChart(data,f('chart'),f('tip'),b.dataset.c);
   });
 
   renderTrip(data, f('trip'));
-  renderSlopes(r, f('slopes'), f('slopesUpd'));
   if(r.id==='yllas') renderAurora(data, f('aurora'), f('auroraNow'));
-  setupCam(data, el, f);
+  camerasReady.then(()=>{ if(STATE[r.id]===data) setupCam(data, el, f); });
 }
 
 function renderTrip(data, box){
@@ -934,29 +961,30 @@ function renderTrip(data, box){
   const span = `${fmtDay(T.start,{day:'numeric',month:'short'})} – ${fmtDay(T.end,{day:'numeric',month:'short',year:'numeric'})}`;
   if(!t.length || t.every(d=>d.sf==null)){ box.innerHTML=`<div class="trip-top"><div class="trip-dates">${span}</div></div><div class="tripnote">No archive data for those dates.</div>`; return; }
   const obsDep = mean(t.map(d=>d.obs)); const measured = obsDep!=null && data.obsNow!=null;
-  const tot = sum(t.map(d=>d.sf)), dep = measured?obsDep:mean(t.map(d=>d.depth)), hi = mean(t.map(d=>d.tmax)), lo = mean(t.map(d=>d.tmin));
-  const coldest = Math.min(...t.map(d=>d.tmin).filter(v=>v!=null));
+  const tot = total(t.map(d=>d.sf)), dep = measured?obsDep:mean(t.map(d=>d.depth)), hi = mean(t.map(d=>d.tmax)), lo = mean(t.map(d=>d.tmin));
+  const coldest = lo==null?null:Math.min(...t.map(d=>d.tmin).filter(v=>v!=null));
   const best = t.reduce((a,b)=>(b.sf||0)>(a.sf||0)?b:a, t[0]);
   const maxSf = Math.max(1,...t.map(d=>d.sf||0));
-  const diff = (measured?data.obsNow:data.depthNow) - (dep||0);
-  const refYear = T.ref.start.slice(0,4)!==T.start.slice(0,4)||T.upcoming;
+  const currentDepth = measured?data.obsNow:data.depthNow;
+  const diff = currentDepth==null || dep==null ? null : currentDepth-dep;
   const fcHit = data.fcDays.filter(d=>d.date>=T.start && d.date<=T.end);
   let top, note;
   if(T.upcoming){
     top = `<div class="trip-top"><div class="trip-dates">${span}</div><div class="countdown">${ongoing?'happening now':dTo===1?'tomorrow!':`${dTo} days to go`}</div></div>
       <div style="font-family:var(--pix);font-size:11px;margin-top:10px">Same dates last season · ${fmtDay(T.ref.start,{day:'numeric',month:'short',year:'numeric'})}</div>`;
-    note = `${fcHit.length?`Forecast for ${fcHit.length} of your days: <b>${r1(sum(fcHit.map(d=>d.sf)))} cm</b> of fresh snow. `:''}
+    note = `${fcHit.length?`Forecast for ${fcHit.length} of your days: <b>${r1(total(fcHit.map(d=>d.sf)))} cm</b> of fresh snow. `:''}
       Right now there's <b>${r0(Math.abs(diff))} cm ${diff>=0?'more':'less'}</b> snow on the ground than on these dates last season${diff>=0?' ❄️':' — fingers crossed 🤞'}.`;
   } else {
-    const ago = Math.round((new Date()-new Date(T.end+'T12:00:00'))/864e5);
-    top = `<div class="trip-top"><div class="trip-dates">${span}</div><div style="color:var(--muted);font-size:12.5px;font-weight:700">${t.length} days · ${ago<60?`${ago} days ago`:ago<700?`${Math.round(ago/30.4)} months ago`:`${Math.round(ago/365)} years ago`}</div></div>`;
+    const ago = dayGap(T.end,data.today);
+    top = `<div class="trip-top"><div class="trip-dates">${span}</div><div style="color:var(--muted);font-size:12.5px;font-weight:700">${t.length} days · ${ago===1?'yesterday':ago<60?`${ago} days ago`:ago<700?`${Math.round(ago/30.4)} months ago`:`${Math.round(ago/365)} years ago`}</div></div>`;
     note = `${(best.sf||0)>=1?`Powder day: <b>${fmtDay(best.date,{weekday:'long',day:'numeric',month:'short'})}</b> with ${r1(best.sf)} cm. `:'A dry spell — mostly groomers. '}
       Right now there's <b>${r0(Math.abs(diff))} cm ${diff>=0?'more':'less'}</b> snow on the ground than when you were there${diff>=0?' ❄️':' 🫣'}.`;
   }
+  if(diff==null) note='Depth comparison unavailable.';
   box.innerHTML = `${top}
     <div class="trip-grid">
       <div class="tg"><div class="k">Fresh snow</div><div class="v">${r0(tot)} cm</div></div>
-      <div class="tg"><div class="k">Avg depth${measured?' ✓':''}</div><div class="v">${r0(dep)} cm</div></div>
+      <div class="tg"><div class="k">Avg depth${measured?' ✓':' · model'}</div><div class="v">${r0(dep)} cm</div></div>
       <div class="tg"><div class="k">Avg hi / lo</div><div class="v">${r0(hi)}° / ${r0(lo)}°</div></div>
       <div class="tg"><div class="k">Coldest</div><div class="v">${r0(coldest)}°</div></div>
     </div>
@@ -964,6 +992,32 @@ function renderTrip(data, box){
     <div class="tripnote">${note}${measured?`<br><span style="font-size:12px;color:var(--muted)">✓ depths measured at ${esc(data.station.srcShort)} ${esc(data.station.label)}; fresh-snow totals are modelled.</span>`:''}</div>`;
 }
 
+// Give both charts the same keyboard controls and announce each selected day.
+function chartCursor(svg,tip,label,n,start,show,hide){
+  let index=Math.max(0,start);
+  svg.setAttribute('tabindex','0');
+  svg.setAttribute('role','slider');
+  svg.setAttribute('aria-label',label);
+  svg.setAttribute('aria-valuemin',0);
+  svg.setAttribute('aria-valuemax',n-1);
+  svg.setAttribute('aria-valuenow',index);
+  svg.removeAttribute('aria-valuetext');
+  tip.setAttribute('aria-hidden','true');
+  const move=i=>{
+    index=Math.max(0,Math.min(n-1,i));
+    show(index);
+    svg.setAttribute('aria-valuenow',index);
+    svg.setAttribute('aria-valuetext',[...tip.children].map(el=>el.textContent).join(', '));
+  };
+  svg.onfocus=()=>move(index);
+  svg.onblur=hide;
+  svg.onkeydown=e=>{
+    const i={ArrowLeft:index-1,ArrowDown:index-1,ArrowRight:index+1,ArrowUp:index+1,Home:0,End:n-1}[e.key];
+    if(i!=null){ e.preventDefault(); move(i); }
+    if(e.key==='Escape') hide();
+  };
+  return move;
+}
 function renderChart(data, svg, tip, mode){
   const W = svg.clientWidth||560, H = 230, P = {l:36,r:10,t:10,b:24};
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
@@ -973,7 +1027,7 @@ function renderChart(data, svg, tip, mode){
   const ymax = Math.max(10,...vals)*1.1;
   const x = i=>P.l + i/(n-1)*(W-P.l-P.r), y = v=>H-P.b-(v/ymax)*(H-P.t-P.b);
   const path = (arr)=>{let s='',pen=false;arr.forEach((d,i)=>{const v=d[key];if(v==null){pen=false;return;}s+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true;});return s;};
-  const area = (arr)=>{const p=path(arr);if(!p)return'';const last=arr.length-1;return p+`L${x(last)} ${H-P.b}L${x(0)} ${H-P.b}Z`;};
+  const area = (arr)=>{const p=path(arr);if(!p)return'';const last=arr.findLastIndex(d=>d[key]!=null);return p+`L${x(last)} ${H-P.b}L${x(0)} ${H-P.b}Z`;};
   // trip band
   const tr = data.trip.ref; const ti0 = tr?A.findIndex(d=>d.date===tr.start):-1, ti1 = tr?A.findIndex(d=>d.date===tr.end):-1;
   const band = ti0>=0&&ti1>=0?`<rect x="${x(ti0)}" y="${P.t}" width="${Math.max(3,x(ti1)-x(ti0))}" height="${H-P.t-P.b}" fill="rgba(255,210,63,.45)" stroke="#1b1340" stroke-dasharray="3 3"/><text x="${(x(ti0)+x(ti1))/2}" y="${P.t+12}" fill="#1b1340" font-size="10" text-anchor="middle" font-family="Silkscreen,monospace">✈ trip</text>`:'';
@@ -983,7 +1037,7 @@ function renderChart(data, svg, tip, mode){
   let gy='';
   for(let k=0;k<=4;k++){const v=ymax/1.1*k/4;gy+=`<text x="${P.l-6}" y="${y(v)+3}" fill="#6b5f8f" font-size="10" font-family="Silkscreen,monospace" text-anchor="end">${r0(v)}</text><line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(27,19,64,.08)"/>`;}
   const gid = 'g'+data.r.id+key;
-  const ti = data.idxToday;
+  const ti = Math.max(0,data.idxToday-(mode==='cum' && B.at(-1)?.date===data.today?1:0));
   const lastB = B[ti]?.[key];
   svg.innerHTML = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${data.r.accent}" stop-opacity=".35"/><stop offset="1" stop-color="${data.r.accent}" stop-opacity="0"/></linearGradient></defs>
     ${ticks}${gy}${band}
@@ -992,15 +1046,15 @@ function renderChart(data, svg, tip, mode){
     <path d="${path(B)}" fill="none" stroke="${data.r.accent}" stroke-width="3.5" stroke-linejoin="round" class="draw"/>
     <line x1="${x(ti)}" x2="${x(ti)}" y1="${P.t}" y2="${H-P.b}" stroke="#1b1340" stroke-dasharray="2 3" opacity=".5"/>
     ${lastB!=null?`<circle cx="${x(ti)}" cy="${y(lastB)}" r="5" fill="${data.r.accent}"><animate attributeName="r" values="4;8;4" dur="2s" repeatCount="indefinite"/></circle>`:''}
-    <text x="${x(ti)+(ti0>=ti&&x(ti0)-x(ti)<60&&x(ti)>90?-4:4)}" text-anchor="${ti0>=ti&&x(ti0)-x(ti)<60&&x(ti)>90?'end':'start'}" y="${P.t+24}" fill="#1b1340" font-size="10" font-family="Silkscreen,monospace">today</text>
+    <text x="${x(ti)+(ti0>=ti&&x(ti0)-x(ti)<60&&x(ti)>90?-4:4)}" text-anchor="${ti0>=ti&&x(ti0)-x(ti)<60&&x(ti)>90?'end':'start'}" y="${P.t+24}" fill="#1b1340" font-size="10" font-family="Silkscreen,monospace">${B[ti]?.date===data.today?'today':B[ti]?fmtDay(B[ti].date,{day:'numeric',month:'short'}):''}</text>
     <g class="hover" style="display:none"><line y1="${P.t}" y2="${H-P.b}" stroke="#1b1340"/><circle r="5" fill="#fff" stroke="#1b1340" stroke-width="2" class="ha"/><circle r="4" fill="${data.r.accent}" class="hb"/></g>
     <rect x="${P.l}" y="0" width="${W-P.l-P.r}" height="${H}" fill="transparent" class="hit"/>`;
   // draw-on animation
-  const pB = svg.querySelector('.draw'); if(pB&&pB.getTotalLength){const L=pB.getTotalLength();pB.style.strokeDasharray=L;pB.style.strokeDashoffset=L;pB.getBoundingClientRect();pB.style.transition='stroke-dashoffset 1.4s ease';pB.style.strokeDashoffset=0;}
+  if(reducedMotion) svg.pauseAnimations();
+  const pB = svg.querySelector('.draw'); if(!reducedMotion&&pB&&pB.getTotalLength){const L=pB.getTotalLength();pB.style.strokeDasharray=L;pB.style.strokeDashoffset=L;pB.getBoundingClientRect();pB.style.transition='stroke-dashoffset 1.4s ease';pB.style.strokeDashoffset=0;}
   const hov = svg.querySelector('.hover'), hit = svg.querySelector('.hit');
-  hit.onmousemove = e=>{
-    const rect = svg.getBoundingClientRect(); const px = (e.clientX-rect.left)/rect.width*W;
-    const i = Math.max(0,Math.min(n-1,Math.round((px-P.l)/(W-P.l-P.r)*(n-1))));
+  const show=i=>{
+    const rect=svg.getBoundingClientRect();
     hov.style.display=''; hov.querySelector('line').setAttribute('x1',x(i)); hov.querySelector('line').setAttribute('x2',x(i));
     const a=A[i], b=B[i];
     const ha=hov.querySelector('.ha'), hb=hov.querySelector('.hb');
@@ -1008,12 +1062,17 @@ function renderChart(data, svg, tip, mode){
     if(b&&b[key]!=null){hb.setAttribute('cx',x(i));hb.setAttribute('cy',y(b[key]));hb.style.display='';}else hb.style.display='none';
     const u = mode==='cum'?'cm total':(mode==='obs'?'cm measured':'cm deep (model)');
     tip.innerHTML = `<div style="font-family:Silkscreen,monospace">${fmtDay(a.date,{day:'numeric',month:'short'})}</div>
-      ${b?`<div><b style="color:${data.r.accent}">This season:</b> ${r0(b[key])} ${u}${key==='cum'&&b.sf?` · +${r1(b.sf)} that day`:''}</div>`:''}
+      ${b?`<div><b style="color:${data.r.accent}">This season:</b> ${r0(b[key])} ${u}${key==='cum'&&b.cum!=null&&b.sf?` · +${r1(b.sf)} that day`:''}</div>`:''}
       <div><b>Last season:</b> ${r0(a[key])} ${u}${key==='cum'&&a.sf?` · +${r1(a.sf)} that day`:''}</div>${mode==='obs'&&data.station?`<div style="font-size:10.5px">📍 ${data.station.srcShort} ${data.station.label}</div>`:''}`;
     tip.style.opacity=1;
-    const tx = (x(i)/W)*rect.width; tip.style.left = Math.min(rect.width-200, Math.max(0,tx+12))+'px'; tip.style.top='10px';
+    const tx = (x(i)/W)*rect.width; tip.style.left = Math.max(0,Math.min(rect.width-tip.offsetWidth,tx+12))+'px'; tip.style.top='10px';
   };
-  hit.onmouseleave = ()=>{hov.style.display='none';tip.style.opacity=0;};
+  hit.onpointerleave=()=>{hov.style.display='none';tip.style.opacity=0;};
+  const move=chartCursor(svg,tip,data.r.name+' season comparison',n,ti,show,hit.onpointerleave);
+  hit.onpointermove=hit.onpointerdown=e=>{
+    const rect=svg.getBoundingClientRect(), px=(e.clientX-rect.left)/rect.width*W;
+    move(Math.round((px-P.l)/(W-P.l-P.r)*(n-1)));
+  };
 }
 
 /* ------------------------------------------------------------------ CCTV */
@@ -1022,11 +1081,11 @@ function setupCam(data, el, f){
   const r = data.r, c = data.current;
   const camList = r.cams.list;
   const cur = el.dataset.cam ? +el.dataset.cam : 0;
-  f('camtabs').innerHTML = camList.map((cm,i)=>`<button data-i="${i}" class="${i===cur?'on':''} ${cm.kind==='yt'?'live':''}" title="${cm.label}">CAM ${pad(i+1)} · ${cm.name}</button>`).join('');
+  f('camtabs').innerHTML = camList.map((cm,i)=>`<button aria-pressed="${i===cur}" data-i="${i}" class="${i===cur?'on':''} ${cm.kind==='yt'?'live':''}" title="${cm.label}">CAM ${pad(i+1)} · ${cm.name}</button>`).join('');
   const hhmm = t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:r.tz,hour:'2-digit',minute:'2-digit'});
   const show = (i)=>{
-    el.dataset.cam=i; const cm=camList[i]; if(!cm) return;
-    f('camtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+    delete el.dataset.paused; el.dataset.cam=i; const cm=camList[i]; if(!cm) return;
+    f('camtabs').querySelectorAll('button').forEach(b=>selectButton(b,+b.dataset.i===i));
     f('camname').textContent = `CAM ${pad(i+1)} ${cm.name}`;
     const err=el.querySelector('.err'); err.style.display='none';
     const img=f('camimg'); delete el.dataset.frame; img.onload=null;
@@ -1037,7 +1096,7 @@ function setupCam(data, el, f){
     ib.hidden = cm.kind!=='rs';
     if(cm.kind==='yt'){
       if(el.dataset.offscreen){ useImg(false); img.removeAttribute('src'); el.dataset.paused=1; f('camstatus').textContent='● live video · plays when in view'; return; }
-      useFrame(`https://www.youtube-nocookie.com/embed/${cm.id}?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1`);
+      useFrame(`https://www.youtube-nocookie.com/embed/${cm.id}?autoplay=${reducedMotion?0:1}&mute=1&playsinline=1&controls=1&rel=0&modestbranding=1`);
       f('camstatus').textContent='● live video · resort stream';
     } else if(cm.kind==='rs'){
       useImg(true); f('camstatus').textContent='tuning in…';
@@ -1056,7 +1115,10 @@ function setupCam(data, el, f){
     }
   };
   f('camtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>show(+b.dataset.i));
-  show(cur);
+  if('IntersectionObserver' in window){
+    el.dataset.cam=cur;
+    el.dataset.offscreen=el.dataset.paused=1;
+  }else show(cur);
   clearInterval(camLoops[r.id+'refresh']); camLoops[r.id+'refresh']=setInterval(()=>{ if(f('camframe').hidden && !el.dataset.offscreen) show(+el.dataset.cam); },300000);
   // save data & battery: stop video / 360° players while the camera is scrolled out of view
   if('IntersectionObserver' in window){
@@ -1077,7 +1139,7 @@ function setupCam(data, el, f){
   lbl();
   fx.oninput=()=>{fx.dataset.touched=1;lbl();};
   f('letitsnow').onclick=()=>{fx.dataset.touched=1;fx.value=100;lbl();};
-  startSnow(r.id, f('camsnow'), ()=>+fx.value, c.wind_speed_10m);
+  if(!reducedMotion) startSnow(r.id, f('camsnow'), ()=>+fx.value, c.wind_speed_10m);
   clearInterval(camLoops[r.id+'clk']); camLoops[r.id+'clk']=setInterval(()=>{ f('clock').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:r.tz,hour:'2-digit',minute:'2-digit'}); f('osdtime').textContent = new Date(el.dataset.frame||Date.now()).toLocaleString('en-GB',{timeZone:r.tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).replace(',',''); },1000);
 }
 
@@ -1085,7 +1147,10 @@ function startSnow(id, cv, getI, wind){
   if(camLoops[id]) cancelAnimationFrame(camLoops[id]);
   const ctx = cv.getContext('2d'); let flakes=[];
   const W=()=>cv.width=cv.clientWidth*devicePixelRatio, H=()=>cv.height=cv.clientHeight*devicePixelRatio;
-  W();H(); addEventListener('resize',()=>{W();H();});
+  W();H();
+  const key=id+'resize';
+  if(camLoops[key]) removeEventListener('resize',camLoops[key]);
+  addEventListener('resize',camLoops[key]=()=>{W();H();});
   const drift = Math.min(3,(wind||0)/12);
   const tick=()=>{
     const target = Math.round(getI()*3.2);
@@ -1138,19 +1203,19 @@ const once = (k, fn) => (ONCE[k] ??= fn().catch(e => { delete ONCE[k]; throw e; 
 async function tripOutlook(data){
   const T = data.trip, r = data.r, today = data.today;
   try{
-    const sea = await once(`sea|${r.id}`, () => getJSON(`https://seasonal-api.open-meteo.com/v1/seasonal?latitude=${r.lat}&longitude=${r.lon}&daily=temperature_2m_mean,snowfall_sum&forecast_days=60`));
+    const sea = await getJSON(`https://seasonal-api.open-meteo.com/v1/seasonal?latitude=${r.lat}&longitude=${r.lon}&daily=temperature_2m_mean,snowfall_sum&forecast_days=60`);
     const D = sea.daily, days = D.time.map((t,i)=>[t,i]).filter(([t])=>t>=T.start && t<=T.end);
-    if(!days.length) return null;                              // trip is beyond the long-range horizon
+    if(days.length!==dayGap(T.start,T.end)+1) return null;                              // trip is beyond the long-range horizon
     const mem = k => Object.keys(D).filter(x=>x.startsWith(k+'_member'));
-    const tM = mem('temperature_2m_mean').map(k=>mean(days.map(([,i])=>D[k][i])));
-    const sM = mem('snowfall_sum').map(k=>sum(days.map(([,i])=>D[k][i])));
-    if(!tM.length) return null;
+    const tM = mem('temperature_2m_mean').map(k=>total(days.map(([,i])=>D[k][i]))).filter(Number.isFinite).map(t=>t/days.length);
+    const sM = mem('snowfall_sum').map(k=>total(days.map(([,i])=>D[k][i]))).filter(Number.isFinite);
+    if(!tM.length || !sM.length) return null;
     const q = (a,p) => { const b=[...a].sort((x,y)=>x-y); return b[Math.min(b.length-1, Math.floor(p*(b.length-1)+.5))]; };
     // normal for the same calendar dates: ERA5 over the last 10 winters
     const y0 = +T.start.slice(0,4), md = days.map(([t])=>t.slice(5));
     const arch = await once(`clim|${r.id}|${T.start}|${T.end}`, () => getArchive(`https://archive-api.open-meteo.com/v1/archive?latitude=${r.lat}&longitude=${r.lon}&start_date=${y0-11}-01-01&end_date=${[`${y0-1}-12-31`, addDays(today,-6)].sort()[0]}&daily=temperature_2m_mean,snowfall_sum&timezone=auto`));
     const A = arch.daily, years = [...new Set(A.time.map(t=>t.slice(0,4)))];
-    const per = years.map(y=>{ const idx = md.map(m=>A.time.indexOf(`${y}-${m}`)).filter(i=>i>=0); return idx.length===md.length?{t:mean(idx.map(i=>A.temperature_2m_mean[i])), s:sum(idx.map(i=>A.snowfall_sum[i]))}:null; }).filter(Boolean).slice(-10);
+    const per = years.map(y=>{ const idx = md.map(m=>A.time.indexOf(`${y}-${m}`)).filter(i=>i>=0); return idx.length===md.length?{t:mean(idx.map(i=>A.temperature_2m_mean[i])), s:total(idx.map(i=>A.snowfall_sum[i]))}:null; }).filter(x=>x?.s!=null).slice(-10);
     const nT = mean(per.map(x=>x.t)), nS = mean(per.map(x=>x.s));
     const mT = q(tM,.5), mS = q(sM,.5);
     return {t:mT, tn:nT, s:mS, sn:nS, lo:q(sM,.1), hi:q(sM,.9)};
@@ -1198,10 +1263,11 @@ function startScene(data, box, D, end, onDay){
   const flakes=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*(H+SKY)-SKY,v:9+Math.random()*12,p:Math.random()*6}));
   let pos=old&&old.key===D[end].date?Math.min(old.pos(),end):(calm?end:0), playing=false, vis=false, raf=0, last=0, shown=-1, wait=0;
   const label=()=>{ const i=Math.round(pos); if(i===shown) return; shown=i; const d=D[i];
-    const tag=d.g===0?'today':i===end?'you arrive!':d.g<0?'measured':'expected';
+    const reading=d.g<=0?d.obs:d.e?.mid;
+    const tag=reading==null?'no reading':d.g===0?'today':i===end?'you arrive!':d.g<0?'measured':'expected';
     dl.innerHTML=`${fmtDay(d.date,{weekday:'short',day:'numeric',month:'short'})}<br>${tag}`;
-    dr.innerHTML=`<b>${d.g>0?'~':''}${r0(depth[i])} cm</b>${d.g>0&&d.e?`${r0(d.e.lo)}–${r0(d.e.hi)}`:d.sf>=.5?`+${r0(d.sf)} cm fresh`:''}`;
-    sl.value=i; sl.setAttribute('aria-valuetext',`${fmtDay(d.date,{day:'numeric',month:'long'})}: ${r0(depth[i])} cm`); onDay(i); };
+    dr.innerHTML=`<b>${d.g>0?'~':''}${r0(reading)} cm</b>${d.g>0&&d.e?`${r0(d.e.lo)}–${r0(d.e.hi)}`:d.g<0&&d.sf>=.5?`+${r0(d.sf)} cm fresh`:''}`;
+    sl.value=i; sl.setAttribute('aria-valuetext',`${fmtDay(d.date,{day:'numeric',month:'long'})}: ${r0(reading)} cm`); onDay(i); };
   function draw(ts){
     const i=Math.floor(pos), f=pos-i, j=Math.min(D.length-1,i+1), mix=(a,b)=>a+(b-a)*f, d=D[Math.round(pos)], t=ts/1000;
     const cm=mix(depth[i],depth[j]), hiOf=k=>D[k].g>0&&D[k].e?D[k].e.hi:depth[k], hi=mix(hiOf(i),hiOf(j)), top=x=>G-Math.round(cm/4+(cm>4?bump(x):0));
@@ -1289,21 +1355,26 @@ function runChart(data, wrap, D){
     <path d="${line(d=>d.last)}" fill="none" stroke="${ink}" stroke-width="2" stroke-dasharray="5 4" opacity=".5"/>
     <path d="${line(d=>d.e?.mid)}" fill="none" stroke="${ac}" stroke-width="2.5" stroke-dasharray="2 4" stroke-linecap="round"/>
     <path d="${line(d=>d.obs)}" fill="none" stroke="${ac}" stroke-width="3.5" stroke-linejoin="round"/>
-    ${D.map((d,i)=>d.sf>=.1?`<rect x="${(x(i)-bw*.38).toFixed(1)}" y="${ys(d.sf).toFixed(1)}" width="${(bw*.76).toFixed(1)}" height="${(b2-ys(d.sf)).toFixed(1)}" fill="${d.g>0?'#fff':'#29c4ff'}" stroke="${d.g>0?'#1598cc':ink}" stroke-width="1" ${d.g>7?'opacity=".5"':''}/>`:'').join('')}
+    ${D.map((d,i)=>d.sf>=.1?`<rect x="${(x(i)-bw*.38).toFixed(1)}" y="${ys(d.sf).toFixed(1)}" width="${(bw*.76).toFixed(1)}" height="${(b2-ys(d.sf)).toFixed(1)}" fill="${d.g>=0?'#fff':'#29c4ff'}" stroke="${d.g>=0?'#1598cc':ink}" stroke-width="1" ${d.g>7?'opacity=".5"':''}/>`:'').join('')}
     ${iT>=0?`<line x1="${x(iT)}" x2="${x(iT)}" y1="${t1}" y2="${b2}" stroke="${ink}" stroke-dasharray="2 3" opacity=".6"/>${tx(x(iT)+(iT>n*.8?-4:4),t1+8,'today',iT>n*.8?'end':'start',`style="fill:${ink}"`)}`:''}
     ${iT>=0&&data.obsNow!=null?`<circle cx="${x(iT)}" cy="${y(data.obsNow)}" r="5" fill="${ac}" stroke="#fff" stroke-width="2"/>`:''}
     ${tx(L,t2-6,'Fresh snow each day, cm')}${dates}<line class="pl" y1="${t1}" y2="${b2}" stroke="${ink}" stroke-width="3" opacity=".3"/><line class="hv" y1="${t1}" y2="${b2}" stroke="${ink}" style="display:none"/>`;
   wrap.mark=i=>{ wrap.at=i; const l=svg.querySelector('.pl'); l.setAttribute('x1',x(i)); l.setAttribute('x2',x(i)); }; wrap.mark(wrap.at??0);
   const hv=svg.querySelector('.hv');
-  svg.onpointermove=svg.onpointerdown=ev=>{
-    const bx=svg.getBoundingClientRect(), i=Math.max(0,Math.min(n-1,Math.floor(((ev.clientX-bx.left)/bx.width*W-L)/bw))), d=D[i];
+  const show=i=>{
+    const bx=svg.getBoundingClientRect(), d=D[i];
     hv.style.display='';hv.setAttribute('x1',x(i));hv.setAttribute('x2',x(i));
     tip.innerHTML=`<div style="font-family:Silkscreen,monospace">${fmtDay(d.date,{weekday:'short',day:'numeric',month:'short'})}</div>
       ${d.g<=0?(d.obs!=null?`<div>On the ground: ${r0(d.obs)} cm</div>`:''):d.e?`<div>Likely: ${r0(d.e.lo)}–${r0(d.e.hi)} cm</div>`:''}
-      ${d.last!=null?`<div>Last season: ${r0(d.last)} cm</div>`:''}${d.sf!=null?`<div>${d.g>0?'Forecast':'Fresh'} snow: ${r1(d.sf)} cm</div>`:''}`;
-    tip.style.opacity=1; tip.style.top='22px'; const l=x(i)/W*bx.width; tip.style.left=Math.max(0,l>bx.width/2?l-tip.offsetWidth-10:l+10)+'px';
+      ${d.last!=null?`<div>Last season: ${r0(d.last)} cm</div>`:''}${d.sf!=null?`<div>${d.g>=0?'Forecast':'Fresh'} snow: ${r1(d.sf)} cm</div>`:''}`;
+    tip.style.opacity=1; tip.style.top='22px'; const l=x(i)/W*bx.width; tip.style.left=Math.max(0,Math.min(bx.width-tip.offsetWidth,l>bx.width/2?l-tip.offsetWidth-10:l+10))+'px';
   };
   svg.onpointerleave=()=>{hv.style.display='none';tip.style.opacity=0;};
+  const move=chartCursor(svg,tip,data.r.name+' trip build-up',n,dayGap(a,today),show,svg.onpointerleave);
+  svg.onpointermove=svg.onpointerdown=ev=>{
+    const bx=svg.getBoundingClientRect();
+    move(Math.floor(((ev.clientX-bx.left)/bx.width*W-L)/bw));
+  };
 }
 const ARR={}, SPOT={};
 /* A resort can have several measured spots (Nendaz: slopes and village). Each gets its own reading, forecast height and past winters. */
@@ -1328,25 +1399,26 @@ async function renderArrive(data){
   try{
     const hist=await once('hist',()=>getJSON('history.json?v=5'));
     const S=await Promise.all(r.spots.map(sp=>loadSpot(data,sp,hist)));
+    if(data.loadId!==loadId) return;
     const dTo=dayGap(today,T.start), there=dTo<=0, near=T.start<=addDays(today,7), dm=d=>fmtDay(d,{day:'numeric',month:'short'});
     let outlook=null;
     const tiles=({F,sp,day})=>{
-      const from=runStart(T,today), idx=f=>F.time.map((t,i)=>i).filter(i=>f(F.time[i])), tot=ix=>sum(ix.map(i=>F.snowfall_sum[i])), o=outlook;
-      const build=from>today?'':`<div><div class="k">Run-up so far</div><b>${r0(tot(idx(t=>t>=from&&t<=today)))} cm</b>fell since ${dm(from)} · ${r0(tot(idx(t=>t>today&&t<=addDays(today,7))))} cm more in 7 days</div>`;
+      const from=runStart(T,today), idx=f=>F.time.map((t,i)=>i).filter(i=>f(F.time[i])), tot=ix=>total(ix.map(i=>F.snowfall_sum[i])), o=outlook;
+      const build=from>=today?'':`<div><div class="k">Run-up so far</div><b>${r0(tot(idx(t=>t>=from&&t<today)))} cm</b>since ${dm(from)} through yesterday · ${r0(tot(idx(t=>t>today&&t<=addDays(today,7))))} cm more in 7 days</div>`;
       const tr=idx(t=>t>=day&&t<=T.end&&t<=addDays(today,9)).filter(i=>F.temperature_2m_max[i]!=null), left=dayGap(day,T.end)+1;
       if(near&&tr.length) return build+`<div><div class="k">Temperature</div><b>${r0(mean(tr.map(i=>F.temperature_2m_max[i])))}° / ${r0(mean(tr.map(i=>F.temperature_2m_min[i])))}°</b>high / low ${sp.elev?'in the village':'up the mountain'}</div>
         <div><div class="k">Fresh snow there</div><b>${r0(tot(tr))} cm</b>${tr.length<left?`first ${tr.length} of ${left} days`:'over your trip'}</div>`;
       return build+(o?`<div><div class="k">Temperature</div><b>${r0(o.t)}°</b>in the village · normal ${r0(o.tn)}°</div><div><div class="k">Fresh snow there</div><b>${r0(o.s)} cm</b>likely ${r0(o.lo)}–${r0(o.hi)} · normal ${r0(o.sn)}</div>`:'');
     };
     const show=i=>{
-      SPOT[r.id]=i; const x=S[i], {e,v,day,D,end,ly,usual}=x, st=v.station, about=there?'':'~';
+      SPOT[r.id]=i; const x=S[i], {e,v,day,D,end,ly,usual}=x, st=v.station, about=there&&v.obsNow!=null?'':'~';
       const a=st&&stationAge(v);
-      const tabs=S.length>1&&e?`<div class="spots">${S.map((y,j)=>`<button data-spot="${j}" class="${j===i?'on':''}" aria-pressed="${j===i}"><span>${y.sp.name}</span><b>${about}${r0(y.e.mid)} cm</b></button>`).join('')}</div>`:'';
+      const tabs=S.length>1&&e?`<div class="spots">${S.map((y,j)=>`<button data-spot="${j}" class="${j===i?'on':''}" aria-pressed="${j===i}"><span>${y.sp.name}</span><b>${there&&y.v.obsNow!=null?'':'~'}${r0(y.e?.mid)} cm</b></button>`).join('')}</div>`:'';
       box.innerHTML=`${head(`<span class="countdown">${there?'happening now':dTo===1?'tomorrow!':`${dTo} days to go`}</span>`)}${tabs}
       ${e?`<div class="scene"><canvas role="img" aria-label="Pixel skier and snow stake: snow building up to about ${r0(e.mid)} cm"></canvas><div class="hud l"></div><div class="hud r"></div></div>
       <div class="scrub"><button class="btn y">▶ Play</button><input type="range" min="0" max="${end}" step="1" aria-label="Day in the run-up"></div>
       <div class="arr-main"><div>
-        <div class="when">${there?'On the ground today':`Snow on ${fmtDay(day,{weekday:'short',day:'numeric',month:'short'})}`}</div>
+        <div class="when">${v.obsNow==null?`Estimate · ${dm(day)}`:there?'On the ground today':`Snow on ${fmtDay(day,{weekday:'short',day:'numeric',month:'short'})}`}</div>
         <div class="big">${about}${r0(e.mid)}<small> cm</small></div>
         <div class="rng">${deep(e.mid)}${there?'':` · likely ${r0(e.lo)}–${r0(e.hi)} cm`}</div></div>
         <div class="cmpl">${v.obsNow!=null&&!there?`Now: ${r0(v.obsNow)} cm${a?` <span class="age${a.old?' old':''}">(${a.text})</span>`:''}<br>`:''}${ly!=null?`🚩 Last year that day: ${r0(ly)} cm<br>`:''}Usual: ${r0(usual)} cm${st?`<br>📍 <a href="${st.url}" target="_blank" rel="noopener">${st.label}</a>, ${r0(st.elev)} m · ${r0(st.dist)} km away`:''}</div></div>
@@ -1358,8 +1430,8 @@ async function renderArrive(data){
       if(e){ const w=box.querySelector('.runwrap'); ARR[r.id]=()=>runChart(v,w,D); ARR[r.id](); startScene(v,box,D,end,k=>w.mark(k)); }
     };
     show(Math.min(SPOT[r.id]||0,S.length-1));
-    if(!near&&S[0].e){ outlook=await tripOutlook(data); const el=box.querySelector('[data-f="tiles"]'); if(outlook&&el) el.innerHTML=tiles(S[SPOT[r.id]]); }
-  }catch(err){ console.warn('arrive',r.id,err); box.innerHTML=`${head()}<div class="cmpl">⚠ Couldn't work out the trip estimate — try ↻</div>`; }
+    if(!near&&S[0].e){ outlook=await tripOutlook(data); const el=box.querySelector('[data-f="tiles"]'); if(data.loadId===loadId&&outlook&&el) el.innerHTML=tiles(S[SPOT[r.id]]); }
+  }catch(err){ if(data.loadId!==loadId) return; console.warn('arrive',r.id,err); box.innerHTML=`${head()}<div class="cmpl">⚠ Couldn't work out the trip estimate — try ↻</div>`; }
 }
 
 /* ------------------------------------------------------------------ aurora outlook (Ylläs) */
@@ -1367,10 +1439,12 @@ async function renderAurora(data, box, nowEl){
   const r = data.r;
   try{
     const [kp, wx] = await Promise.all([
-      once('kp', () => getJSON('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json')),
-      once(`aur|${r.id}`, () => getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lon}&hourly=cloud_cover&timezone=UTC&forecast_days=4`)),
+      getJSON('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json'),
+      getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lon}&hourly=cloud_cover&timezone=UTC&forecast_days=4`),
     ]);
-    const K = kp.map(k=>({t:Date.parse(k.time_tag+'Z'), kp:+k.kp, obs:k.observed}));
+    if(data.loadId!==loadId) return;
+    if(nowEl) nowEl.textContent='';
+    const K = kp.filter(k=>k.kp!=null).map(k=>({t:Date.parse(k.time_tag+'Z'), kp:+k.kp, obs:k.observed}));
     const H = wx.hourly.time.map((t,i)=>({t:Date.parse(t+'Z'), c:wx.hourly.cloud_cover[i]}));
     const localDate = ms => new Date(ms).toLocaleDateString('en-CA',{timeZone:r.tz});
     const localHour = ms => +new Date(ms).toLocaleString('en-GB',{timeZone:r.tz,hour:'2-digit',hourCycle:'h23'});
@@ -1379,7 +1453,7 @@ async function renderAurora(data, box, nowEl){
       const day = addDays(data.today, n);
       // dark viewing window: 19:00–03:00 local
       const inWin = ms => { const d=localDate(ms), h=localHour(ms); return (d===day && h>=19) || (d===addDays(day,1) && h<3); };
-      const cl = H.filter(x=>inWin(x.t)).map(x=>x.c);
+      const cl = H.filter(x=>inWin(x.t)).map(x=>x.c).filter(Number.isFinite);
       const ks = K.filter(x=>inWin(x.t) || inWin(x.t+3*36e5-1)).map(x=>x.kp);
       if(!cl.length || !ks.length) continue;
       const kmax = Math.max(...ks), cloud = mean(cl), clearest = Math.min(...cl);
@@ -1390,13 +1464,13 @@ async function renderAurora(data, box, nowEl){
     if(!nights.length){ box.innerHTML='<div class="anote">No aurora forecast available right now.</div>'; return; }
     const lbl = {good:'Good chance', fair:'Worth a look', poor:'Unlikely'};
     const act = k => k>=5?'storm':k>=4?'very active':k>=3?'active':k>=2?'moderate':'quiet';
-    box.innerHTML = nights.map((n,i)=>`<div class="anight">
-        <div class="d">${i===0?'Tonight':i===1?'Tomorrow':fmtDay(n.day,{weekday:'long'})}</div>
+    box.innerHTML = nights.map(n=>`<div class="anight">
+        <div class="d">${n.day===data.today?'Tonight':n.day===addDays(data.today,1)?'Tomorrow':fmtDay(n.day,{weekday:'long'})}</div>
         <div class="m"><span class="kp" title="Kp ${n.kmax.toFixed(1)}">${[1,2,3,4,5,6].map(j=>`<i class="${n.kmax>=j-.33?'on':''} ${j>=4?'hi':''}"></i>`).join('')}</span><b>Kp ${n.kmax.toFixed(0)}</b> ${act(n.kmax)} · ☁ ${r0(n.cloud)}% cloud</div>
         <div class="verdictpill ${n.v}">${lbl[n.v]}</div></div>`).join('')
 ;
-    const t = nights[0]; if(nowEl) nowEl.textContent = t ? `${{good:'✨',fair:'👀',poor:'☁'}[t.v]} tonight: ${lbl[t.v].toLowerCase()}` : '';
-  }catch(e){ console.warn('aurora', e); box.innerHTML='<div class="anote">Aurora forecast unavailable right now.</div>'; }
+    const t = nights.find(n=>n.day===data.today); if(nowEl) nowEl.textContent = t ? `${{good:'✨',fair:'👀',poor:'☁'}[t.v]} tonight: ${lbl[t.v].toLowerCase()}` : '';
+  }catch(e){ if(data.loadId!==loadId) return; if(nowEl) nowEl.textContent=''; console.warn('aurora', e); box.innerHTML='<div class="anote">Aurora forecast unavailable right now.</div>'; }
 }
 
 /* ------------------------------------------------------------------ battle */
@@ -1407,23 +1481,23 @@ function tripDepthLast(d){
   return (obs!=null && d.obsNow!=null) ? obs : mean(d.tripDays.map(x=>x.depth));
 }
 function renderBattle(){
-  const Y = STATE.yllas, N = STATE.nendaz; if(!Y||!N) return;
+  const Y = STATE.yllas, N = STATE.nendaz; if(Y?.loadId!==loadId||N?.loadId!==loadId) return;
   const now = {season:d=>d.seasonThis, depth:d=>d.obsNow??d.depthNow, week:d=>d.next7}[BATTLE];
-  const last = {season:d=>d.seasonLast, depth:d=>d.obsLast??d.depthLast, week:()=>null}[BATTLE];
+  const last = {season:d=>d.seasonLast, depth:d=>d.obsNow!=null?d.obsLast:d.depthLast, week:()=>null}[BATTLE];
   const nowLbl = {depth:'On the ground now', week:'Forecast, next 7 days', season:'Since 1 Oct, this season'}[BATTLE];
   const lyLbl = {depth:'Same date last season', season:'Same date last season'}[BATTLE];
-  const rows = [Y,N].map(d=>({d, a:now(d)??0, l:last(d), t:BATTLE==='depth'?tripDepthLast(d):null}));
-  const max = Math.max(1, ...rows.flatMap(x=>[x.a, x.l??0, x.t??0])) * 1.05;   // one shared scale for every bar
-  const bar = (cls, label, v) => `<div class="mb ${cls}"><span class="ml">${label}</span><div class="mt"><i style="width:${v/max*100}%"></i></div><span class="mv">${r0(v)} cm</span></div>`;
+  const rows = [Y,N].map(d=>({d, a:now(d), l:last(d), t:BATTLE==='depth'?tripDepthLast(d):null}));
+  const max = Math.max(1, ...rows.flatMap(x=>[x.a??0, x.l??0, x.t??0])) * 1.05;   // one shared scale for every bar
+  const bar = (cls, label, v) => `<div class="mb ${cls}"><span class="ml">${label}</span><div class="mt"><i style="width:${(v??0)/max*100}%"></i></div><span class="mv">${r0(v)} cm</span></div>`;
   for(const {d,a,l,t} of rows){
     const ag = BATTLE==='depth' && d.obsNow!=null ? stationAge(d) : null;
     const row = $(`.cmp-row[data-id="${d.r.id}"]`);
-    row.querySelector('.cmp-bars').innerHTML = bar('cur', ag?.old ? `On the ground <span class="age old">⚠ ${ag.text}</span>` : nowLbl, a)
+    row.querySelector('.cmp-bars').innerHTML = bar('cur', ag?.old ? `On the ground <span class="age old">⚠ ${ag.text}</span>` : nowLbl+(BATTLE==='depth'&&d.obsNow==null?' · model':''), a)
       + (l!=null ? bar('ly', lyLbl, l) : '')
       + (t!=null ? bar('trip', d.trip.upcoming ? '✈ Your trip dates, last season' : '✈ During your trip', t)
-         : BATTLE==='depth' ? `<div class="mb trip"><span class="ml">✈ Your trip dates, last season</span><button class="btn y addtrip" data-act="trips">Add trip dates</button></div>` : '');
+         : BATTLE==='depth' && !d.trip.has ? `<div class="mb trip"><span class="ml">✈ Your trip dates, last season</span><button class="btn y addtrip" data-act="trips">Add trip dates</button></div>` : '');
     const sm = row.querySelector('.cmp-top small');
-    if(l==null){ sm.textContent=''; sm.className=''; continue; }
+    if(a==null||l==null){ sm.textContent=''; sm.className=''; continue; }
     const diff = a-l;
     sm.className = Math.abs(diff)<1?'flat':diff>0?'up':'down';
     sm.textContent = Math.abs(diff)<1 ? 'same as last year' : `${diff>0?'▲':'▼'} ${r0(Math.abs(diff))} cm vs last year`;
@@ -1431,28 +1505,54 @@ function renderBattle(){
 }
 
 /* ------------------------------------------------------------------ boot */
-let lastLoad = 0;
-async function loadReports(){
-  try{ const j = await fetch(LIVE?'/data/resorts.json':'data/resorts.json',{cache:'no-store'}).then(x=>x.ok?x.json():null); if(j) REPORTS = j; }catch(e){}
+let lastLoad = 0, loadId = 0;
+async function loadReports(id){
+  try{ const j = await fetch(LIVE?'/data/resorts.json':'data/resorts.json',{cache:'no-store'}).then(x=>x.ok?x.json():null); if(id===loadId) REPORTS = j; }catch(e){ if(id===loadId) REPORTS=null; }
 }
 async function loadAll(){
+  const id=++loadId;
   lastLoad = Date.now();
-  renderSun(); renderMap();
+  renderSun();
+  loadReports(id).then(()=>{
+    if(id!==loadId) return;
+    renderMap();
+    for(const r of RESORTS){
+      const el=$('#r-'+r.id);
+      renderSlopes(r,$('[data-f="slopes"]',el),$('[data-f="slopesUpd"]',el));
+    }
+  });
   $('#subline').textContent = `Loading live data at ${ELEV==='village'?'village':'mountain'} altitude…`;
-  await loadReports();
   const results = await Promise.allSettled(RESORTS.map(async r=>{
-    const d = await loadResort(r); STATE[r.id]=d; render(d); renderArrive(d); return d;
+    const d = await loadResort(r,id);
+    if(id!==loadId) return;
+    render(d);
+    STATE[r.id]=d;
+    renderArrive(d);
   }));
-  results.forEach((res,i)=>{ if(res.status==='rejected'){ console.error(res.reason); $('#r-'+RESORTS[i].id+' [data-f="cond"]').textContent='⚠ Could not load data — try ↻'; if(!STATE[RESORTS[i].id]) $(`#arrive .arr[data-id="${RESORTS[i].id}"]`).textContent='⚠ Could not load data — try ↻'; }});
-  renderBattle();
-  $('#subline').textContent = `${`Weather updated ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`} · ${ELEV==='village'?'village level':'up the mountain'} · comparing ${seasonStartYear()}/${String(seasonStartYear()+1).slice(2)} with last season`;
+  if(id!==loadId) return;
+  const failed=results.some(res=>res.status==='rejected');
+  results.forEach((res,i)=>{
+    if(res.status!=='rejected') return;
+    const key=RESORTS[i].id;
+    console.warn('Weather unavailable',key,res.reason);
+    const msg=STATE[key]?'⚠ Update failed · previous data':'⚠ Weather unavailable · try ↻';
+    $('#r-'+key+' [data-f="cond"]').textContent=msg;
+    document.querySelectorAll('#r-'+key+' .skeleton').forEach(el=>el.replaceWith('–'));
+    if(!STATE[key]) $(`#arrive .arr[data-id="${key}"]`).textContent=msg;
+  });
+  if(failed){
+    document.querySelectorAll('.cmp-bars').forEach(el=>el.textContent='Comparison unavailable');
+    document.querySelectorAll('.cmp-top small').forEach(el=>el.textContent='');
+  }else renderBattle();
+  const status=failed?'Weather incomplete · try ↻':`Weather updated ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`;
+  $('#subline').textContent = `${status} · ${ELEV==='village'?'village level':'up the mountain'} · comparing ${seasonStartYear()}/${String(seasonStartYear()+1).slice(2)} with last season`;
 }
 
 document.querySelectorAll('#elevSeg button').forEach(b=>{
-  b.classList.toggle('on',b.dataset.elev===ELEV);
-  b.onclick=()=>{ELEV=b.dataset.elev;store.set('snowwatch.level',ELEV);document.querySelectorAll('#elevSeg button').forEach(x=>x.classList.toggle('on',x===b));loadAll();};
+  selectButton(b,b.dataset.elev===ELEV);
+  b.onclick=()=>{ELEV=b.dataset.elev;store.set('snowwatch.level',ELEV);document.querySelectorAll('#elevSeg button').forEach(x=>selectButton(x,x===b));loadAll();};
 });
-document.querySelectorAll('#battleSeg button').forEach(b=>b.onclick=()=>{BATTLE=b.dataset.m;document.querySelectorAll('#battleSeg button').forEach(x=>x.classList.toggle('on',x===b));renderBattle();});
+document.querySelectorAll('#battleSeg button').forEach(b=>b.onclick=()=>{BATTLE=b.dataset.m;document.querySelectorAll('#battleSeg button').forEach(x=>selectButton(x,x===b));renderBattle();});
 $('#refreshBtn').onclick=loadAll;
 const dlg=$('#tripDlg');
 const tf=[['yllas','tY'],['nendaz','tN']];
@@ -1535,9 +1635,9 @@ const renderSun=(function(){
   document.querySelectorAll('#sunSeg button').forEach(b=>b.onclick=()=>{ mode=b.dataset.s; render(); });
   new IntersectionObserver(es=>{ vis=es.at(-1).isIntersecting; if(vis){ kick(); if(!started&&!calm){ started=true; play(true); } } },{threshold:.2}).observe($('#sun .arr-cols'));
   function render(){
-    const today=TODAY(), ok=RESORTS.some(r=>r.trip.start&&r.trip.end>=today), use=ok?mode:'today';
-    $('#sunSeg').hidden=!ok; document.querySelectorAll('#sunSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===use));
-    V=RESORTS.map(r=>{ const on=r.trip.start&&r.trip.end>=today, date=use==='trip'&&on&&r.trip.start>today?r.trip.start:today, d=sunDay(r,date), box=$(`#sun .arr[data-id="${r.id}"]`);
+    const ok=RESORTS.some(r=>r.trip.start&&r.trip.end>=TODAY(r.tz)), use=ok?mode:'today';
+    $('#sunSeg').hidden=!ok; document.querySelectorAll('#sunSeg button').forEach(b=>selectButton(b,b.dataset.s===use));
+    V=RESORTS.map(r=>{ const today=TODAY(r.tz), on=r.trip.start&&r.trip.end>=today, date=use==='trip'&&on&&r.trip.start>today?r.trip.start:today, d=sunDay(r,date), box=$(`#sun .arr[data-id="${r.id}"]`);
       const end=use==='trip'&&on&&r.trip.end>date?sunDay(r,r.trip.end):null, len=x=>x.sun?x.sun.len:0;
       box.innerHTML=`<div class="arr-top"><span class="cmp-name">${r.flag} ${r.name}</span><span class="when">${fmtDay(date,{weekday:'short',day:'numeric',month:'short'})}</span></div>
         <div class="scene"><canvas width="144" height="72" role="img" aria-label="${r.name}: the sun is up for ${dur(len(d))}"></canvas><div class="hud l"></div><div class="hud r"></div></div>
@@ -1695,7 +1795,7 @@ const renderMap=(function(){
     if(x&&focus){ const a=x.px.flat(), xs=a.map(p=>p[0]), ys=a.map(p=>p[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
       zoom(Math.max(1,Math.min(2,cv.width/(x1-x0+50)/base(),cv.height/(y1-y0+50)/base())),(x0+x1)/2,(y0+y1)/2); }
     card(); if(was) plan(); draw(); }
-  function pick(k){ id=k; store.set('snowwatch.map',k); document.querySelectorAll('#mapSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===k)); if(!D) return;
+  function pick(k){ id=k; store.set('snowwatch.map',k); document.querySelectorAll('#mapSeg button').forEach(b=>selectButton(b,b.dataset.m===k)); if(!D) return;
     M=D[k]; sel=null; ride=null; hide.clear(); size(); fill(); home(); }
   // start where the open runs are: on a phone the whole map doesn't fit
   function home(){ const r=M.items.filter(x=>x.kind==='run'&&x.title), on=r.filter(state), a=(on.length?on:r).flatMap(x=>x.long); zoom(1,a.reduce((t,p)=>t+p[0],0)/a.length,a.reduce((t,p)=>t+p[1],0)/a.length); }
@@ -1844,6 +1944,7 @@ let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{Objec
 
 /* background snowfall */
 (function(){
+  if(reducedMotion) return;
   const cv=$('#sky'),ctx=cv.getContext('2d');let W,H,fl=[];
   const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};rs();addEventListener('resize',rs);
   for(let i=0;i<120;i++)fl.push({x:Math.random()*W,y:Math.random()*H,z:Math.random()});
@@ -2020,11 +2121,15 @@ const TOUR=[
   window.tourInvite=()=>{ if(at===-2&&!store.get('snowwatch.tour')&&!document.querySelector('dialog[open]')) start(-1); };
 })();
 
-(async()=>{
+const camerasReady=(async()=>{
   try{ const cj = await fetch(LIVE?'/data/cams.json':'data/cams.json',{cache:'no-store'}).then(x=>x.ok?x.json():null);
     for(const r of RESORTS) for(const cm of r.cams.list) if(cm.key && cj?.[r.id]?.[cm.key]) cm.id = cj[r.id][cm.key]; }catch(e){}
+})();
+(function(){
   pruneArchive();
   RESORTS.forEach(r=>$('#grid').appendChild(shell(r)));
+  if(reducedMotion) document.querySelectorAll('.bgart').forEach(svg=>svg.pauseAnimations());
+  document.querySelectorAll('.seg button').forEach(b=>selectButton(b,b.classList.contains('on')));
   applyLayout();
   loadAll();
   setTimeout(tourInvite,3500);
