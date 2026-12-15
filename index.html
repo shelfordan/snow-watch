@@ -198,8 +198,11 @@ svg.chart{width:100%;height:230px;display:block;overflow:visible}
 .tip{position:absolute;pointer-events:none;background:var(--yellow);border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);padding:8px 10px;font-size:12px;font-weight:700;line-height:1.5;opacity:0;transition:opacity .1s;white-space:nowrap;z-index:5}
 
 .fc{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
-.fcd{text-align:center;padding:8px 2px;border-radius:10px;background:#fff;border:2px solid var(--ink);transition:transform .1s}
+.fcd{font:inherit;color:inherit;cursor:pointer;min-width:0;text-align:center;padding:8px 2px;border-radius:10px;background:#fff;border:2px solid var(--ink);transition:transform .1s}
+.fcd[aria-pressed=true]{background:var(--yellow)}
+.fc-detail{margin-top:10px;text-align:center;font-size:16px}
 .fcd:hover{transform:translateY(-4px) rotate(-2deg);background:var(--yellow)}
+.fcd>span:not(.bar){display:block}
 .fcd .d{font-family:var(--pix);font-size:10px}
 .fcd .i{font-size:22px;margin:4px 0}
 .fcd .t{font-size:12px;font-weight:800}
@@ -387,6 +390,50 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .snowfx,[data-f="letitsnow"]{display:none}
 }
+
+#quick{display:none}
+@media(max-width:700px){
+  html{scroll-padding-top:84px}
+  main{padding:16px 12px 44px}
+  header.top{gap:12px;margin-bottom:12px}
+  .controls{gap:8px}
+  .controls .btn{padding:7px 10px;flex:auto;text-align:center}
+  #elevSeg{flex:1 0 100%}
+  #elevSeg button{flex:auto;text-align:center}
+  .btn,.seg button,.camtabs button,.scrub input,.snowfx input{min-height:44px}
+  .sub{font:16px/1.1 var(--body);margin-top:10px}
+  #quick{position:sticky;top:4px;display:grid;grid-template-columns:1fr 1fr 74px;gap:4px;
+    background:var(--ink);padding:4px;border-radius:14px;margin-bottom:16px;z-index:8;box-shadow:3px 3px 0 var(--ink)}
+  #quick a,#quick select{display:block;min-width:0;color:var(--ink);background:var(--cream);border-radius:10px;
+    text-align:center;text-decoration:none;padding:5px 2px;font:16px/1 var(--body);border:0}
+  #quick a:first-child{background:#e8dfff}
+  #quick a:nth-child(2){background:#ffdeeb}
+  #quick a b{font-weight:400;font-size:19px}
+  #quick small{display:block;font:14px/1.1 var(--body);margin-top:2px}
+  #quick select{background:var(--yellow);width:100%}
+  #quick :focus-visible{outline:3px solid var(--ink);outline-offset:-4px}
+  main:has(~ #tour:not([hidden])) #quick{position:static}
+  #battle{padding:14px 12px}
+  .hero .row,.arr-top{flex-wrap:wrap}
+  .anight{grid-template-columns:1fr auto;gap:4px}
+  .anight .m{grid-row:2;grid-column:1/-1;font-size:15px}
+  .mb{grid-template-columns:minmax(90px,42%) 1fr 57px;gap:5px}
+  .stat .ly,.sbox .ssub,.arr-tiles>div,.arr .cmpl,.fcd .t,.tip{font-size:15px}
+  .scene .hud{font-size:10px;padding:3px 5px}
+  .camtabs{padding-bottom:9px}
+  .maphead{position:sticky;top:0;z-index:4;background:#ffefc9;padding:5px 0}
+  .sheet{scroll-padding-top:126px}
+  .mappick select{font-size:16px}
+  .mapcard .m,.day .sum{font-size:15px}
+  .chips button{min-height:42px}
+  svg.chart{touch-action:pan-y}
+}
+@media(max-width:360px){
+  #quick a b{font-size:16px}
+  .arr-top{gap:6px}
+  .spots{grid-template-columns:1fr}
+  .seg button,.card h3 .seg button{padding:7px}
+}
 </style>
 </head>
 <body>
@@ -396,7 +443,7 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
 <div class="cloud a"></div><div class="cloud b"></div><div class="cloud c"></div>
 
 <main>
-  <header class="top">
+  <header class="top" id="top">
     <div>
       <h1><span>Snow</span> Watch!<br><em>Ylläs</em> &amp; Nendaz</h1>
       <div class="sub" id="subline" role="status">Live conditions, season snowfall and your trips — side by side.</div>
@@ -415,6 +462,15 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
     </div>
   </header>
 
+  <nav id="quick" aria-label="Station snow depth and shortcuts">
+    <a href="#r-yllas">Ylläs <b>–</b><small>Station</small></a>
+    <a href="#r-nendaz">Nendaz <b>–</b><small>Station</small></a>
+    <select aria-label="Jump to a section">
+      <option value="">Jump</option><option value="top">Top</option>
+      <option value="battle">Compare</option><option value="arrive">Trips</option>
+      <option value="sun">Daylight</option><option value="mapBtn">Ski map</option>
+    </select>
+  </nav>
   <section class="card" id="arrive" aria-labelledby="arrTitle">
     <div class="cmp-head"><h2 id="arrTitle">🎿 When you get there</h2></div>
     <div class="arr-cols"><div class="arr" data-id="yllas"><span class="when">🇫🇮 Ylläs · working it out…</span></div><div class="arr" data-id="nendaz"><span class="when">🇨🇭 Nendaz · working it out…</span></div></div>
@@ -454,7 +510,7 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
     Nendaz cameras: <a href="https://nendaz.roundshot.com/" target="_blank" rel="noopener">Roundshot</a>.<br>
     <b>Resort reports:</b> Ylläs — <a href="https://ski.yllas.fi/en/" target="_blank" rel="noopener">Ylläs Ski Resort</a> (yllas.fi + slope map); Nendaz — <a href="https://www.infosnow.ch/~apgmontagne/?lang=en&amp;pid=36&amp;tab=web-wi" target="_blank" rel="noopener">Infosnow / APGSGA</a>. <b>Aurora:</b> <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a> Kp forecast. <b>Trip outlook:</b> ECMWF long-range forecast via Open-Meteo.<br>
     Snow overlay on the cameras is an effect driven by the live snowfall rate — the feeds themselves are real.<br>
-    <b>Reading the numbers:</b> Dates follow each resort’s clock. Season totals count complete days from 1 October through yesterday. The seven-day forecast starts tomorrow. A dash means data is missing. Without a current reading, the arrival estimate uses past winters alone. The Swiss weather is for Nendaz. Verbier shares the ski map and day plan.<br>
+    <b>Reading the numbers:</b> Dates follow each resort’s clock. Season totals count complete days from 1 October through yesterday. We use the archive first and recent model data until the archive catches up, so totals can change. The seven-day forecast starts tomorrow. A dash means data is missing. The phone shortcuts show station depths, regardless of the selected model altitude. “Est.” includes adjusted readings from another gauge. Without a recent reading (within three hours, or today or yesterday for the daily gauge), the arrival estimate uses past winters alone. The Swiss weather is for Nendaz. Its resort report and the Hérémence gauge cover different locations. Verbier shares the ski map and day plan.<br>
     Measured depths sit at different heights (Ylläs 400 m, Nendaz slopes 2,203 m), so compare each place with its own last season. Nendaz village uses the daily hand reading in Hérémence, a village 8 km east at 1,218 m, because Haute-Nendaz has no public daily record that we could find.
     Lifts and slopes are from each resort's own daily report; early in the season only a few are open while the base builds.
     The northern-lights outlook combines NOAA's Kp activity forecast with night-time cloud: at 67.6°N even Kp 1–2 can show if the sky is clear, so cloud matters most; best 21:00–01:00 away from village lights.
@@ -475,6 +531,7 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
       <div class="mapbox"><canvas id="mapCv" role="img" aria-label="Pixel ski map. Use the list to pick a run or lift."></canvas>
         <div class="mapzoom"><button id="mapIn" aria-label="Zoom in">+</button><button id="mapOut" aria-label="Zoom out">−</button></div></div>
       <div class="mapside">
+        <div id="mapStamp"></div>
         <div class="mapcard" id="mapCard" aria-live="polite"></div>
         <div class="mappick"><select id="mapPick" aria-label="Find a run or lift"><option value="">Find a run or lift…</option></select><button class="btn" id="mapLuck">🎲 Surprise me</button></div>
         <div class="chips" id="mapKey" role="group" aria-label="Show on the map"></div>
@@ -541,7 +598,7 @@ const RESORTS = [
     station:{type:'slf', code:'NEN3', src:'SLF avalanche institute (IMIS)', srcShort:'SLF', url:'https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/measured-values/'},
     // the village across the valley, read by hand every morning; leanFrom/leanTo: days out over which today's depth starts to count
     spots:[{hist:'nendaz', name:'⛷ On the slopes'},
-      {hist:'nendaz-village', name:'🏡 In the village', elev:1300, settle:{a:-5.4, b:.43, sd:7.7, leanFrom:21, leanTo:7},
+      {hist:'nendaz-village', name:'🏡 Hérémence', elev:1300, settle:{a:-5.4, b:.43, sd:7.7, leanFrom:21, leanTo:7},
        station:{type:'meteoswiss', code:'her', label:'Hérémence', elev:1218, lat:46.1783, lon:7.4044, src:'MeteoSwiss', srcShort:'MeteoSwiss', url:'https://www.meteoswiss.admin.ch/services-and-publications/applications/measurement-values-and-measuring-networks.html#param=messnetz-manuell&station=HER'}}],
     cams:{list:[
       {kind:'rs', host:'nendaz', path:'plandufou', name:'PLAN DU FOU', label:'Plan du Fou, 2,430 m'},
@@ -642,6 +699,8 @@ function stationAge(d){
 }
 
 /* ------------------------------------------------------------------ measured snow (stations) */
+// The Ylläs log also contains adjusted Kolari readings for missing days.
+const filled = (station,date)=>station?.direct && station.daily.has(date) && !station.direct.has(date);
 function kmBetween(a,b,c,d){const R=6371,t=x=>x*Math.PI/180;const dl=t(c-a),dn=t(d-b);const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
 // MeteoSwiss open data, one file per part: "historical" to the end of last year, "recent" since; only the recent one is needed here
 async function meteoSwissDaily(code){
@@ -655,7 +714,7 @@ async function loadStation(r){
   if(s.type==='log'){
     const res=await fetch(`data/${s.file}`,{cache:'no-store'}); if(!res.ok) throw new Error(s.file+' '+res.status);
     const j=await res.json();
-    return {...s, dist, daily:new Map(Object.entries(j.daily)), now:j.now?{hs:j.now.hs,date:j.now.time.slice(0,10),time:j.now.time}:null};
+    return {...s, dist, direct:new Set(Object.keys(j.measured||{})), daily:new Map(Object.entries(j.daily)), now:j.now?{hs:j.now.hs,date:j.now.time.slice(0,10),time:j.now.time}:null};
   }
   if(s.type==='meteoswiss'){
     const daily=await meteoSwissDaily(s.code), last=[...daily.keys()].sort().at(-1);
@@ -670,6 +729,14 @@ async function loadStation(r){
 }
 
 /* ------------------------------------------------------------------ data */
+function showStation(r,station){
+  const link=$(`#quick a[href="#r-${r.id}"]`), now=station?.now;
+  const age=stationAge({station,today:TODAY(r.tz)});
+  const depth=now?.hs==null?'–':r0(now.hs)+' cm';
+  $('b',link).textContent=depth;
+  $('small',link).textContent=age?(age.old?'⚠ ':'')+age.text:'No reading';
+  link.setAttribute('aria-label',r.name+' station depth, '+depth+', '+$('small',link).textContent);
+}
 async function loadResort(r,requestId){
   const elev = r.elev[ELEV];
   const today = TODAY(r.tz);
@@ -690,6 +757,7 @@ async function loadResort(r,requestId){
 
   const stationP = loadStation(r).catch(e=>{console.warn('station',r.id,e);return {error:String(e)};});
   const archive = url=>getArchive(url).catch(e=>{console.warn('Archive unavailable',e); return null;});
+  stationP.then(st=>{ if(requestId===loadId) showStation(r,st); });
   const [fc, archThis, archLast] = await Promise.all([
     getJSON(`https://api.open-meteo.com/v1/forecast?${base}&current=temperature_2m,apparent_temperature,weather_code,snowfall,snow_depth,wind_speed_10m,wind_gusts_10m,cloud_cover,visibility,is_day,relative_humidity_2m&hourly=snow_depth,freezing_level_height&daily=${dailyV},sunrise,sunset,precipitation_probability_max&past_days=14&forecast_days=8`),
     archEnd >= thisStart ? archive(`https://archive-api.open-meteo.com/v1/archive?${base}&start_date=${thisStart}&end_date=${archEnd}&daily=${dailyV}&hourly=snow_depth`) : Promise.resolve(null),
@@ -710,8 +778,13 @@ async function loadResort(r,requestId){
   };
   const thisMap = toMap(archThis);
   const fcMap = toMap(fc);
-  // forecast past_days overrides archive where present (archive lags a few days)
-  for(const [k,v] of fcMap){ if(k<=today){ const o=thisMap.get(k)||{}; thisMap.set(k,{...o,...Object.fromEntries(Object.entries(v).filter(([,x])=>x!=null))}); } }
+  // Compare archived days with the same source last winter. Fill the publication lag only.
+  for(const [date,forecast] of fcMap){
+    if(date>today) continue;
+    const day=thisMap.get(date)||{};
+    for(const [key,value] of Object.entries(forecast)) day[key]??=value;
+    thisMap.set(date,day);
+  }
   const lastMap = toMap(archLast);
 
   // Season series indexed by day-of-season
@@ -738,7 +811,10 @@ async function loadResort(r,requestId){
 
   // forecast strip: today + 7
   const fcDays = fc.daily.time.map((t,i)=>({date:t, code:fc.daily.weather_code[i], tmax:fc.daily.temperature_2m_max[i], tmin:fc.daily.temperature_2m_min[i], sf:fc.daily.snowfall_sum[i], pp:fc.daily.precipitation_probability_max[i]})).filter(d=>d.date>=today).slice(0,8);
-  const past7 = fc.daily.time.map((t,i)=>({date:t,sf:fc.daily.snowfall_sum[i]})).filter(d=>d.date<today).slice(-7);
+  const past7 = Array.from({length:7},(_,i)=>{
+    const date=addDays(today,i-7);
+    return {date,sf:thisMap.get(date)?.sf};
+  });
   const completed = seriesThis.filter(d=>d.date<today);
   const lastCompleted = seriesLast[completed.length-1];
   const lastPast7 = past7.map(d=>lastMap.get(backYear(d.date))?.sf);
@@ -805,7 +881,7 @@ function shell(r){
 
     <div class="card pad" data-panel="season">
       <h3><span>Season so far vs last season</span>
-        <span class="seg" data-f="chartSeg"><button data-c="cum" class="on">Snowfall</button><button data-c="depth">Depth</button><button data-c="obs">Measured</button></span>
+        <span class="seg" data-f="chartSeg"><button data-c="cum" class="on">Snowfall</button><button data-c="depth">Depth</button><button data-c="obs">Station</button></span>
       </h3>
       <div class="legend" style="margin:-4px 0 8px"><span><i style="background:${r.accent}"></i>${seasonStartYear()}/${String(seasonStartYear()+1).slice(2)}</span><span><i style="background:#fff;border-style:dashed"></i>${seasonStartYear()-1}/${String(seasonStartYear()).slice(2)}</span><span><i style="background:#ffd23f"></i>your trip</span></div>
       <div class="chart-wrap"><svg class="chart" data-f="chart"></svg><div class="tip" data-f="tip"></div></div>
@@ -813,7 +889,7 @@ function shell(r){
 
     <div class="card pad" data-panel="forecast">
       <h3><span>Next 8 days</span><span style="text-transform:none;letter-spacing:0" data-f="next7"></span></h3>
-      <div class="fc" data-f="fc"></div>
+      <div class="fc" data-f="fc"></div><div class="fc-detail" data-f="fcDetail" role="status"></div>
     </div>
 ${r.id==='yllas'?`
     <div class="card pad" data-panel="aurora">
@@ -912,7 +988,7 @@ function render(data){
   f('depthK').innerHTML = meas?'Snow depth <span class="tag">measured</span>':'Snow depth <span class="tag model">model</span>';
   f('depth').innerHTML = `${r0(dNow)}<small>cm</small>`;
   f('depthDelta').innerHTML = deltaHTML(dNow,dLast);
-  f('depthLy').innerHTML = (dLast!=null?`${fmtDay(data.sameDayLast.date,{day:'numeric',month:'short',year:'numeric'})}: ${r0(dLast)} cm<br>`:'')
+  f('depthLy').innerHTML = (dLast!=null?`${fmtDay(data.sameDayLast.date,{day:'numeric',month:'short',year:'numeric'})}: ${r0(dLast)} cm${meas&&filled(S,data.sameDayLast.date)?' est.':''}<br>`:'')
     + (meas?`📍 <a href="${S.url}" target="_blank" rel="noopener">${S.srcShort} ${S.label}</a>, ${r0(S.dist)} km away${S.elev?` · ${r0(S.elev)} m`:''}<br>${(a=>a?`<span class="age${a.old?' old':''}">${a.old?'⚠ ':''}${a.text}</span> · `:'')(stationAge(data))}model here: ${r0(data.depthNow)} cm`
       : data.stationError?`⚠ station feed unavailable`:'');
   const gmax = Math.max(dNow, dLast||0, 60)*1.15;
@@ -928,11 +1004,24 @@ function render(data){
 
   // forecast
   const maxSf = Math.max(5,...data.fcDays.map(d=>d.sf||0));
-  f('fc').innerHTML = data.fcDays.map((d,i)=>`<div class="fcd" title="${fmtDay(d.date,{weekday:'long',day:'numeric',month:'short'})} · ${wx(d.code)[1]} · precip ${d.pp??'–'}%">
-    <div class="d">${i===0?'Today':fmtDay(d.date)}</div><div class="i">${wx(d.code)[0]}</div>
-    <div class="t">${r0(d.tmax)}° <span>${r0(d.tmin)}°</span></div>
-    <div class="bar"><i style="height:${Math.max(2,(d.sf||0)/maxSf*46)}px"></i></div>
-    <div class="sf">${(d.sf||0)>=0.1?r1(d.sf)+' cm':d.sf==null?'–':'0 cm'}</div></div>`).join('');
+  const detail=d=>`${fmtDay(d.date,{weekday:'short',day:'numeric',month:'short'})} · ${wx(d.code)[1]} · Precip ${d.pp??'–'}%`;
+  const fc=f('fc');
+  const focusedDay=fc.contains(document.activeElement);
+  fc.innerHTML = data.fcDays.map((d,i)=>`<button type="button" class="fcd" aria-label="${detail(d)}, high ${r0(d.tmax)}°, low ${r0(d.tmin)}°, snow ${r1(d.sf)} cm">
+    <span class="d">${i===0?'Today':fmtDay(d.date)}</span><span class="i">${wx(d.code)[0]}</span>
+    <span class="t">${r0(d.tmax)}° <span>${r0(d.tmin)}°</span></span>
+    <span class="bar"><i style="height:${Math.max(2,(d.sf||0)/maxSf*46)}px"></i></span>
+    <span class="sf">${d.sf==null?'–':r1(d.sf)+' cm'}</span></button>`).join('');
+  const chooseDay=i=>{
+    fc.dataset.day=data.fcDays[i].date;
+    [...fc.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+    f('fcDetail').textContent=detail(data.fcDays[i]);
+  };
+  [...fc.children].forEach((b,i)=>b.onclick=()=>chooseDay(i));
+  const selected=Math.max(0,data.fcDays.findIndex(d=>d.date===fc.dataset.day));
+  if(data.fcDays.length) chooseDay(selected);
+  else f('fcDetail').textContent='Forecast unavailable';
+  if(focusedDay) fc.children[selected]?.focus({preventScroll:true});
   f('next7').textContent = `🌨 ${r1(data.next7)} cm from tomorrow · 7 days`;
 
   renderChart(data, f('chart'), f('tip'), el.dataset.chart||'cum');
@@ -960,6 +1049,7 @@ function renderTrip(data, box){
   el.querySelector('[data-f="tripTitle"]').textContent = !T.upcoming?'📸 Your trip':ongoing?'⛷ You’re there now!':'🗓 Your next trip';
   const span = `${fmtDay(T.start,{day:'numeric',month:'short'})} – ${fmtDay(T.end,{day:'numeric',month:'short',year:'numeric'})}`;
   if(!t.length || t.every(d=>d.sf==null)){ box.innerHTML=`<div class="trip-top"><div class="trip-dates">${span}</div></div><div class="tripnote">No archive data for those dates.</div>`; return; }
+  const estimated=t.some(d=>filled(data.station,d.date));
   const obsDep = mean(t.map(d=>d.obs)); const measured = obsDep!=null && data.obsNow!=null;
   const tot = total(t.map(d=>d.sf)), dep = measured?obsDep:mean(t.map(d=>d.depth)), hi = mean(t.map(d=>d.tmax)), lo = mean(t.map(d=>d.tmin));
   const coldest = lo==null?null:Math.min(...t.map(d=>d.tmin).filter(v=>v!=null));
@@ -984,12 +1074,12 @@ function renderTrip(data, box){
   box.innerHTML = `${top}
     <div class="trip-grid">
       <div class="tg"><div class="k">Fresh snow</div><div class="v">${r0(tot)} cm</div></div>
-      <div class="tg"><div class="k">Avg depth${measured?' ✓':' · model'}</div><div class="v">${r0(dep)} cm</div></div>
+      <div class="tg"><div class="k">Avg depth${measured?(estimated?' · est.':' ✓'):' · model'}</div><div class="v">${r0(dep)} cm</div></div>
       <div class="tg"><div class="k">Avg hi / lo</div><div class="v">${r0(hi)}° / ${r0(lo)}°</div></div>
       <div class="tg"><div class="k">Coldest</div><div class="v">${r0(coldest)}°</div></div>
     </div>
     <div class="tripbars">${t.map(d=>`<div title="${fmtDay(d.date,{weekday:'short',day:'numeric',month:'short'})}: ${r1(d.sf)} cm, ${r0(d.tmin)}…${r0(d.tmax)}°"><i style="height:${Math.max(2,(d.sf||0)/maxSf*48)}px"></i>${fmtDay(d.date,{day:'numeric'})}</div>`).join('')}</div>
-    <div class="tripnote">${note}${measured?`<br><span style="font-size:12px;color:var(--muted)">✓ depths measured at ${esc(data.station.srcShort)} ${esc(data.station.label)}; fresh-snow totals are modelled.</span>`:''}</div>`;
+    <div class="tripnote">${note}${measured?`<br><span style="font-size:12px;color:var(--muted)">${estimated?'Includes gap estimates for':'✓ Depths measured at'} ${esc(data.station.srcShort)} ${esc(data.station.label)}; fresh-snow totals are modelled.</span>`:''}</div>`;
 }
 
 // Give both charts the same keyboard controls and announce each selected day.
@@ -1060,10 +1150,10 @@ function renderChart(data, svg, tip, mode){
     const ha=hov.querySelector('.ha'), hb=hov.querySelector('.hb');
     if(a&&a[key]!=null){ha.setAttribute('cx',x(i));ha.setAttribute('cy',y(a[key]));ha.style.display='';}else ha.style.display='none';
     if(b&&b[key]!=null){hb.setAttribute('cx',x(i));hb.setAttribute('cy',y(b[key]));hb.style.display='';}else hb.style.display='none';
-    const u = mode==='cum'?'cm total':(mode==='obs'?'cm measured':'cm deep (model)');
+    const unit = day=>mode==='cum'?'cm total':mode==='depth'?'cm deep (model)':filled(data.station,day.date)?'cm estimated':'cm measured';
     tip.innerHTML = `<div style="font-family:Silkscreen,monospace">${fmtDay(a.date,{day:'numeric',month:'short'})}</div>
-      ${b?`<div><b style="color:${data.r.accent}">This season:</b> ${r0(b[key])} ${u}${key==='cum'&&b.cum!=null&&b.sf?` · +${r1(b.sf)} that day`:''}</div>`:''}
-      <div><b>Last season:</b> ${r0(a[key])} ${u}${key==='cum'&&a.sf?` · +${r1(a.sf)} that day`:''}</div>${mode==='obs'&&data.station?`<div style="font-size:10.5px">📍 ${data.station.srcShort} ${data.station.label}</div>`:''}`;
+      ${b?`<div><b style="color:${data.r.accent}">This season:</b> ${r0(b[key])} ${unit(b)}${key==='cum'&&b.cum!=null&&b.sf?` · +${r1(b.sf)} that day`:''}</div>`:''}
+      <div><b>Last season:</b> ${r0(a[key])} ${unit(a)}${key==='cum'&&a.sf?` · +${r1(a.sf)} that day`:''}</div>${mode==='obs'&&data.station?`<div style="font-size:10.5px">📍 ${data.station.srcShort} ${data.station.label}</div>`:''}`;
     tip.style.opacity=1;
     const tx = (x(i)/W)*rect.width; tip.style.left = Math.max(0,Math.min(rect.width-tip.offsetWidth,tx+12))+'px'; tip.style.top='10px';
   };
@@ -1179,20 +1269,20 @@ function renderSlopes(r, box, upd){
   const avKey = d.avalanche && Object.keys(AV).reverse().find(k=>d.avalanche.toLowerCase().includes(k));
   // a report read after hours says 0 open; show the last daytime count instead, if there is one
   const night = d.closedHours && !d.lifts.open, L = night ? d.lastOpen : d;
-  const shut = ageH(d.fetched) > STALE_H ? 'Closed when last checked' : 'Closed for the night';
+  const shut = 'No lifts reported open';
   const when = night && L ? new Date(L.at).toLocaleString('en-GB',{timeZone:r.tz,weekday:'short',hour:'2-digit',minute:'2-digit'}) : '';
   const count = (label,o) => `<div class="sbox"><div class="k">${label}</div>${o
       ? `<div class="v">${o.open}<small> / ${o.total}</small></div>${pips(o.open,Math.min(o.total,70))}${night?`<div class="ssub">count from ${when}</div>`:''}`
       : `<div class="v">🌙</div><div class="ssub">${shut}</div>`}</div>`;
   box.innerHTML = `${night&&L?'<div class="anote" style="margin:0 0 8px">🌙 '+shut+'</div>':''}<div class="slopes">
-      ${count('Lifts open', L?.lifts)}
-      ${count('Slopes open', L?.slopes)}
+      ${count(d.closedHours?'Lifts reported open':'Lifts open', L?.lifts)}
+      ${count(d.closedHours?'Slopes reported open':'Slopes open', L?.slopes)}
       ${d.depth?`<div class="sbox"><div class="k">Resort snow depth</div><div class="v">${r0(d.depth.cm)}<small> cm</small></div><div class="ssub">${esc(d.depth.where)}${d.depth.fresh?` · ${d.depth.fresh} cm fresh`:''}</div></div>`:''}
       ${d.top?`<div class="sbox"><div class="k">Up top</div><div class="v">${r0(d.top.cm)}<small> cm</small></div><div class="ssub">${esc(d.top.where)}</div></div>`:''}
-      ${!d.top && d.lifts.names?.length?`<div class="sbox"><div class="k">Running today</div><div class="ssub" style="color:var(--ink)">${d.lifts.names.map(esc).join(' · ')}</div></div>`:''}
+      ${!d.top && d.lifts.names?.length?`<div class="sbox"><div class="k">${d.closedHours?'Reported lifts':'Running today'}</div><div class="ssub" style="color:var(--ink)">${d.lifts.names.map(esc).join(' · ')}</div></div>`:''}
     </div>
     ${avKey?`<div class="anote">Avalanche danger (off-piste): <span class="aval" style="background:${AV[avKey][0]}">${AV[avKey][1]}</span></div>`:''}
-    ${d.top && L?.lifts.names?.length?`<div class="anote"><b style="color:var(--ink)">${night?'Ran in the day':'Running today'}:</b> ${L.lifts.names.map(esc).join(' · ')}</div>`:''}
+    ${d.top && L?.lifts.names?.length?`<div class="anote"><b style="color:var(--ink)">${d.closedHours?'Reported lifts':'Running today'}:</b> ${L.lifts.names.map(esc).join(' · ')}</div>`:''}
 `;
   upd.innerHTML = d.fetched ? `checked ${ageTag(ageH(d.fetched))}` : '';
 }
@@ -1240,7 +1330,9 @@ function depthModel(data, winters, sf){
     let v;
     if(now==null || lead<0 || slot(data.today)==null || sy(date)!==sy(data.today)) v=winters.map(w=>w[t]).filter(x=>x!=null);
     else{
-      const h=Math.min(7,lead), rest=lead-h; let fell=0; for(let k=1;k<=h;k++) fell+=sf.get(addDays(data.today,k))||0;
+      const h=Math.min(7,lead), rest=lead-h;
+      const fell=h?total(Array.from({length:h},(_,i)=>sf.get(addDays(data.today,i+1)))):0;
+      if(fell==null) return null;
       const mid=now+c.a*h/7+c.b*fell, sd=c.sd*Math.sqrt(h/7), n=slot(addDays(data.today,h));
       const w8=c.leanFrom?Math.min(1,Math.max(0,(c.leanFrom-rest)/(c.leanFrom-c.leanTo))):rest<=14?1:rest<=28?1-(rest-14)/28:rest<=45?.5:Math.max(0,.5*(1-(rest-45)/30));
       v=winters.filter(w=>w[t]!=null&&w[n]!=null).flatMap(w=>[-1.2,0,1.2].map(z=>Math.max(0,w[t]+w8*(Math.max(0,mid+z*sd)-w[n]))));
@@ -1264,7 +1356,7 @@ function startScene(data, box, D, end, onDay){
   let pos=old&&old.key===D[end].date?Math.min(old.pos(),end):(calm?end:0), playing=false, vis=false, raf=0, last=0, shown=-1, wait=0;
   const label=()=>{ const i=Math.round(pos); if(i===shown) return; shown=i; const d=D[i];
     const reading=d.g<=0?d.obs:d.e?.mid;
-    const tag=reading==null?'no reading':d.g===0?'today':i===end?'you arrive!':d.g<0?'measured':'expected';
+    const tag=reading==null?'no reading':d.g===0?'today':i===end?'you arrive!':d.g<0?(filled(data.station,d.date)?'estimated':'measured'):'expected';
     dl.innerHTML=`${fmtDay(d.date,{weekday:'short',day:'numeric',month:'short'})}<br>${tag}`;
     dr.innerHTML=`<b>${d.g>0?'~':''}${r0(reading)} cm</b>${d.g>0&&d.e?`${r0(d.e.lo)}–${r0(d.e.hi)}`:d.g<0&&d.sf>=.5?`+${r0(d.sf)} cm fresh`:''}`;
     sl.value=i; sl.setAttribute('aria-valuetext',`${fmtDay(d.date,{day:'numeric',month:'long'})}: ${r0(reading)} cm`); onDay(i); };
@@ -1365,7 +1457,7 @@ function runChart(data, wrap, D){
     const bx=svg.getBoundingClientRect(), d=D[i];
     hv.style.display='';hv.setAttribute('x1',x(i));hv.setAttribute('x2',x(i));
     tip.innerHTML=`<div style="font-family:Silkscreen,monospace">${fmtDay(d.date,{weekday:'short',day:'numeric',month:'short'})}</div>
-      ${d.g<=0?(d.obs!=null?`<div>On the ground: ${r0(d.obs)} cm</div>`:''):d.e?`<div>Likely: ${r0(d.e.lo)}–${r0(d.e.hi)} cm</div>`:''}
+      ${d.g<=0?(d.obs!=null?`<div>${filled(data.station,d.date)?'Estimated':'On the ground'}: ${r0(d.obs)} cm</div>`:''):d.e?`<div>Likely: ${r0(d.e.lo)}–${r0(d.e.hi)} cm</div>`:''}
       ${d.last!=null?`<div>Last season: ${r0(d.last)} cm</div>`:''}${d.sf!=null?`<div>${d.g>=0?'Forecast':'Fresh'} snow: ${r1(d.sf)} cm</div>`:''}`;
     tip.style.opacity=1; tip.style.top='22px'; const l=x(i)/W*bx.width; tip.style.left=Math.max(0,Math.min(bx.width-tip.offsetWidth,l>bx.width/2?l-tip.offsetWidth-10:l+10))+'px';
   };
@@ -1383,8 +1475,17 @@ async function loadSpot(data, sp, hist){
   const [fc,st]=await Promise.all([
     getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lon}&elevation=${sp.elev||r.elev.summit}&timezone=${encodeURIComponent(r.tz)}&daily=snowfall_sum,temperature_2m_max,temperature_2m_min&past_days=60&forecast_days=16`),
     main?data.station:loadStation({...r,station:sp.station}).catch(e=>{console.warn('spot',sp.hist,e);return null;}) ]);
-  const F=fc.daily, sf=new Map(F.time.map((t,i)=>[t,F.snowfall_sum[i]]));
+  const F=fc.daily;
+  // The extended forecast can use different model runs. Share overlapping days at the same height.
+  if(data.elev===(sp.elev||r.elev.summit)){
+    const snow=new Map([...data.seriesThis,...data.fcDays].map(d=>[d.date,d.sf]));
+    F.snowfall_sum=F.time.map((date,i)=>snow.get(date)??F.snowfall_sum[i]);
+  }
+  const sf=new Map(F.time.map((t,i)=>[t,F.snowfall_sum[i]]));
   const v={...data, station:st, obsNow:main?data.obsNow:st?.now?.hs??null, settle:sp.settle||r.settle};
+  // A stale station reading is still useful with its timestamp, but not as today's estimate baseline.
+  const stale=stationAge(v)?.old;
+  if(stale) v.obsNow=null;
   const day=T.start>today?T.start:today, W=hist[sp.hist], winters=Object.values(W), est=depthModel(v,winters,sf), k=slot(day);
   const lastW=W[seasonStartYear(new Date(day+'T12:00:00'))-1], D=runDays(v,est,sf,lastW);
   return {sp, v, F, sf, day, est, e:est(day), D, end:dayGap(D[0].date,day), ly:lastW?.[k], usual:k==null?null:quant(winters.map(w=>w[k]).filter(x=>x!=null),.5)};
@@ -1404,11 +1505,11 @@ async function renderArrive(data){
     let outlook=null;
     const tiles=({F,sp,day})=>{
       const from=runStart(T,today), idx=f=>F.time.map((t,i)=>i).filter(i=>f(F.time[i])), tot=ix=>total(ix.map(i=>F.snowfall_sum[i])), o=outlook;
-      const build=from>=today?'':`<div><div class="k">Run-up so far</div><b>${r0(tot(idx(t=>t>=from&&t<today)))} cm</b>since ${dm(from)} through yesterday · ${r0(tot(idx(t=>t>today&&t<=addDays(today,7))))} cm more in 7 days</div>`;
+      const build=from>=today?'':`<div><div class="k">Run-up so far</div><b>${r0(tot(idx(t=>t>=from&&t<today)))} cm</b>since ${dm(from)} through yesterday · ${r1(total(idx(t=>t>today&&t<=addDays(today,7)).map(i=>F.snowfall_sum[i]),7))} cm more in 7 days</div>`;
       const tr=idx(t=>t>=day&&t<=T.end&&t<=addDays(today,9)).filter(i=>F.temperature_2m_max[i]!=null), left=dayGap(day,T.end)+1;
       if(near&&tr.length) return build+`<div><div class="k">Temperature</div><b>${r0(mean(tr.map(i=>F.temperature_2m_max[i])))}° / ${r0(mean(tr.map(i=>F.temperature_2m_min[i])))}°</b>high / low ${sp.elev?'in the village':'up the mountain'}</div>
         <div><div class="k">Fresh snow there</div><b>${r0(tot(tr))} cm</b>${tr.length<left?`first ${tr.length} of ${left} days`:'over your trip'}</div>`;
-      return build+(o?`<div><div class="k">Temperature</div><b>${r0(o.t)}°</b>in the village · normal ${r0(o.tn)}°</div><div><div class="k">Fresh snow there</div><b>${r0(o.s)} cm</b>likely ${r0(o.lo)}–${r0(o.hi)} · normal ${r0(o.sn)}</div>`:'');
+      return build+(o?`<div><div class="k">Temperature</div><b>${r0(o.t)}°</b>village model · normal ${r0(o.tn)}°</div><div><div class="k">Village snow · model</div><b>${r0(o.s)} cm</b>likely ${r0(o.lo)}–${r0(o.hi)} · normal ${r0(o.sn)}</div>`:'');
     };
     const show=i=>{
       SPOT[r.id]=i; const x=S[i], {e,v,day,D,end,ly,usual}=x, st=v.station, about=there&&v.obsNow!=null?'':'~';
@@ -1418,14 +1519,14 @@ async function renderArrive(data){
       ${e?`<div class="scene"><canvas role="img" aria-label="Pixel skier and snow stake: snow building up to about ${r0(e.mid)} cm"></canvas><div class="hud l"></div><div class="hud r"></div></div>
       <div class="scrub"><button class="btn y">▶ Play</button><input type="range" min="0" max="${end}" step="1" aria-label="Day in the run-up"></div>
       <div class="arr-main"><div>
-        <div class="when">${v.obsNow==null?`Estimate · ${dm(day)}`:there?'On the ground today':`Snow on ${fmtDay(day,{weekday:'short',day:'numeric',month:'short'})}`}</div>
+        <div class="when">${v.obsNow==null?`History · ${dm(day)}`:there?'On the ground today':`Snow on ${fmtDay(day,{weekday:'short',day:'numeric',month:'short'})}`}</div>
         <div class="big">${about}${r0(e.mid)}<small> cm</small></div>
         <div class="rng">${deep(e.mid)}${there?'':` · likely ${r0(e.lo)}–${r0(e.hi)} cm`}</div></div>
-        <div class="cmpl">${v.obsNow!=null&&!there?`Now: ${r0(v.obsNow)} cm${a?` <span class="age${a.old?' old':''}">(${a.text})</span>`:''}<br>`:''}${ly!=null?`🚩 Last year that day: ${r0(ly)} cm<br>`:''}Usual: ${r0(usual)} cm${st?`<br>📍 <a href="${st.url}" target="_blank" rel="noopener">${st.label}</a>, ${r0(st.elev)} m · ${r0(st.dist)} km away`:''}</div></div>
+        <div class="cmpl">${v.obsNow!=null&&!there?`Now: ${r0(v.obsNow)} cm${a?` <span class="age${a.old?' old':''}">(${a.text})</span>`:''}<br>`:''}${ly!=null?`🚩 Last year that day: ${r0(ly)} cm${r.id==='yllas'&&!st?.direct?.has((+day.slice(0,4)-1)+day.slice(4))?' est.':''}<br>`:''}Usual: ${r0(usual)} cm${st?`<br>📍 <a href="${st.url}" target="_blank" rel="noopener">${st.label}</a>, ${r0(st.elev)} m · ${r0(st.dist)} km away`:''}</div></div>
       <div class="arr-tiles" data-f="tiles">${tiles(x)}</div>
       <h4>Build-up to your trip · snow depth, cm</h4><div class="runwrap"><svg class="run"></svg><div class="tip"></div></div>
-      <div class="legend"><span><i style="background:${r.accent}"></i>measured</span><span><i style="background:${r.accent}55"></i>likely range</span><span><i style="background:#fff;border-style:dashed"></i>last season</span><span><i style="background:#29c4ff"></i>fell</span><span><i style="background:#fff;border-color:#1598cc"></i>forecast</span></div>`
-       :`<div class="cmpl">${dm(T.start)} – ${dm(T.end)}: outside the October–April snow season, so there's no depth estimate.</div>`}`;
+      <div class="legend"><span><i style="background:${r.accent}"></i>${st?.direct?'station + estimates':'measured'}</span><span><i style="background:${r.accent}55"></i>likely range</span><span><i style="background:#fff;border-style:dashed"></i>last season</span><span><i style="background:#29c4ff"></i>fell</span><span><i style="background:#fff;border-color:#1598cc"></i>forecast</span></div>`
+       :`<div class="cmpl">${dm(T.start)} – ${dm(T.end)}: ${slot(day)==null?'outside the snow season.':'Incomplete data for this estimate.'}</div>`}`;
       box.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{ const j=+b.dataset.spot; show(j); box.querySelector(`[data-spot="${j}"]`).focus(); });
       if(e){ const w=box.querySelector('.runwrap'); ARR[r.id]=()=>runChart(v,w,D); ARR[r.id](); startScene(v,box,D,end,k=>w.mark(k)); }
     };
@@ -1484,7 +1585,7 @@ function renderBattle(){
   const Y = STATE.yllas, N = STATE.nendaz; if(Y?.loadId!==loadId||N?.loadId!==loadId) return;
   const now = {season:d=>d.seasonThis, depth:d=>d.obsNow??d.depthNow, week:d=>d.next7}[BATTLE];
   const last = {season:d=>d.seasonLast, depth:d=>d.obsNow!=null?d.obsLast:d.depthLast, week:()=>null}[BATTLE];
-  const nowLbl = {depth:'On the ground now', week:'Forecast, next 7 days', season:'Since 1 Oct, this season'}[BATTLE];
+  const nowLbl = {depth:'On the ground', week:'Forecast, next 7 days', season:'Since 1 Oct, this season'}[BATTLE];
   const lyLbl = {depth:'Same date last season', season:'Same date last season'}[BATTLE];
   const rows = [Y,N].map(d=>({d, a:now(d), l:last(d), t:BATTLE==='depth'?tripDepthLast(d):null}));
   const max = Math.max(1, ...rows.flatMap(x=>[x.a??0, x.l??0, x.t??0])) * 1.05;   // one shared scale for every bar
@@ -1492,9 +1593,9 @@ function renderBattle(){
   for(const {d,a,l,t} of rows){
     const ag = BATTLE==='depth' && d.obsNow!=null ? stationAge(d) : null;
     const row = $(`.cmp-row[data-id="${d.r.id}"]`);
-    row.querySelector('.cmp-bars').innerHTML = bar('cur', ag?.old ? `On the ground <span class="age old">⚠ ${ag.text}</span>` : nowLbl+(BATTLE==='depth'&&d.obsNow==null?' · model':''), a)
-      + (l!=null ? bar('ly', lyLbl, l) : '')
-      + (t!=null ? bar('trip', d.trip.upcoming ? '✈ Your trip dates, last season' : '✈ During your trip', t)
+    row.querySelector('.cmp-bars').innerHTML = bar('cur', ag ? `On the ground <span class="age${ag.old?' old':''}">${ag.old?'⚠ ':''}${ag.text}</span>` : nowLbl+(BATTLE==='depth'&&d.obsNow==null?' · model':''), a)
+      + (l!=null ? bar('ly', lyLbl+(BATTLE==='depth'&&d.obsNow!=null&&filled(d.station,d.sameDayLast?.date)?' · est.':''), l) : '')
+      + (t!=null ? bar('trip', (d.trip.upcoming?'✈ Trip last season':'✈ During your trip')+(d.obsNow==null||!d.tripDays.some(x=>x.obs!=null)?' · model':d.tripDays.some(x=>filled(d.station,x.date))?' · est.':''), t)
          : BATTLE==='depth' && !d.trip.has ? `<div class="mb trip"><span class="ml">✈ Your trip dates, last season</span><button class="btn y addtrip" data-act="trips">Add trip dates</button></div>` : '');
     const sm = row.querySelector('.cmp-top small');
     if(a==null||l==null){ sm.textContent=''; sm.className=''; continue; }
@@ -1772,7 +1873,7 @@ const renderMap=(function(){
     const close=tail?[...group()].sort((a,b)=>(b===id)-(a===id)).flatMap(m=>{ const t=tail.map===m?tail:D[m].items.find(y=>y.key===tail.key&&y.path), e=t?.path.at(-1); return e?D[m].items.filter(x=>x.path&&x.title&&x.key!==tail.key).map(x=>({x,d:Math.hypot(x.path[0][0]-e[0],x.path[0][1]-e[1])+(m===id?0:.5)})):[]; }).filter((o,i,a)=>o.d<(o.x.kind==='stop'?16:13)&&a.findIndex(p=>p.x.key===o.x.key)===i).sort((a,b)=>(state(b.x)||0)-(state(a.x)||0)||a.d-b.d).map(o=>o.x):[];
     const over=tail&&group().find(m=>m!==id&&(m===tail.map||D[m].items.some(y=>y.key===tail.key)));
     const near=[...close.filter(x=>x.kind!=='stop').slice(0,4),...(tail?.kind==='stop'?[]:close.filter(x=>x.kind==='stop').slice(0,2))];
-    el.innerHTML=`<h3>🎒 Plan a day</h3><div class="sum">${l.length?`${many(runs.length,'run')}, ${many(lifts.length,'lift')}${rests?`, ${many(rests,'break')}`:''} · ${km(runs.reduce((a,x)=>a+x.m,0))} of skiing · ${runs.reduce((a,x)=>a+dropOf(x),0).toLocaleString('en-GB')} m down${shut?` · ${shut} closed now`:''}`:'Pick a lift, run or café, then press + Add to day.'}</div>
+    el.innerHTML=`<h3>🎒 Plan a day</h3><div class="sum">${l.length?`${many(runs.length,'run')}, ${many(lifts.length,'lift')}${rests?`, ${many(rests,'break')}`:''} · ${km(runs.reduce((a,x)=>a+x.m,0))} of skiing · ${runs.reduce((a,x)=>a+dropOf(x),0).toLocaleString('en-GB')} m down${shut?` · ${shut} reported closed`:''}`:'Pick a lift, run or café, then press + Add to day.'}</div>
       ${l.length?`<ol>${l.map((x,i)=>`<li${playing&&ride.day===i+1?' class="leg"':''}><b>${i+1}</b><button class="nm" data-i="${i}">${mark(x)} ${x.title}</button><button class="rm" data-rm="${i}" aria-label="Remove ${x.title}">✕</button></li>`).join('')}</ol>`:''}
       ${near.length||over?`<div class="next"><span>From there:</span>${near.map(x=>`<button data-add="${x.map}:${x.i}">+ ${x.kind==='run'?'':mark(x)+' '}${x.title}${x.map!==id?x.map==='verbier'?' (Verbier)':' (Nendaz)':''}${state(x)===0?' (closed)':''}</button>`).join('')}${over?`<button data-swap="${over}">🗺 On to the ${over==='verbier'?'Verbier':'Nendaz'} map</button>`:''}</div>`:''}
       ${l.length?`<div class="acts">${calm?'':`<button class="btn y" data-play>${playing?'❚❚ Stop':'▶ Play the day'}</button>`}<button class="btn alt" data-clear>Clear</button></div>`:''}`;
@@ -1783,7 +1884,7 @@ const renderMap=(function(){
     else if('clear' in d) keep([]); else if(ride?.day&&going()) halt(); else { const q=[...l]; q.day=true; ride=null; zoom(Math.max(z,1)); step(q); if(innerWidth<900) sheet.scrollTo({top:0,behavior:'smooth'}); } };
   function card(){
     const x=sel, el=$('#mapCard'); if(!x){ const s=M.items.filter(x=>x.title&&x.kind==='run'&&state(x)), l=M.items.filter(x=>x.kind==='lift'&&state(x));
-      el.innerHTML=`<div><b>${report()?`${many(s.length,'run')} and ${many(l.length,'lift')} open`:'Pick a run'}</b><div class="m">Tap a run, lift or café on the map</div></div>`; return; }
+      el.innerHTML=`<div><b>${report()?`${many(s.length,'run')} and ${many(l.length,'lift')} reported open`:'Pick a run'}</b><div class="m">Tap a run, lift or café on the map</div></div>`; return; }
     if(x.kind==='stop'){ const say=x.t==='fire'?x.w[0].toUpperCase()+x.w.slice(1):STOP[x.t][2]+(x.w?` · ${x.w}`:'');
       el.innerHTML=`<div><b>${mark(x)} ${x.title}</b><div class="m">${say} · at ${x.h.toLocaleString('en-GB')}\u00a0m${x.d>150?` · ${km(Math.round(x.d/50)*50)} from the runs`:''}</div></div><div class="acts"><button class="btn alt" data-day>+ Add to day</button></div>`; el.querySelector('[data-day]').onclick=()=>keep([...day(),x]); return; }
     const s=state(x), st=s===null?'<span class="mapst">no live status</span>':s===1?'<span class="mapst y">open</span>':s?'<span class="mapst y">partly open</span>':'<span class="mapst n">closed</span>';
@@ -1804,7 +1905,10 @@ const renderMap=(function(){
     const cmp=(a,b)=>num(a)-num(b)||a.title.localeCompare(b.title), on=runs.filter(x=>state(x)).sort(cmp), off=runs.filter(x=>!state(x)).sort(cmp), v=sel?sel.i:'';
     $('#mapPick').innerHTML='<option value="">Find a run or lift…</option>'+[['Open runs',on],[on.length?'Other runs':'Runs',off],['Lifts',named.filter(x=>x.kind==='lift').sort((a,b)=>a.title.localeCompare(b.title))],['Food, drinks and fires',named.filter(x=>x.kind==='stop').sort((a,b)=>a.title.localeCompare(b.title))]].filter(x=>x[1].length).map(([n,l])=>`<optgroup label="${n}">${l.map(opt).join('')}</optgroup>`).join(''); $('#mapPick').value=v;
     const d=REPORTS?.[own()], tz=RESORTS.find(r=>r.id===own()).tz, when=d&&(d.closedHours&&d.lastOpen?.status?d.lastOpen.at:d.fetched), at=when&&new Date(when).toLocaleString('en-GB',{timeZone:tz,weekday:'short',hour:'2-digit',minute:'2-digit'});
-    $('#mapNote').innerHTML=(!d?'Live status isn’t available right now.':!report()?'The lifts have stopped for the day. Open and closed runs come back when they start again.':`Thick runs are open, broken lines are closed, thin lines have no live status. From the resort’s report, ${at}${d.closedHours&&id!=='yllas'?' (lifts are shut for the night)':''}.`)+` ${id==='nendaz'?'Seen from the valley, looking south. Verbier is over the ridge, on the same 4 Vallées lifts.':id==='verbier'?'Seen from Verbier, looking north. Tortin, at the top right, links to Nendaz.':'Seen from the south-west.'} Check that cafés are open before you go. Pixel art, not for finding your way. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.`;
+    const stamp=$('#mapStamp');
+    stamp.hidden=!report();
+    stamp.textContent=report()?`${d.closedHours&&d.lastOpen?.status?'Last daytime report':'Resort report'} · ${at} local`:'';
+    $('#mapNote').innerHTML=(!d?'Live status isn’t available right now.':!report()?'The lifts have stopped for the day. Open and closed runs come back when they start again.':`Thick runs were reported open, broken lines closed, thin lines have no live status. From the resort’s report, ${at}${d.closedHours?' (daytime status)':''}.`)+` ${id==='nendaz'?'Seen from the valley, looking south. Verbier is over the ridge, on the same 4 Vallées lifts.':id==='verbier'?'Seen from Verbier, looking north. Tortin, at the top right, links to Nendaz.':'Seen from the south-west.'} Check that cafés are open before you go. Pixel art, not for finding your way. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.`;
     chips(); card(); plan(); }
   function chips(){ const lv=[...new Set(M.items.filter(x=>x.kind==='run').map(x=>x.l))].sort(), st=Object.keys(STOP).filter(t=>M.items.some(x=>x.t===t&&x.kind==='stop')), r=!!report();
     $('#mapKey').innerHTML=`<button class="only" data-only aria-pressed="${openOnly&&r}"${r?'':' disabled'}>Open only</button>`+lv.map(l=>`<button data-l="${l}" aria-pressed="${!hide.has(l)}"><i style="background:${PISTE[l][0]}"></i>${PISTE[l][1]}</button>`).join('')+st.map(t=>`<button data-l="${t}" aria-pressed="${!hide.has(t)}"><img alt="" src="${stopIcon(t).toDataURL()}">${STOP[t][1]}</button>`).join(''); }
@@ -1859,6 +1963,29 @@ function sortKids(parent, els, before){
 function applyLayout(){
   sortKids($('main'), ORDER.page.map(k=>$('#'+k)), $('main > footer'));
   document.querySelectorAll('.resort').forEach(r=>sortKids(r, ORDER.panels.map(k=>r.querySelector(`[data-panel="${k}"]`)).filter(Boolean), null));
+}
+function setupShortcuts(){
+  const menu=$('#quick select');
+  for(const r of RESORTS){
+    const group=document.createElement('optgroup');
+    group.label=r.name;
+    for(const [key,label] of LAYOUT.panels){
+      const panel=$(`#r-${r.id} [data-panel="${key}"]`);
+      if(!panel) continue;
+      panel.id=r.id+'-'+key;
+      group.append(new Option(label,panel.id));
+    }
+    menu.append(group);
+  }
+  menu.onchange=()=>{
+    const target=document.getElementById(menu.value);
+    menu.value='';
+    if(!target) return;
+    if(target.id==='mapBtn'){ target.click(); return; }
+    target.tabIndex=-1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
+  };
 }
 function saveOrder(){
   for(const g in LAYOUT) ORDER[g]=[...document.querySelectorAll(`.ord[data-group="${g}"] li`)].map(li=>li.dataset.k);
@@ -2077,7 +2204,7 @@ const TOUR=[
   {on:['.resort [data-panel="season"]'], c:'#3ee6a8', h:'Is it a good winter?', p:'The solid line is this winter and the dashed one is last winter. Solid on top means more snow than last year. The yellow strip is your trip.'},
   {on:['.resort [data-panel="forecast"]'], c:'#ffd23f', h:'What falls next', p:'New snow for each of the next 8 days. Big numbers just before you travel mean soft, fresh runs.'},
   {on:['#sun'], c:'#ff8a3d', h:'Hours of light', p:'Days are short in Lapland and longer in the Alps. See when the sun is up, so you can plan your skiing around it.'},
-  {in:'map', on:['.mapbox'], c:'#29c4ff', h:'The ski map', p:'Thick runs are open and broken lines are closed. Tap a run, then press Ski it to watch it.'},
+  {in:'map', on:['.mapbox'], c:'#29c4ff', h:'The ski map', p:'Thick runs were reported open, broken lines closed. Tap a run, then press Ski it to watch it.'},
   {in:'map', on:['#mapKey'], wide:'.mapbox', c:'#ff5fa2', h:'Hot chocolate, lunch, fires', p:'Cups are cafés, bowls are lunch and flames are places with a fire. Tap a button to hide or show them.'},
   {in:'map', on:['#mapDay'], c:'#3ee6a8', h:'Plan a day', p:'Add lifts, runs and stops in order, then press Play. A Swiss day can cross from Nendaz to Verbier and back.'},
   {in:'arr', on:['.ord[data-group="page"]'], c:'#ffd23f', h:'Make it yours', p:'Use the arrows to move what you like best to the top. Try it now! It stays that way in this browser, and Reset puts it back.'},
@@ -2118,7 +2245,10 @@ const TOUR=[
   addEventListener('keydown',e=>{ if(at>-2&&e.key==='Escape') stop(); },true);
   for(const d of ['#mapDlg','#arrDlg']) $(d).addEventListener('close',()=>{ if(el.parentElement===$(d)){ document.body.append(el); stop(); } });   // closed by hand
   $('#tourBtn').onclick=()=>start(0);
-  window.tourInvite=()=>{ if(at===-2&&!store.get('snowwatch.tour')&&!document.querySelector('dialog[open]')) start(-1); };
+  let interacted=false;
+  const markInteraction=()=>{ interacted=true; };
+  for(const type of ['pointerdown','keydown','wheel']) addEventListener(type,markInteraction,{once:true,passive:true});
+  window.tourInvite=()=>{ if(!interacted&&at===-2&&!store.get('snowwatch.tour')&&!document.querySelector('dialog[open]')) start(-1); };
 })();
 
 const camerasReady=(async()=>{
@@ -2130,6 +2260,7 @@ const camerasReady=(async()=>{
   RESORTS.forEach(r=>$('#grid').appendChild(shell(r)));
   if(reducedMotion) document.querySelectorAll('.bgart').forEach(svg=>svg.pauseAnimations());
   document.querySelectorAll('.seg button').forEach(b=>selectButton(b,b.classList.contains('on')));
+  setupShortcuts();
   applyLayout();
   loadAll();
   setTimeout(tourInvite,3500);
