@@ -306,17 +306,13 @@ svg .hover circle,svg .selectedPoint{stroke:var(--ink);stroke-width:2}
 .countdown{font-family:var(--fat);font-size:18px;background:var(--yellow);border:3px solid var(--ink);border-radius:10px;padding:2px 10px;box-shadow:3px 3px 0 var(--ink);transform:rotate(-2deg)}
 
 .cctv{background:#000;border-radius:10px;overflow:hidden;position:relative;aspect-ratio:16/9;border:3px solid var(--ink)}
-.cctv img,.cctv iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;filter:contrast(1.1) saturate(.85)}
+.cctv img,.cctv iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
 .cctv{container-type:size}
 .cctv img.pano{right:auto;width:auto;max-width:none;object-fit:fill;animation:pan 70s ease-in-out infinite alternate}
 .cctv:hover img.pano{animation-play-state:paused}
 @keyframes pan{from{transform:translateX(0)}to{transform:translateX(calc(-100% + 100cqw))}}
 @media (prefers-reduced-motion:reduce){.cctv img.pano{animation:none}}
 .cctv canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
-.cctv .scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
-.cctv .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6))}
-.cctv .flicker{position:absolute;inset:0;pointer-events:none;background:rgba(255,255,255,.03);animation:flick 5s steps(1) infinite}
-@keyframes flick{0%,96%{opacity:0}97%{opacity:1}98%{opacity:0}99%{opacity:.6}}
 .osd{position:absolute;pointer-events:none;font-family:var(--pix);font-size:11px;color:#eaffea;text-shadow:1px 1px 0 #000,0 0 6px rgba(80,255,140,.5)}
 .osd.tl{left:10px;top:8px}.osd.tr{right:10px;top:8px;text-align:right}.osd.bl{left:10px;bottom:8px}.osd.br{right:10px;bottom:8px;text-align:right}
 .rec{display:inline-block;width:9px;height:9px;background:#ff3344;margin-right:6px;animation:blink 1s steps(1) infinite;vertical-align:middle}
@@ -450,8 +446,17 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
 }
 
 #quick{display:none}
+#sections{padding:0 10px 12px;max-height:88dvh;overscroll-behavior:contain}
+#sections form{position:sticky;top:0;background:var(--cream);display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+#sections h2{margin:0}
+#sections button{font:18px/1 var(--body);color:var(--ink);border:2px solid var(--ink);border-radius:9px;background:var(--yellow);min-height:44px;padding:4px 8px}
+#sections .pair{gap:5px;text-align:center;margin-bottom:8px}
+#sections h3{margin:4px 0;font:20px/1 var(--body)}
+#sections .pair button:nth-child(odd){background:#e8dfff}
+#sections .pair button:nth-child(even){background:#ffdeeb}
+#sections .shared button{background:var(--mint)}
 @media(max-width:700px){
-  html{scroll-padding-top:84px}
+  html{scroll-padding-top:var(--quick-offset,120px)}
   main{padding:16px 12px 44px}
   header.top{gap:12px;margin-bottom:12px}
   .controls{gap:8px}
@@ -460,15 +465,17 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
   #elevSeg button{flex:auto;text-align:center}
   .btn,.seg button,.camtabs button,.scrub input,.snowfx input{min-height:44px}
   .sub{font:16px/1.1 var(--body);margin-top:10px}
-  #quick{position:sticky;top:4px;display:grid;grid-template-columns:1fr 1fr 74px;gap:4px;
+  #quick{position:sticky;top:4px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 54px;gap:4px;
     background:var(--ink);padding:4px;border-radius:14px;margin-bottom:16px;z-index:8;box-shadow:3px 3px 0 var(--ink)}
-  #quick a,#quick select{display:block;min-width:0;color:var(--ink);background:var(--cream);border-radius:10px;
+  #quick a,#quick button{display:block;min-height:44px;min-width:0;color:var(--ink);background:var(--cream);border-radius:10px;
     text-align:center;text-decoration:none;padding:5px 2px;font:16px/1 var(--body);border:0}
-  #quick a:first-child{background:#e8dfff}
-  #quick a:nth-child(2){background:#ffdeeb}
+  #quick a{grid-column:span 2}
+  #quick button{cursor:pointer;background:var(--yellow);font-size:18px}
+  #quick a:first-child,#quick [data-to^="yllas-"]{background:#e8dfff}
+  #quick a:nth-child(2),#quick [data-to^="nendaz-"]{background:#ffdeeb}
+  #quick button[aria-current]{background:var(--mint);box-shadow:inset 0 -5px var(--ink);text-decoration:underline}
   #quick a b{font-weight:400;font-size:19px}
   #quick small{display:block;font:14px/1.1 var(--body);margin-top:2px}
-  #quick select{background:var(--yellow);width:100%}
   #quick :focus-visible{outline:3px solid var(--ink);outline-offset:-4px}
   main:has(~ #tour:not([hidden])) #quick{position:static}
   #battle{padding:14px 12px}
@@ -601,11 +608,12 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
   <nav id="quick" aria-label="Station snow depth and shortcuts">
     <a href="#r-yllas">Ylläs <b>–</b><small>Station</small></a>
     <a href="#r-nendaz">Nendaz <b>–</b><small>Station</small></a>
-    <select aria-label="Jump to a section">
-      <option value="">Jump</option><option value="top">Top</option>
-      <option value="battle">Compare</option><option value="arrive">Trips</option>
-      <option value="sun">Daylight</option><option value="mapBtn">Ski map</option>
-    </select>
+    <button id="moreSections" aria-haspopup="dialog" aria-controls="sections">More</button>
+    <button data-to="yllas-season" aria-label="Ylläs graph">Graph</button>
+    <button data-to="yllas-cams" aria-label="Ylläs cams">Cams</button>
+    <button data-to="nendaz-season" aria-label="Nendaz graph">Graph</button>
+    <button data-to="nendaz-cams" aria-label="Nendaz cams">Cams</button>
+    <button data-to="mapBtn" aria-haspopup="dialog">Map</button>
   </nav>
   <section class="card" id="dayMode" hidden aria-labelledby="dayTitle">
     <div class="dayline"><h2 id="dayTitle">Trip mode</h2>
@@ -661,7 +669,7 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
     Ylläs cameras: <a href="https://www.digitraffic.fi/en/road-traffic/" target="_blank" rel="noopener">Fintraffic Digitraffic</a> road-weather cams (CC 4.0 BY) and <a href="https://www.youtube.com/@yllasskisouth/streams" target="_blank" rel="noopener">Ylläs Ski Resort</a> live streams &amp; slope cams.
     Nendaz cameras: <a href="https://nendaz.roundshot.com/" target="_blank" rel="noopener">Roundshot</a>.<br>
     <b>Resort reports:</b> Ylläs — <a href="https://ski.yllas.fi/en/" target="_blank" rel="noopener">Ylläs Ski Resort</a> (yllas.fi + slope map); Nendaz — <a href="https://www.infosnow.ch/~apgmontagne/?lang=en&amp;pid=36&amp;tab=web-wi" target="_blank" rel="noopener">Infosnow / APGSGA</a>. <b>Aurora:</b> <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a> Kp forecast. <b>Trip outlook:</b> ECMWF long-range forecast via Open-Meteo.<br>
-    Snow overlay on the cameras is an effect driven by the live snowfall rate — the feeds themselves are real.<br>
+    Snow FX adds simulated snow only when selected. Camera resolution depends on the source and data saver settings.<br>
     <b>Reading the numbers:</b> Dates follow each resort’s clock. Season totals count complete days from 1 October through yesterday. We use the archive first and recent model data until the archive catches up, so totals can change. The seven-day forecast starts tomorrow. A dash means data is missing. The phone shortcuts show station depths, regardless of the selected model altitude. “Est.” includes adjusted readings from another gauge. Without a recent reading (within three hours, or today or yesterday for the daily gauge), the arrival estimate uses past winters alone. The Swiss weather is for Nendaz. Its resort report and the Hérémence gauge cover different locations. Verbier shares the ski map and day plan.<br>
     Measured depths sit at different heights (Ylläs 400 m, Nendaz slopes 2,203 m), so compare each place with its own last season. Nendaz village uses the daily hand reading in Hérémence, a village 8 km east at 1,218 m, because Haute-Nendaz has no public daily record that we could find.
     Lifts and slopes are from each resort's own daily report; early in the season only a few are open while the base builds.
@@ -677,14 +685,24 @@ button:focus-visible,.seg button:focus-visible,.camtabs button:focus-visible{out
   <div class="dayline"><h2 id="cabTitle">Season cabinet</h2><form method="dialog"><button class="btn" aria-label="Close cabinet">✕</button></form></div>
   <div id="awards"></div>
 </dialog>
+<dialog id="sections" aria-labelledby="sectionsTitle">
+  <form method="dialog"><h2 id="sectionsTitle">Jump to</h2><button>Close</button></form>
+  <div class="pair shared">
+    <button data-to="top">Top</button><button data-to="battle">Compare</button>
+    <button data-to="arrive">Trips</button><button data-to="sun">Daylight</button>
+  </div>
+  <div class="pair" id="sectionPairs"><h3>Ylläs</h3><h3>Nendaz</h3></div>
+</dialog>
+
 <dialog id="newsDlg" aria-labelledby="newsTitle">
   <h2 id="newsTitle">✦ What’s new</h2>
   <div>
+    <article><h3>Skip the scroll</h3><p>Tap Graph or Cams under either resort on phones. Enjoy clearer cameras without scan lines.</p><button class="btn demo" data-demo="shortcuts">Show me</button></article>
     <article><h3>On the mountain</h3><p>Preview Trip mode, check the next hours and collect season badges.</p><button class="btn demo" data-demo="day">Show me</button></article>
     <article><h3>Explore the map</h3><p>Save favourites, try the location pin or download all three maps for offline use.</p><button class="btn demo" data-demo="map">Show me the map</button></article>
     <article><h3>Watch the snow</h3><p>Check changes since your last visit and compare dated Swiss camera stills.</p><button class="btn demo" data-demo="camera">Find the cameras</button></article>
     <article><h3>Pick a day</h3><p>Chart readings stay visible when you lift your finger.</p><button class="btn demo" data-demo="chart">Try the chart</button></article>
-    <article><h3>Forecast shortcuts</h3><p>Jump to a resort on your phone and tap a day for details.</p><button class="btn demo" data-demo="forecast">See the forecast</button></article>
+
     <article><h3>Reading the snow</h3><p>Check how old a reading is. “Est.” marks gaps filled from a nearby gauge.</p><button class="btn demo" data-demo="snow">Compare snow</button></article>
   </div>
   <form method="dialog"><button class="btn y" autofocus>Got it</button></form>
@@ -1101,7 +1119,6 @@ ${r.id==='yllas'?`
       <div class="cctv" data-f="cctv">
         <img alt="Webcam view" data-f="camimg"><iframe title="${r.name} webcam" data-f="camframe" hidden allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="interact-hint" data-f="camhint" hidden></div>
         <canvas data-f="camsnow"></canvas>
-        <div class="scan"></div><div class="vignette"></div><div class="flicker"></div>
         <div class="osd tl"><span class="rec"></span>REC · <span data-f="camname"></span></div>
         <div class="osd tr" data-f="osdtime"></div>
         <div class="osd bl" data-f="osdwx"></div>
@@ -1110,7 +1127,7 @@ ${r.id==='yllas'?`
       </div>
       <div data-f="compare"></div>
       <div class="camfoot">
-        <label class="snowfx">❄ Snow FX <input type="range" min="0" max="100" data-f="fx"> <span data-f="fxlbl"></span></label>
+        <label class="snowfx">❄ Snow FX <input type="range" min="0" max="100" value="0" data-f="fx"> <span data-f="fxlbl"></span></label>
         <span><button class="btn" data-f="interact" hidden style="padding:6px 10px;background:var(--mint);color:var(--ink);text-shadow:none">↔ Look around 360°</button> <button class="btn" data-f="letitsnow" style="padding:6px 10px">🌨 Let it snow</button> <a href="${r.cams.link}" target="_blank" rel="noopener">More cams ↗</a></span>
       </div>
     </div>`;
@@ -1490,12 +1507,24 @@ function setupCam(data, el, f){
     } else if(cm.kind==='rs'){
       useImg(true); f('camstatus').textContent='tuning in…';
       fetch(`https://${cm.host}.roundshot.com/${cm.path}/structure.json`).then(x=>x.json()).then(d=>{
-        if(+el.dataset.cam!==i||STATE[r.id]!==data) return;
+        if(+el.dataset.cam!==i||STATE[r.id]!==data||!fr.hidden) return;
         const im=d.images.reduce((a,b)=>b.datetime>a.datetime?b:a), t=new Date(im.datetime*1000).toISOString();
-        el.dataset.frame=t; img.src=im.structure.quarter.url_full;
+        // A 1024px-high panorama gives an HD crop without loading the multi-tile original.
+        const {half,quarter,oneeighth}=im.structure;
+        const sources=(navigator.connection?.saveData?[quarter,oneeighth,half]:[half,quarter,oneeighth])
+          .map(size=>size?.url_full).filter(Boolean);
+        const offline=img.onerror;
+        const loadStill=()=>{
+          if(+el.dataset.cam!==i||STATE[r.id]!==data||!fr.hidden) return;
+          if(!sources.length){ offline(); return; }
+          img.src=sources.shift();
+        };
+        img.onerror=loadStill;
+        el.dataset.frame=t;
         compareFrames(f('compare'),cm,d.images,r.tz);
         f('camstatus').textContent=`360° frame ${hhmm(t)} local · new every 10 min`;
-      }).catch(()=>img.onerror());
+        loadStill();
+      }).catch(()=>{ if(+el.dataset.cam===i&&STATE[r.id]===data&&fr.hidden) img.onerror(); });
       ib.onclick=()=>{ useFrame(`https://${cm.host}.roundshot.com/${cm.path}/`,'drag to look around ↔'); ib.hidden=true; delete el.dataset.frame; f('camstatus').textContent='interactive 360° · Roundshot'; };
     } else {
       useImg(false);
@@ -1522,13 +1551,11 @@ function setupCam(data, el, f){
   }
 
   f('osdwx').textContent = `${r0(c.temperature_2m)}°C  WIND ${r0(c.wind_speed_10m)}KM/H  SNOW ${r1(c.snowfall)}CM`;
-  // auto snow intensity from live snowfall (cm per 15 min); gentle ambient flurry if cold & cloudy
-  const auto = Math.min(100, Math.round(c.snowfall*400 + (c.weather_code>=71&&c.weather_code<=86?35:0) + (c.temperature_2m<0&&c.cloud_cover>80?8:0)));
-  const fx = f('fx'); if(!fx.dataset.touched) fx.value = auto;
-  const lbl = ()=>f('fxlbl').textContent = fx.dataset.touched?`${fx.value}%`:`auto ${fx.value}%`;
+  const fx=f('fx');
+  const lbl=()=>f('fxlbl').textContent=fx.value+'%';
   lbl();
-  fx.oninput=()=>{fx.dataset.touched=1;lbl();};
-  f('letitsnow').onclick=()=>{fx.dataset.touched=1;fx.value=100;lbl();};
+  fx.oninput=lbl;
+  f('letitsnow').onclick=()=>{ fx.value=100; lbl(); };
   if(!reducedMotion) startSnow(r.id, f('camsnow'), ()=>+fx.value, c.wind_speed_10m);
   clearInterval(camLoops[r.id+'clk']); camLoops[r.id+'clk']=setInterval(()=>{ f('clock').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:r.tz,hour:'2-digit',minute:'2-digit'}); f('osdtime').textContent = new Date(el.dataset.frame||Date.now()).toLocaleString('en-GB',{timeZone:r.tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).replace(',',''); },1000);
 }
@@ -2145,7 +2172,7 @@ document.querySelectorAll('#elevSeg button').forEach(b=>{
 document.querySelectorAll('#battleSeg button').forEach(b=>b.onclick=()=>{BATTLE=b.dataset.m;document.querySelectorAll('#battleSeg button').forEach(x=>selectButton(x,x===b));renderBattle();});
 $('#refreshBtn').onclick=loadAll;
 // Change this key when publishing a new batch of release notes.
-const newsVersion='ski-season-1', news=$('#newsDlg'), badge=$('#newsBtn span');
+const newsVersion='phone-shortcuts-1', news=$('#newsDlg'), badge=$('#newsBtn span');
 badge.hidden=store.get('snowwatch.news')===newsVersion;
 $('#newsBtn').onclick=()=>{
   news.showModal();
@@ -2705,27 +2732,54 @@ function applyLayout(){
   document.querySelectorAll('.resort').forEach(r=>sortKids(r, ORDER.panels.map(k=>r.querySelector(`[data-panel="${k}"]`)).filter(Boolean), null));
 }
 function setupShortcuts(){
-  const menu=$('#quick select');
-  for(const r of RESORTS){
-    const group=document.createElement('optgroup');
-    group.label=r.name;
-    for(const [key,label] of LAYOUT.panels){
+  const bar=$('#quick'), menu=$('#sections'), pairs=$('#sectionPairs');
+  const labels={now:'Weather',forecast:'Forecast',season:'Graph',stats:'Depth & snow',
+    slopes:'Lifts & runs',aurora:'Aurora',trip:'Last season',cams:'Cams'};
+  for(const [key] of LAYOUT.panels){
+    for(const r of RESORTS){
       const panel=$(`#r-${r.id} [data-panel="${key}"]`);
-      if(!panel) continue;
+      if(!panel){ pairs.append(document.createElement('span')); continue; }
       panel.id=r.id+'-'+key;
-      group.append(new Option(label,panel.id));
+      const button=document.createElement('button');
+      button.dataset.to=panel.id;
+      button.textContent=labels[key];
+      button.setAttribute('aria-label',r.name+' '+labels[key]);
+      pairs.append(button);
     }
-    menu.append(group);
   }
-  menu.onchange=()=>{
-    const target=document.getElementById(menu.value);
-    menu.value='';
-    if(!target) return;
-    if(target.id==='mapBtn'){ target.click(); return; }
-    target.tabIndex=-1;
-    target.focus({preventScroll:true});
-    target.scrollIntoView({block:'start'});
-  };
+  $('#moreSections').onclick=()=>{ menu.showModal(); menu.scrollTop=0; };
+  for(const button of document.querySelectorAll('#quick [data-to],#sections [data-to]')){
+    button.onclick=()=>{
+      const target=document.getElementById(button.dataset.to);
+      if(!target) return;
+      if(menu.open) menu.close();
+      if(target.id==='mapBtn'){ target.click(); return; }
+      target.tabIndex=-1;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'start',behavior:'instant'});
+    };
+  }
+  // Keep the heading clear of the sticky bar even with larger iPhone text.
+  const links=[...bar.querySelectorAll('[data-to]')].filter(b=>b.dataset.to!=='mapBtn');
+  let frame=0, active;
+  function track(){
+    frame=0;
+    const edge=bar.getBoundingClientRect().bottom+24;
+    const current=links.find(b=>{
+      const rect=document.getElementById(b.dataset.to).getBoundingClientRect();
+      return rect.top<=edge&&rect.bottom>edge;
+    });
+    if(current===active) return;
+    active?.removeAttribute('aria-current');
+    current?.setAttribute('aria-current','location');
+    active=current;
+  }
+  function schedule(){ if(!frame&&bar.offsetHeight) frame=requestAnimationFrame(track); }
+  new ResizeObserver(()=>{
+    document.documentElement.style.setProperty('--quick-offset',(bar.offsetHeight+16)+'px');
+    schedule();
+  }).observe(bar);
+  addEventListener('scroll',schedule,{passive:true});
 }
 function saveOrder(){
   for(const g in LAYOUT) ORDER[g]=[...document.querySelectorAll(`.ord[data-group="${g}"] li`)].map(li=>li.dataset.k);
@@ -2954,9 +3008,9 @@ const DEMOS={
     {on:['#yllas-season .chart-wrap'],c:'#ffd23f',h:'Pick a day',p:'Drag across the graph, then lift your finger. The date stays put. Use ‹ and › to move one day.'},
     {on:['#yllas-season [data-f="chartSeg"]','#yllas-season .readout'],c:'#3ee6a8',h:'Keep the date',p:'Switch between snowfall, model depth and station depth. The same day stays selected.'}
   ],
-  forecast:[
-    {on:['#quick'],c:'#3ee6a8',h:'Skip the scroll',p:'Tap a resort to jump to it, or use Jump to find forecasts, cameras and the map.'},
-    {on:['#nendaz-forecast .fc','#nendaz-forecast .fc-detail'],c:'#ffd23f',h:'Pick a forecast',p:'Tap a day. Look below for conditions and the chance of precipitation.'}
+  shortcuts:[
+    {on:['#quick'],c:'#3ee6a8',h:'Skip the scroll',p:'Choose Graph or Cams under either resort. Use More for the forecast and other sections.'},
+    {on:['#nendaz-cams .cctv'],c:'#ffd23f',h:'Clearer cameras',p:'Scan lines are gone. Snow FX starts off. Try a different camera above the picture.'}
   ],
   snow:[
     {on:['#battleSeg','.cmp-rows'],c:'#ff5fa2',h:'Compare the resorts',p:'Check the reading ages, then try the seven-day forecast.'},
@@ -3056,6 +3110,10 @@ const TOUR=[
   let interacted=false;
   const markInteraction=()=>{ interacted=true; };
   for(const type of ['pointerdown','keydown','wheel']) addEventListener(type,markInteraction,{once:true,passive:true});
+  // Following a shortcut is an alternative to stepping through the preview.
+  $('#quick').addEventListener('click',()=>{
+    if(origin?.dataset.demo==='shortcuts'){ came=null; stop(); }
+  },true);
   window.tourInvite=()=>{ if(!interacted&&at===-2&&!store.get('snowwatch.tour')&&!document.querySelector('dialog[open]')) start(-1); };
 })();
 
